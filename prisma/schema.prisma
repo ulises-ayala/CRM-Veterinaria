@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Sin enums (compatibilidad SQLite/Postgres): los valores válidos viven en src/lib/constants.ts
+
+model Clinic {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  logoUrl          String?
+  primaryColor     String   @default("#2f7d6d")
+  phone            String?
+  email            String?
+  address          String?
+  timezone         String   @default("America/Argentina/Buenos_Aires")
+  reminderLeadDays Int      @default(7)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  staff         StaffUser[]
+  owners        Owner[]
+  pets          Pet[]
+  eventTypes    EventType[]
+  events        Event[]
+  reminders     Reminder[]
+  appointments  Appointment[]
+  notifications Notification[]
+}
+
+model StaffUser {
+  id           String   @id @default(cuid())
+  clinicId     String
+  name         String
+  email        String
+  passwordHash String
+  role         String   @default("RECEPTION") // ADMIN | VET | RECEPTION
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  events       Event[]
+  appointments Appointment[]
+
+  @@unique([clinicId, email])
+}
+
+model Owner {
+  id        String   @id @default(cuid())
+  clinicId  String
+  firstName String
+  lastName  String
+  dni       String?
+  email     String?
+  phone     String?
+  address   String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic        Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pets          PetOwner[]
+  notifications Notification[]
+  loginTokens   OwnerLoginToken[]
+
+  @@unique([clinicId, email])
+  @@index([clinicId, lastName])
+}
+
+model Pet {
+  id        String    @id @default(cuid())
+  clinicId  String
+  name      String
+  species   String // DOG | CAT | BIRD | RABBIT | RODENT | REPTILE | OTHER
+  breed     String?
+  sex       String // MALE | FEMALE
+  birthDate DateTime?
+  neutered  Boolean   @default(false)
+  color     String?
+  microchip String?
+  photoUrl  String?
+  deceased  Boolean   @default(false)
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  clinic       Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  owners       PetOwner[]
+  weights      WeightRecord[]
+  events       Event[]
+  reminders    Reminder[]
+  appointments Appointment[]
+
+  @@index([clinicId, name])
+}
+
+model PetOwner {
+  petId     String
+  ownerId   String
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pet   Pet   @relation(fields: [petId], references: [id], onDelete: Cascade)
+  owner Owner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@id([petId, ownerId])
+}
+
+model WeightRecord {
+  id        String   @id @default(cuid())
+  petId     String
+  weightKg  Float
+  date      DateTime
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, date])
+}
+
+model EventType {
+  id               String   @id @default(cuid())
+  clinicId         String
+  name             String
+  category         String // VACCINE | DEWORMING | CONSULT | SURGERY | GROOMING | CHECKUP | OTHER
+  species          String? // CSV de especies; null = todas
+  repeatEveryDays  Int?
+  color            String?
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  events    Event[]
+  reminders Reminder[]
+
+  @@index([clinicId])
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  clinicId    String
+  petId       String
+  eventTypeId String
+  date        DateTime
+  notes       String?
+  staffUserId String?
+  batch       String?
+  weightKg    Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet       Pet        @relation(fields: [petId], references: [id], onDelete: Cascade)
+  eventType EventType  @relation(fields: [eventTypeId], references: [id])
+  staffUser StaffUser? @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  generated Reminder[] @relation("ReminderSource")
+  resolved  Reminder[] @relation("ReminderResolvedBy")
+
+  @@index([clinicId, petId, date])
+}
+
+model Reminder {
+  id                String    @id @default(cuid())
+  clinicId          String
+  petId             String
+  eventTypeId       String?
+  title             String
+  dueDate           DateTime
+  status            String    @default("PENDING") // PENDING | NOTIFIED | DONE | CANCELLED
+  sourceEventId     String?
+  resolvedByEventId String?
+  notifiedAt        DateTime?
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  clinic          Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet             Pet            @relation(fields: [petId], references: [id], onDelete: Cascade)
+  eventType       EventType?     @relation(fields: [eventTypeId], references: [id], onDelete: SetNull)
+  sourceEvent     Event?         @relation("ReminderSource", fields: [sourceEventId], references: [id], onDelete: SetNull)
+  resolvedByEvent Event?         @relation("ReminderResolvedBy", fields: [resolvedByEventId], references: [id], onDelete: SetNull)
+  notifications   Notification[]
+
+  @@index([clinicId, status, dueDate])
+}
+
+model Appointment {
+  id          String   @id @default(cuid())
+  clinicId    String
+  petId       String
+  startsAt    DateTime
+  durationMin Int      @default(30)
+  reason      String
+  status      String   @default("SCHEDULED") // SCHEDULED | CONFIRMED | DONE | NO_SHOW | CANCELLED
+  staffUserId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clinic        Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet           Pet            @relation(fields: [petId], references: [id], onDelete: Cascade)
+  staffUser     StaffUser?     @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  notifications Notification[]
+
+  @@index([clinicId, startsAt])
+}
+
+model Notification {
+  id            String   @id @default(cuid())
+  clinicId      String
+  ownerId       String
+  reminderId    String?
+  appointmentId String?
+  channel       String // EMAIL | WHATSAPP | IN_APP
+  status        String   @default("SENT") // SENT | FAILED
+  body          String
+  sentAt        DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  owner       Owner        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  reminder    Reminder?    @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, sentAt])
+}
+
+model OwnerLoginToken {
+  id        String    @id @default(cuid())
+  ownerId   String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  owner Owner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}

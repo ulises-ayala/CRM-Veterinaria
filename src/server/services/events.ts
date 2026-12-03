@@ -1,0 +1,106 @@
+import type { Event, PrismaClient, Reminder, WeightRecord } from "@prisma/client";
+import { addDays } from "@/lib/dates";
+
+export class DomainError extends Error {
+  /** Código opcional para que el front distinga casos (ej. "CONFLICT"). */
+  code?: string;
+}
+
+export interface CreateEventInput {
+  clinicId: string;
+  petId: string;
+  eventTypeId: string;
+  /** Fecha de calendario (mediodía UTC). */
+  date: Date;
+  notes?: string | null;
+  staffUserId?: string | null;
+  batch?: string | null;
+  weightKg?: number | null;
+}
+
+export interface CreateEventResult {
+  event: Event;
+  /** Recordatorio generado por el intervalo del plan sanitario (si corresponde). */
+  nextReminder: Reminder | null;
+  /** Recordatorios PENDING/NOTIFIED del mismo tipo que se cerraron (DONE). */
+  closedReminders: Reminder[];
+  weightRecord: WeightRecord | null;
+}
+
+/**
+ * Regla de negocio 4.1 — todo en UNA transacción:
+ *  1. Cierra (DONE + resolvedByEventId) los recordatorios PENDING/NOTIFIED de la misma
+ *     mascota y el mismo tipo de evento.
+ *  2. Si el tipo tiene repeatEveryDays, crea un Reminder PENDING a event.date + N días.
+ *  3. Si viene weightKg, crea un WeightRecord con la misma fecha.
+ * Verifica que mascota y tipo pertenezcan a la clínica (multi-tenant).
+ */
+export async function createEvent(db: PrismaClient, input: CreateEventInput): Promise<CreateEventResult> {
+  return db.$transaction(async (tx) => {
+    const [pet, eventType] = await Promise.all([
+      tx.pet.findFirst({ where: { id: input.petId, clinicId: input.clinicId } }),
+      tx.eventType.findFirst({ where: { id: input.eventTypeId, clinicId: input.clinicId } }),
+    ]);
+    if (!pet) throw new DomainError("La mascota no existe.");
+    if (!eventType) throw new DomainError("El tipo de evento no existe.");
+
+    const weightKg = input.weightKg ?? null;
+
+    const event = await tx.event.create({
+      data: {
+        clinicId: input.clinicId,
+        petId: pet.id,
+        eventTypeId: eventType.id,
+        date: input.date,
+        notes: input.notes || null,
+        staffUserId: input.staffUserId ?? null,
+        batch: input.batch || null,
+        weightKg,
+      },
+    });
+
+    // 1. Cerrar el ciclo anterior
+    const open = await tx.reminder.findMany({
+      where: {
+        clinicId: input.clinicId,
+        petId: pet.id,
+        eventTypeId: eventType.id,
+        status: { in: ["PENDING", "NOTIFIED"] },
+      },
+    });
+    let closedReminders: Reminder[] = [];
+    if (open.length > 0) {
+      await tx.reminder.updateMany({
+        where: { id: { in: open.map((r) => r.id) } },
+        data: { status: "DONE", resolvedByEventId: event.id },
+      });
+      closedReminders = open.map((r) => ({ ...r, status: "DONE", resolvedByEventId: event.id }));
+    }
+
+    // 2. Próximo recordatorio según el plan sanitario
+    let nextReminder: Reminder | null = null;
+    if (eventType.repeatEveryDays != null) {
+      nextReminder = await tx.reminder.create({
+        data: {
+          clinicId: input.clinicId,
+          petId: pet.id,
+          eventTypeId: eventType.id,
+          title: eventType.name,
+          dueDate: addDays(input.date, eventType.repeatEveryDays),
+          status: "PENDING",
+          sourceEventId: event.id,
+        },
+      });
+    }
+
+    // 3. Peso
+    let weightRecord: WeightRecord | null = null;
+    if (weightKg != null) {
+      weightRecord = await tx.weightRecord.create({
+        data: { petId: pet.id, weightKg, date: input.date, note: `Registrado en ${eventType.name}` },
+      });
+    }
+
+    return { event, nextReminder, closedReminders, weightRecord };
+  });
+}

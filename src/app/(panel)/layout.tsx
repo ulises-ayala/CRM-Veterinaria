@@ -1,0 +1,32 @@
+import { requireStaff } from "@/server/auth/staff";
+import { db } from "@/server/db";
+import { BrandScope } from "@/components/ui/brand-scope";
+import { AppShell } from "@/components/layout/app-shell";
+import { ROLE_LABEL, type Role } from "@/lib/constants";
+import { formatDayName, todayDate } from "@/lib/dates";
+import { logoutAction } from "@/app/login/actions";
+
+export default async function PanelLayout({ children }: { children: React.ReactNode }) {
+  const { user, clinic, clinicId } = await requireStaff();
+  const today = todayDate(clinic.timezone);
+  const overdueCount = await db.reminder.count({
+    where: { clinicId, status: { in: ["PENDING", "NOTIFIED"] }, dueDate: { lt: today }, pet: { deceased: false } },
+  });
+
+  return (
+    <BrandScope color={clinic.primaryColor}>
+      <AppShell
+        clinicName={clinic.name}
+        logoUrl={clinic.logoUrl}
+        userName={user.name}
+        roleLabel={ROLE_LABEL[user.role as Role] ?? user.role}
+        isAdmin={user.role === "ADMIN"}
+        overdueCount={overdueCount}
+        dateLabel={formatDayName(today)}
+        logoutAction={logoutAction}
+      >
+        {children}
+      </AppShell>
+    </BrandScope>
+  );
+}

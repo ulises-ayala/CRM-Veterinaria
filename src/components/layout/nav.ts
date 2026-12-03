@@ -1,0 +1,8 @@
+export const NAV_ITEMS = [
+  { href: "/panel", label: "Inicio", icon: "home", exact: true },
+  { href: "/panel/duenos", label: "Dueños", icon: "users" },
+  { href: "/panel/mascotas", label: "Mascotas", icon: "paw" },
+  { href: "/panel/agenda", label: "Agenda", icon: "calendar" },
+  { href: "/panel/recordatorios", label: "Recordatorios", icon: "bell" },
+  { href: "/panel/configuracion", label: "Configuración", icon: "settings", adminOnly: true },
+] as const;
