@@ -279,7 +279,7 @@ export function CommandPalette({
             <div className="p-5 pb-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <RadixDialog.Title className="font-display text-[22px] font-semibold leading-tight">Registrar evento</RadixDialog.Title>
+                  <RadixDialog.Title className="font-display text-[22px] leading-tight">Registrar evento</RadixDialog.Title>
                   <p className="mt-0.5 text-[13px] text-ink-3 sm:text-sm">Elegí la mascota</p>
                 </div>
                 <kbd className="mt-1 hidden rounded-md border border-line-strong px-1.5 py-0.5 text-[11px] font-medium text-ink-3 sm:block">Esc</kbd>

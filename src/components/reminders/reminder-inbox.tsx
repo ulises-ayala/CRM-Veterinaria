@@ -104,7 +104,7 @@ export function ReminderInbox({ groups, today }: { groups: ReminderGroup[]; toda
           className="night-scope rise fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-card bg-night px-4 py-3 text-night-fg shadow-pop"
         >
           <p className="flex-1 text-sm font-medium" aria-live="polite">
-            <span className="tnum font-display text-xl font-semibold">{selected.size}</span>{" "}
+            <span className="tnum text-xl font-semibold tracking-[-0.015em]">{selected.size}</span>{" "}
             {selected.size === 1 ? "seleccionado" : "seleccionados"}
           </p>
           <Button size="sm" variant="ghost" className="text-night-fg-2 hover:bg-night-2 hover:text-night-fg" onClick={() => setSelected(new Set())}>

@@ -135,7 +135,7 @@ export default async function HomePage() {
               <div className="min-w-0 flex-1 basis-44">
                 <p className={`${eyebrow} text-apricot-ink`}>Siguiente · {untilLabel(minutesOfDay(nextAppt.startsAt, tz), nowMin)}</p>
                 <p className="display-num mt-1 text-[36px]">{formatTime(nextAppt.startsAt, tz)}</p>
-                <p className="truncate font-display text-[20px] font-semibold leading-tight">{nextAppt.pet.name}</p>
+                <p className="truncate text-[20px] font-semibold leading-tight tracking-[-0.015em]">{nextAppt.pet.name}</p>
                 <p className="mt-0.5 truncate text-sm text-ink-2">
                   {nextAppt.reason}
                   {nextAppt.pet.owners[0] && <> · {fullName(nextAppt.pet.owners[0].owner)}</>}

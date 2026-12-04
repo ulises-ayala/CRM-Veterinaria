@@ -21,7 +21,7 @@ function Tile({ icon, label, children, className }: { icon: React.ReactNode; lab
         <span aria-hidden className="text-ink-3 [&>svg]:size-4">{icon}</span>
         {label}
       </p>
-      <div className="mt-1.5 font-display text-[20px] font-semibold leading-tight text-ink">{children}</div>
+      <div className="mt-1.5 text-[20px] font-semibold leading-tight tracking-[-0.015em] text-ink">{children}</div>
     </li>
   );
 }

@@ -1,67 +1,63 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { BellRing, Check } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { SCENES } from "@/lib/assets";
-import { WaBubble } from "./mocks";
+import { PetPhoto } from "@/components/ui/pet-photo";
+import { SCENES, petPhotoPath } from "@/lib/assets";
+import { HeroRotator } from "./hero-rotator";
 import { Container } from "./sheet";
 
 const TRUST = ["Sin instalar nada", "Avisos por WhatsApp", "Portal para los dueños"];
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="night-scope relative isolate flex min-h-[max(560px,100svh)] sm:min-h-[max(720px,100svh)] flex-col overflow-hidden bg-night text-night-fg">
-      <div className="absolute right-0 top-0 -z-20 h-[430px] w-full lg:inset-y-0 lg:h-auto lg:w-[62%] lg:[mask-image:linear-gradient(to_right,transparent,black_30%)]">
-        <Image
-          src={SCENES.heroClinica}
-          alt="Un border collie descansando en el piso de una clínica mientras alguien lo acaricia"
-          fill
-          priority
-          sizes="(min-width:1024px) 62vw, 100vw"
-          className="object-cover object-[45%_8%] lg:object-[28%_22%]"
-        />
-      </div>
-      {/* Degradado noche desde la izquierda (y desde abajo en mobile) para que el titular se lea */}
-      <span aria-hidden className="hero-fade absolute inset-0 -z-10" />
-
-      <Container className="relative flex flex-1 flex-col justify-start pb-32 pt-[400px] sm:justify-center sm:pb-48 sm:pt-32">
-        <div className="max-w-[46rem]">
-          <h1 id="hero-title" className="rise text-[56px] leading-[0.92] tracking-[-0.05em] text-night-fg sm:text-[88px] lg:text-[96px]">
-            Que ninguna mascota se quede sin su próxima vacuna.
-          </h1>
-          <p className="rise mt-6 max-w-[30rem] text-[16px] leading-relaxed text-night-fg/90 sm:text-[18px]" style={{ "--i": 3 } as React.CSSProperties}>
-            Huella ordena las fichas, avisa a los dueños por WhatsApp cuando se acerca una vacuna y les da un portal en el celular para que vean todo ellos mismos.
+    <section aria-labelledby="hero-title" className="relative pb-16 pt-28 sm:pb-24 sm:pt-36">
+      <Container>
+        <h1 id="hero-title" className="rise max-w-[64rem] text-[46px] leading-[0.98] tracking-[-0.05em] text-ink sm:text-[72px] lg:text-[84px]">
+          Que no se te pase ninguna <HeroRotator />
+        </h1>
+        <div className="rise mt-8 flex flex-col items-start gap-7" style={{ "--i": 2 } as React.CSSProperties}>
+          <p className="max-w-[34rem] text-[16px] leading-relaxed text-ink-2 sm:text-[18px]">
+            Huella lleva la ficha de cada mascota, calcula cuándo le toca la próxima dosis y avisa al dueño por WhatsApp. Vos atendés; ella se acuerda.
           </p>
-          <ul className="rise mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-night-fg" style={{ "--i": 4 } as React.CSSProperties}>
-            {TRUST.map((t) => (
-              <li key={t} className="flex items-center gap-1.5">
-                <Check className="size-4 text-brand" strokeWidth={2.6} aria-hidden /> {t}
-              </li>
-            ))}
-          </ul>
-          <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" style={{ "--i": 5 } as React.CSSProperties}>
-            <Link href="/login" className={buttonClass("primary", "lg", "rounded-full px-7")}>Probar la demo</Link>
-            <a href="#como-funciona" className="text-[15px] font-medium text-night-fg underline decoration-white/40 underline-offset-[6px] transition-colors hover:decoration-night-fg">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-4">
+            <Link href="/login" className={buttonClass("primary", "lg", "rounded-full px-7")}>Probá la demo</Link>
+            <a href="#como-funciona" className="rounded-full text-[15px] font-medium text-ink underline decoration-ink/30 underline-offset-[6px] transition-colors hover:decoration-ink">
               Ver cómo funciona
             </a>
           </div>
         </div>
-      </Container>
 
-      {/* Burbujas flotantes sobre la foto (decorativas: el mensaje ya está contado en el texto) */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-0">
-        <div className="absolute right-4 top-[236px] flex flex-col items-end gap-2.5 sm:right-[7%] sm:top-auto sm:bottom-[26%] lg:bottom-[30%]">
-          <span className="bubble-in hidden items-center gap-2 sm:inline-flex rounded-full bg-night/85 px-3 py-1.5 text-[12px] font-medium text-night-fg" style={{ "--d": "1500ms" } as React.CSSProperties}>
-            <span className="size-1.5 rounded-full bg-[#4ade80]" /> Recordatorio enviado · hace 2 min
-          </span>
-          <WaBubble from="clinic" className="bubble-in max-w-[13.5rem] sm:max-w-[19rem] [--d:700ms]">
-            Hola Carolina 👋 A Luna le toca la antirrábica el 12/03. ¿Te reservamos turno?
-          </WaBubble>
-          <WaBubble from="reply" className="bubble-in [--d:1150ms]">
-            ¡Sí! El sábado a la mañana 🐾
-          </WaBubble>
+        <div className="rise relative mt-12 sm:mt-16" style={{ "--i": 4 } as React.CSSProperties}>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[24px] bg-sunken sm:aspect-[16/8] sm:rounded-[32px]">
+            <Image
+              src={SCENES.heroClinica}
+              alt="Un border collie descansando en el piso de una clínica mientras alguien lo acaricia"
+              fill
+              priority
+              sizes="(min-width:1280px) 1160px, 92vw"
+              className="object-cover object-[50%_40%]"
+            />
+          </div>
+          {/* Ejemplo del aviso que recibe el dueño, dibujado en HTML */}
+          <div className="absolute -bottom-6 left-3 right-3 flex items-center gap-3 rounded-card border border-line-strong/60 bg-surface p-3 pr-4 shadow-pop sm:left-8 sm:right-auto sm:max-w-[26rem] sm:gap-4 sm:p-4">
+            <PetPhoto species="DOG" photoUrl={petPhotoPath("Luna")} size="lg" />
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-800"><BellRing className="size-3.5" aria-hidden /> Aviso enviado por WhatsApp</p>
+              <p className="mt-0.5 text-[14px] font-semibold leading-snug text-ink">A Luna le toca la antirrábica el 12/03</p>
+              <p className="text-[12.5px] text-ink-2">Carolina ya la vio en su portal</p>
+            </div>
+          </div>
         </div>
-      </div>
+
+        <ul className="mt-14 flex flex-wrap gap-x-7 gap-y-2 text-[14px] text-ink-2 sm:mt-16">
+          {TRUST.map((t) => (
+            <li key={t} className="flex items-center gap-1.5">
+              <Check className="size-4 text-brand-700" strokeWidth={2.6} aria-hidden /> {t}
+            </li>
+          ))}
+        </ul>
+      </Container>
     </section>
   );
 }

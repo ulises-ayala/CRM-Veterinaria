@@ -49,8 +49,8 @@ Reglas:
 
 ## 4. Tipografía
 
-- **Display**: *Bricolage Grotesque Variable* (`@fontsource-variable/bricolage-grotesque`), peso 650–750, `letter-spacing: -0.03em`, `line-height: 0.95–1.05`, `text-wrap: balance`. Para h1/h2, nombres de mascotas, números grandes (KPIs, horas de turnos).
-- **UI**: *Figtree Variable*, base 15px / 1.5.
+- **Display**: *Plus Jakarta Sans Variable* (`@fontsource-variable/plus-jakarta-sans`), peso 700, `letter-spacing: -0.035em` (h3: 650 / -0.02em), `line-height: ~1.05`, `text-wrap: balance`. Para h1/h2, títulos de sección, nombres de mascota y números grandes (`display-num`, tabular).
+- **UI**: la misma *Plus Jakarta Sans*, base 15px / 1.5, pesos 400–600. Una sola familia en toda la app.
 - Escala: título de página 36–48px · nombre de mascota en ficha 48–64px · sección 20–24px · cuerpo 15px · secundario 13–14px · etiqueta en mayúsculas 11–12px con `tracking-[0.08em]` (eyebrow, con moderación).
 - `.tnum` en datos numéricos. Fechas `dd/MM/yyyy`; relativas como apoyo; minúsculas salvo inicio (`first-letter:uppercase`, nunca `capitalize`).
 

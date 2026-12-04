@@ -182,7 +182,7 @@ export function AppointmentFormDialog({
             {fixedPet ? (
               <div className="flex items-center gap-3 rounded-control bg-sunken/70 p-2.5">
                 <PetPhoto species={fixedPet.species ?? "OTHER"} photoUrl={fixedPet.photoUrl} name={fixedPet.name} size="md" />
-                <p className="font-display text-lg font-semibold">{fixedPet.name}</p>
+                <p className="text-lg font-semibold">{fixedPet.name}</p>
               </div>
             ) : (
               pets && (

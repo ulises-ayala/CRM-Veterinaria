@@ -51,22 +51,22 @@ function PetRows() {
 function Messages() {
   return (
     <div className="w-full max-w-md space-y-2.5" aria-hidden>
-      <WaBubble from="clinic">Hola Carolina 👋 A Luna le toca la antirrábica el 12/03. ¿Te reservamos turno?</WaBubble>
-      <div className="flex justify-end"><WaBubble from="reply">¡Sí! El sábado a la mañana 🐾</WaBubble></div>
+      <WaBubble from="clinic">Hola Carolina A Luna le toca la antirrábica el 12/03. ¿Te reservamos turno?</WaBubble>
+      <div className="flex justify-end"><WaBubble from="reply">¡Sí! El sábado a la mañana</WaBubble></div>
       <p className="flex items-center gap-1.5 pt-1 text-[12.5px] text-night-fg-2"><MessageCircle className="size-3.5" aria-hidden /> Enviado desde Huella con un toque</p>
     </div>
   );
 }
 
 const CARDS = [
-  { n: "1", title: "Cargá tu clínica", text: "Nombre, logo, color y plan sanitario. Lo dejás a tu manera en unos minutos.", card: "bg-surface text-ink", sub: "text-ink-2", Mini: Checklist, mini: "bg-sunken !p-4 sm:!p-8" },
+  { n: "1", title: "Cargá tu clínica", text: "Nombre, logo, color y plan sanitario. Lo dejás a tu manera en unos minutos.", card: "border border-line bg-surface text-ink", sub: "text-ink-2", Mini: Checklist, mini: "bg-sunken !p-4 sm:!p-8" },
   { n: "2", title: "Sumá a tus pacientes", text: "Dueño, mascota y lo que ya tiene aplicado. Huella calcula las próximas fechas por vos.", card: "bg-brand text-brand-fg", sub: "text-brand-fg/80", Mini: PetRows, mini: "" },
   { n: "3", title: "Avisá con un toque", text: "Cuando se acerca una fecha, el mensaje sale escrito. Vos solo apretás enviar.", card: "night-scope bg-night text-night-fg", sub: "text-night-fg-2", Mini: Messages, mini: "" },
 ];
 
 export function Steps() {
   return (
-    <Sheet tone="sunken" id="tres-pasos" labelledBy="pasos-titulo">
+    <Sheet tone="paper" id="tres-pasos" labelledBy="pasos-titulo">
       <Container>
         <SheetHeader id="pasos-titulo" title="Tres pasos y listo.">
           No hay nada que instalar ni que migrar de golpe. Empezás con lo básico y la clínica se acomoda sola.
@@ -75,7 +75,7 @@ export function Steps() {
           {CARDS.map(({ n, title, text, card, sub, Mini, mini }, i) => (
             <article
               key={n}
-              className={cn("grid grid-cols-1 items-center gap-8 rounded-[28px] p-6 sm:rounded-[36px] sm:p-12 lg:min-h-[380px] lg:grid-cols-2 lg:sticky lg:top-[calc(5.5rem+var(--i)*1.25rem)]", card)}
+              className={cn("grid grid-cols-1 items-center gap-8 rounded-[20px] p-6 sm:rounded-[24px] sm:p-12 lg:min-h-[380px] lg:grid-cols-2 lg:sticky lg:top-[calc(5.5rem+var(--i)*1.25rem)]", card)}
               style={{ "--i": i } as React.CSSProperties}
             >
               <div>

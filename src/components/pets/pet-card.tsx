@@ -38,7 +38,7 @@ export function PetCard({
       </div>
       <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3.5">
         <div className="flex items-center gap-2">
-          <h3 className="truncate font-display text-[24px] font-semibold leading-none tracking-[-0.02em]">{pet.name}</h3>
+          <h3 className="truncate font-display text-[23px] leading-none">{pet.name}</h3>
           {pet.sex === "FEMALE" ? (
             <Venus className="size-4 shrink-0 text-ink-3" aria-label="Hembra" />
           ) : (

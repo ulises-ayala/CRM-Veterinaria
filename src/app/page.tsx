@@ -13,7 +13,7 @@ import { Steps } from "@/components/landing/steps";
 export default function Landing() {
   const demo = process.env.DEMO_MODE === "true";
   return (
-    <div className="landing min-h-dvh overflow-x-clip bg-night">
+    <div className="landing min-h-dvh overflow-x-clip bg-paper">
       <LandingNav />
       <main>
         <Hero />

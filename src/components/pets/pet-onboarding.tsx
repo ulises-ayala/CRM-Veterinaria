@@ -19,6 +19,8 @@ import { birthDateFromAge } from "@/lib/birth";
 import { addDays, formatDate, parseDateInput, toDateInput } from "@/lib/dates";
 import { cn } from "@/lib/format";
 import { healthItemSchema, newOwnerSchema, petDraftSchema, type RegisterPetPayload } from "@/lib/onboarding-schemas";
+import { NewPetPhotoField } from "@/components/pets/pet-photo-picker";
+import { uploadPetPhotoAction } from "@/server/actions/pet-photos";
 import { recentOwnersAction, registerPetAction, searchOwnersAction } from "@/server/actions/onboarding";
 import type { OwnerHit, PlanItem } from "@/server/services/onboarding";
 import { suggestBreeds } from "./breeds";
@@ -110,6 +112,8 @@ function Wizard({
   const [exactDate, setExactDate] = React.useState("");
   const [breed, setBreed] = React.useState("");
   const [weight, setWeight] = React.useState("");
+  // Foto opcional ya reducida: se sube después de crear la ficha.
+  const [photo, setPhoto] = React.useState<File | null>(null);
 
   // Paso 3 — salud
   const [health, setHealth] = React.useState<Record<string, { on: boolean; date: string }>>({});
@@ -249,6 +253,16 @@ function Wizard({
           setErrors({ email: res.error });
         } else setErrors({ form: res.error });
         return;
+      }
+      if (photo) {
+        try {
+          const fd = new FormData();
+          fd.set("photo", photo);
+          const up = await uploadPetPhotoAction(res.petId, fd);
+          if (!up.ok) toast.error(`La ficha se creó, pero no pudimos guardar la foto: ${up.error}`);
+        } catch {
+          toast.error("La ficha se creó, pero no pudimos guardar la foto. Probá subirla desde la ficha.");
+        }
       }
       toast.success(`${res.petName} ya tiene ficha`, {
         description: res.next ? `Próxima: ${res.next.title} el ${res.next.dueLabel}.` : "Registrá su primera vacuna o consulta cuando quieras.",
@@ -561,6 +575,8 @@ function Wizard({
                   <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-ink-3">kg</span>
                 </div>
               </Field>
+
+              <NewPetPhotoField species={species} file={photo} onChange={setPhoto} disabled={pending} />
             </div>
           )}
 

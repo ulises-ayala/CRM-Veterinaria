@@ -23,7 +23,7 @@ export function ClinicHeader({
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 font-display text-[19px] font-semibold leading-tight tracking-tight">{name}</p>
+        <p className="line-clamp-2 text-[17px] font-semibold leading-tight tracking-[-0.015em]">{name}</p>
         <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Portal de mascotas</p>
       </div>
       {logout && (

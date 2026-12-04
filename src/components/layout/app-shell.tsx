@@ -98,7 +98,7 @@ function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { on
           </span>
         )}
         <span className="min-w-0">
-          <span className="font-display line-clamp-2 text-[18px] font-semibold leading-[1.1] tracking-[-0.02em]">{props.clinicName}</span>
+          <span className="line-clamp-2 text-[16px] font-semibold leading-[1.15] tracking-[-0.015em]">{props.clinicName}</span>
           <span className="mt-0.5 block text-xs text-night-fg-2">Panel de gestión</span>
         </span>
       </Link>
@@ -198,7 +198,7 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
             >
               <Menu className="size-5" />
             </button>
-            <span className="font-display truncate text-[17px] font-semibold lg:hidden">{props.clinicName}</span>
+            <span className="truncate text-[16px] font-semibold lg:hidden">{props.clinicName}</span>
             <span className="hidden text-sm text-ink-2 first-letter:uppercase sm:block">{dateLabel}</span>
           </div>
           <div className="flex items-center gap-2">

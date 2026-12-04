@@ -47,7 +47,7 @@ export function DialogContent({
       >
         <div className={cn("flex items-start justify-between gap-4 px-6 pb-2 pt-6", hideTitle && "sr-only")}>
           <div>
-            <RadixDialog.Title className="font-display text-2xl leading-tight">
+            <RadixDialog.Title className="font-display text-[22px] leading-tight">
               {title}
             </RadixDialog.Title>
             {description ? (

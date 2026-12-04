@@ -77,7 +77,6 @@ export const petSchema = z.object({
   deceased: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
   color: optionalText(40),
   microchip: optionalText(30),
-  photoUrl: optionalText(300).refine((v) => v === null || /^(https?:\/\/|\/)/.test(v), "Usá un enlace que empiece con https://"),
   notes: optionalText(1000),
 });
 

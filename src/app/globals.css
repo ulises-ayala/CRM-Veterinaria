@@ -78,8 +78,8 @@
 }
 
 @theme inline {
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
@@ -161,18 +161,23 @@ body {
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.5;
+  /* Plus Jakarta trae un espacio entre palabras muy angosto. */
+  word-spacing: 0.08em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
+/* Títulos: Plus Jakarta Sans bien apretada. */
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
   text-wrap: balance;
-  letter-spacing: -0.03em;
-  font-weight: 680;
+  letter-spacing: -0.035em;
+  word-spacing: 0.12em;
+  font-weight: 700;
   line-height: 1.05;
 }
+h3 { letter-spacing: -0.02em; font-weight: 650; line-height: 1.2; }
 .display-num {
   font-family: var(--font-display);
   font-weight: 700;

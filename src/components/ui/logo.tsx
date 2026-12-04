@@ -14,7 +14,7 @@ export function HuellaWordmark({ className }: { className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
       <HuellaMark />
-      <span className="font-display text-[22px]">Huella</span>
+      <span className="font-display text-[21px]">Huella</span>
     </span>
   );
 }

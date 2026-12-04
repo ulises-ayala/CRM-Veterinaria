@@ -54,3 +54,6 @@ next-env.d.ts
 # base de datos local (se regenera con npm run db:reset)
 /prisma/*.db
 /prisma/*.db-journal
+
+# fotos subidas de mascotas
+/storage/

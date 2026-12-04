@@ -1,15 +1,16 @@
 import { cn } from "@/lib/format";
+import { BlurTitle } from "./bits/title";
 
 type Tone = "paper" | "night" | "sunken" | "deep";
 
 const TONES: Record<Tone, string> = {
-  paper: "paper-grain border-t border-line-strong/50 text-ink",
+  paper: "text-ink",
   night: "night-scope bg-night text-night-fg",
-  sunken: "border-t border-line-strong/50 bg-sunken text-ink",
+  sunken: "bg-sunken text-ink",
   deep: "night-scope bg-[color-mix(in_oklch,var(--night)_80%,black)] text-night-fg",
 };
 
-/** Hoja grande con esquinas superiores redondeadas que se monta sobre la sección anterior. */
+/** Sección de ancho completo. Las oscuras (night/deep) se montan con esquinas redondeadas arriba. */
 export function Sheet({
   tone,
   id,
@@ -23,12 +24,14 @@ export function Sheet({
   className?: string;
   children: React.ReactNode;
 }) {
+  const dark = tone === "night" || tone === "deep";
   return (
     <section
       id={id}
       aria-labelledby={labelledBy}
       className={cn(
-        "relative -mt-10 rounded-t-[40px] pb-32 pt-24 sm:-mt-16 sm:rounded-t-[64px] sm:pb-44 sm:pt-32",
+        "relative scroll-mt-20 py-20 sm:py-28",
+        dark && "-mt-8 rounded-t-[32px] sm:-mt-12 sm:rounded-t-[48px]",
         TONES[tone],
         className,
       )}
@@ -42,28 +45,29 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cn("mx-auto w-full max-w-[1240px] px-5 sm:px-10", className)}>{children}</div>;
 }
 
-/** Cabecera asimétrica: titular grande a la izquierda, párrafo corto a la derecha alineado al pie. */
+/** Cabecera de sección: eyebrow opcional, título y párrafo corto. */
 export function SheetHeader({
   id,
   title,
   dark,
+  eyebrow,
   children,
   className,
 }: {
   id: string;
   title: React.ReactNode;
   dark?: boolean;
+  eyebrow?: string;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <div className={cn("grid grid-cols-1 items-end gap-6 md:grid-cols-[1.35fr_1fr] md:gap-16", className)}>
-      <h2 id={id} className={cn("text-[40px] leading-[0.98] tracking-[-0.045em] sm:text-[64px]", dark ? "text-night-fg" : "text-ink")}>
-        {title}
+    <div className={cn("max-w-[46rem]", className)}>
+      {eyebrow && <p className={cn("mb-4 text-[12px] font-semibold uppercase tracking-[0.08em]", dark ? "text-brand" : "text-brand-800")}>{eyebrow}</p>}
+      <h2 id={id} className={cn("text-[36px] leading-[1] tracking-[-0.045em] sm:text-[56px]", dark ? "text-night-fg" : "text-ink")}>
+        {typeof title === "string" ? <BlurTitle text={title} /> : title}
       </h2>
-      {children && (
-        <div className={cn("max-w-[34rem] text-[15px] leading-relaxed sm:text-[17px] md:pb-2", dark ? "text-night-fg-2" : "text-ink-2")}>{children}</div>
-      )}
+      {children && <div className={cn("mt-5 max-w-[34rem] text-[16px] leading-relaxed sm:text-[17px]", dark ? "text-night-fg-2" : "text-ink-2")}>{children}</div>}
     </div>
   );
 }

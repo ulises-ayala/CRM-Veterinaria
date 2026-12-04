@@ -10,6 +10,7 @@ import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogTri
 import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { SEXES, SEX_LABEL, SPECIES, SPECIES_LABEL } from "@/lib/constants";
+import { PetPhotoPicker } from "@/components/pets/pet-photo-picker";
 import { updatePetAction } from "@/server/actions/pets";
 import type { ActionResult, FieldErrors } from "@/lib/schemas";
 
@@ -102,9 +103,7 @@ export function PetFormDialog({
             <Field label="Microchip" htmlFor="p-chip" error={errors.microchip?.[0]}>
               <Input id="p-chip" name="microchip" inputMode="numeric" defaultValue={pet.microchip ?? ""} />
             </Field>
-            <Field label="Foto (enlace)" htmlFor="p-photo" error={errors.photoUrl?.[0]} hint="Pegá la dirección de una imagen. Vacío = ícono de la especie.">
-              <Input id="p-photo" name="photoUrl" type="url" inputMode="url" placeholder="https://…" defaultValue={pet.photoUrl ?? ""} aria-invalid={!!errors.photoUrl} />
-            </Field>
+            <PetPhotoPicker petId={pet.id} name={pet.name} species={pet.species} photoUrl={pet.photoUrl ?? null} />
             <div className="flex flex-wrap gap-x-6 gap-y-3 pt-1">
               <label className="flex items-center gap-2.5 text-sm font-medium">
                 <input type="checkbox" name="neutered" defaultChecked={pet.neutered} className="size-5 rounded accent-brand-700" /> Castrado/a

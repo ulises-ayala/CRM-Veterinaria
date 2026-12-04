@@ -85,7 +85,7 @@ export function DayList({
                 </div>
                 <PetPhoto species={a.species} photoUrl={a.photoUrl} name={a.petName} size="lg" />
                 <div className="min-w-0 flex-1">
-                  <p className={cn("truncate font-display text-[19px] font-semibold leading-tight", closed && "text-ink-3")}>{a.petName}{a.ownerName && <span className="font-sans text-sm font-normal text-ink-3"> · {a.ownerName}</span>}</p>
+                  <p className={cn("truncate text-[18px] font-semibold leading-tight", closed && "text-ink-3")}>{a.petName}{a.ownerName && <span className="font-sans text-sm font-normal text-ink-3"> · {a.ownerName}</span>}</p>
                   <p className={cn("mt-0.5 truncate text-sm text-ink-2", closed && "text-ink-3")}>
                     {a.reason}
                     {a.staffName && <span className="hidden text-ink-3 sm:inline"> · {a.staffName.replace(/^Dra?\.\s*/, "")}</span>}

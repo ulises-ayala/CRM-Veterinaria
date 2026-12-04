@@ -7,7 +7,7 @@ import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
 import { getPetDetail } from "@/server/services/pets";
 import { Badge } from "@/components/ui/badge";
-import { PetPhoto } from "@/components/ui/pet-photo";
+import { PetPhotoMenu } from "@/components/pets/pet-photo-picker";
 import { Section } from "@/components/ui/section";
 import { SPECIES_TONE } from "@/components/ui/species";
 import { buttonClass } from "@/components/ui/button";
@@ -125,7 +125,7 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
       {/* Cabecera: foto grande sobre el tono de la especie */}
       <header className={cn("rise mb-10 overflow-hidden rounded-[22px] p-5 sm:p-7", tone)}>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
-          <PetPhoto species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="hero" priority className="!bg-black/5 sm:!size-56" />
+          <PetPhotoMenu petId={pet.id} species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="hero" className="!bg-black/5 sm:!size-56" />
           <div className="min-w-0 flex-1 text-ink">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="neutral" className="bg-white/55 text-ink">{SPECIES_LABEL[pet.species as Species]}{pet.breed && ` · ${pet.breed}`}</Badge>

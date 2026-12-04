@@ -1,45 +1,56 @@
 import Image from "next/image";
-import { SCENES } from "@/lib/assets";
-import { OwnerPhone } from "./mocks";
-import { Reveal } from "./reveal";
+import { Bell, CalendarPlus, MessageCircle, Smartphone } from "lucide-react";
+import { FadeIn } from "./bits/fade-in";
 import { Container, Sheet, SheetHeader } from "./sheet";
 
-const PHOTOS = [
-  { src: SCENES.hogarVentana, alt: "Una mujer lee junto a la ventana con su perro", label: "En casa", pos: "70% 50%", lift: "" },
-  { src: SCENES.consultaCercana, alt: "Un veterinario revisa a un perro de cerca", label: "En la consulta", pos: "62% 50%", lift: "sm:translate-y-10" },
-  { src: SCENES.gatoVentana, alt: "Un gato naranja asomado a la ventana a contraluz", label: "En el día a día", pos: "50% 40%", lift: "sm:translate-y-3" },
+const BENEFITS = [
+  { Icon: CalendarPlus, title: "Ven la próxima vacuna", text: "Cada mascota con su historial y la fecha de lo que viene, sin tener que llamar." },
+  { Icon: Bell, title: "Reciben el aviso a tiempo", text: "Les llega por WhatsApp o email unos días antes del vencimiento." },
+  { Icon: MessageCircle, title: "Piden turno por WhatsApp", text: "Un botón los lleva directo a escribirle a tu clínica." },
+  { Icon: Smartphone, title: "Sin instalar nada", text: "Entran con un enlace al email, sin contraseña. Funciona en cualquier celular." },
 ];
+
+/** Marco de celular en CSS con la captura real del portal. */
+function Phone() {
+  return (
+    <div className="relative mx-auto w-[260px] rounded-[40px] border-[7px] border-night bg-night sm:w-[280px]">
+      <div className="relative aspect-[390/844] overflow-hidden rounded-[32px] bg-paper">
+        <Image
+          src="/images/product/portal-movil.webp"
+          alt="Portal del dueño en el celular: Carolina ve a sus mascotas y lo que les toca"
+          fill
+          sizes="280px"
+          className="object-cover object-top"
+        />
+      </div>
+    </div>
+  );
+}
 
 export function Owners() {
   return (
-    <Sheet tone="night" id="para-los-duenos" labelledBy="duenos-titulo">
+    <Sheet tone="sunken" id="para-los-duenos" labelledBy="duenos-titulo">
       <Container>
-        <Reveal>
-          <SheetHeader id="duenos-titulo" dark title="Los dueños ven todo desde el celular.">
-            Vacunas al día, próximas fechas y un botón para escribirle a la clínica. Entran con un enlace al email, sin contraseña y sin instalar nada.
-          </SheetHeader>
-        </Reveal>
-
-        <div className="mt-16 grid grid-cols-1 items-center gap-14 sm:mt-24 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
-          <Reveal className="relative">
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-              {PHOTOS.map((p) => (
-                <figure key={p.label} className={`relative aspect-[3/4.4] overflow-hidden rounded-[18px] sm:rounded-[28px] ${p.lift}`}>
-                  <Image src={p.src} alt={p.alt} fill sizes="(min-width:1024px) 280px, 33vw" className="object-cover" style={{ objectPosition: p.pos }} />
-                  <figcaption className="absolute bottom-2 left-2 rounded-full bg-night/85 px-2.5 py-1 text-[11px] font-medium text-night-fg sm:bottom-4 sm:left-4 sm:px-3 sm:text-[13px]">
-                    {p.label}
-                  </figcaption>
-                </figure>
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[auto_1fr] lg:gap-24">
+          <FadeIn className="order-2 lg:order-1">
+            <Phone />
+          </FadeIn>
+          <div className="order-1 lg:order-2">
+            <SheetHeader id="duenos-titulo" eyebrow="Para los dueños" title="Los dueños ven todo desde el celular.">
+              Es el portal de tu clínica: con tu nombre, tu logo y tu color.
+            </SheetHeader>
+            <ul className="mt-10 grid grid-cols-1 gap-x-10 gap-y-7 sm:grid-cols-2">
+              {BENEFITS.map(({ Icon, title, text }, i) => (
+                <FadeIn as="li" key={title} delay={i * 0.08} className="flex gap-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-800"><Icon className="size-5" aria-hidden /></span>
+                  <div>
+                    <h3 className="text-[17px] tracking-[-0.02em]">{title}</h3>
+                    <p className="mt-1 text-[14.5px] leading-relaxed text-ink-2">{text}</p>
+                  </div>
+                </FadeIn>
               ))}
-            </div>
-            <svg aria-hidden viewBox="0 0 800 200" preserveAspectRatio="none" className="wave-draw pointer-events-none absolute inset-x-[-4%] top-[38%] h-[26%] w-[108%]">
-              <path d="M0 110 C 90 10, 170 10, 260 100 S 430 190, 520 100 S 700 10, 800 90" pathLength={1} fill="none" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            </svg>
-          </Reveal>
-
-          <Reveal delay={150} className="mx-auto w-full max-w-[300px] lg:max-w-[320px]">
-            <OwnerPhone />
-          </Reveal>
+            </ul>
+          </div>
         </div>
       </Container>
     </Sheet>

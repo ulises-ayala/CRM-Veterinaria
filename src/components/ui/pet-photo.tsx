@@ -57,6 +57,8 @@ export function PetPhoto({
             fill
             sizes={SIZES_ATTR[size]}
             priority={priority}
+            // Las fotos subidas (/media/) exigen la cookie de sesión: el optimizador no puede reenviarla.
+            unoptimized={photoUrl.startsWith("/media/")}
             className="object-cover"
           />
         ) : (

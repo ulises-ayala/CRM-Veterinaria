@@ -114,7 +114,7 @@ export function PetPicker({
         >
           <PetPhoto species={selected.species} photoUrl={selected.photoUrl} size="md" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-display text-[17px] font-semibold leading-tight">{selected.label}</span>
+            <span className="block truncate text-[16px] font-semibold leading-tight">{selected.label}</span>
             {selected.hint && <span className="block truncate text-[13px] text-ink-3">{selected.hint}</span>}
           </span>
           <span className="flex items-center gap-1 text-[13px] font-medium text-ink-3">

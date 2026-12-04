@@ -28,7 +28,7 @@ export function BrandPreview({ color, name, logoUrl }: { color: string; name: st
             ) : (
               <span className="grid size-8 shrink-0 place-items-center rounded-[0.6rem] bg-brand text-brand-fg"><PawPrint className="size-4" strokeWidth={2.1} /></span>
             )}
-            <span className="line-clamp-2 font-display text-[12.5px] font-semibold leading-tight">{name || "Tu veterinaria"}</span>
+            <span className="line-clamp-2 text-[12.5px] font-semibold leading-tight">{name || "Tu veterinaria"}</span>
           </div>
           <div className="space-y-0.5 text-[12px] font-medium">
             <div className="flex h-8 items-center gap-2 rounded-control bg-brand px-2.5 text-brand-fg"><LayoutDashboard className="size-3.5" /> Inicio</div>
@@ -39,7 +39,7 @@ export function BrandPreview({ color, name, logoUrl }: { color: string; name: st
         </div>
         <div className="min-w-0 space-y-4 p-4">
           <div>
-            <p className="font-display text-xl font-semibold leading-tight">Buen día</p>
+            <p className="font-display text-xl leading-tight">Buen día</p>
             <p className="text-xs text-ink-3">Hoy tenés 6 turnos</p>
           </div>
           <div className="flex items-center gap-2.5 rounded-control border border-line bg-surface p-2">

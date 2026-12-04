@@ -5,7 +5,7 @@ import { Bell, Heart, MessageCircle, Minus, PawPrint, Plus, Stethoscope, Syringe
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { petPhotoPath } from "@/lib/assets";
 import { cn, readableOn } from "@/lib/format";
-import { Reveal } from "./reveal";
+import { FadeIn } from "./bits/fade-in";
 import { Container, Sheet } from "./sheet";
 
 const SWATCHES = [
@@ -64,11 +64,11 @@ export function BrandSettings() {
   const vars = { "--brand": color, "--brand-fg": readableOn(color) } as React.CSSProperties;
 
   return (
-    <Sheet tone="sunken" id="tu-marca" labelledBy="marca-titulo">
+    <Sheet tone="paper" id="tu-marca" labelledBy="marca-titulo">
       <Container>
         {/* Vista previa en vivo */}
-        <Reveal>
-          <div className="brand-scope overflow-hidden rounded-[28px] bg-surface text-ink" style={vars}>
+        <FadeIn>
+          <div className="brand-scope overflow-hidden rounded-card border border-line bg-surface text-ink" style={vars}>
             <div className="flex items-center justify-between px-5 pt-5 text-[12px] text-ink-3 sm:px-8 sm:pt-6">
               <span className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-brand" /> Vista previa</span>
               <span className="tnum">{colorName} · Aviso {DAYS[days]} días antes</span>
@@ -116,18 +116,18 @@ export function BrandSettings() {
               </div>
             </div>
           </div>
-        </Reveal>
+        </FadeIn>
 
         {/* Texto + ajustes */}
         <div className="mt-14 grid grid-cols-1 gap-10 sm:mt-20 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
-          <Reveal>
+          <FadeIn>
             <h2 id="marca-titulo" className="text-[40px] leading-[0.98] tracking-[-0.045em] sm:text-[64px]">Tu clínica, con tu marca.</h2>
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-ink-2 sm:text-[17px]">
               Cada veterinaria pone su nombre, su logo y su color. Tus clientes ven tu clínica, no la nuestra. Probá los ajustes acá.
             </p>
-          </Reveal>
+          </FadeIn>
 
-          <Reveal delay={100}>
+          <FadeIn delay={0.1}>
             <Row stack id="set-color" label="Color de la clínica" hint="Botones, avisos y acentos del portal y del panel.">
               <div role="group" aria-labelledby="set-color" className="flex gap-2">
                 {SWATCHES.map((s) => (
@@ -170,7 +170,7 @@ export function BrandSettings() {
             <Row id="set-portal" label="Portal para dueños" hint="Cada dueño entra con un enlace al email, sin contraseña.">
               <Switch checked={portal} onChange={setPortal} label="Portal para dueños" />
             </Row>
-          </Reveal>
+          </FadeIn>
         </div>
       </Container>
     </Sheet>

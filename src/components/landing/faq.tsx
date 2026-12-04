@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { Reveal } from "./reveal";
+import { FadeIn } from "./bits/fade-in";
 import { Container, Sheet } from "./sheet";
 
 const FAQ = [
@@ -13,14 +13,14 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <Sheet tone="paper" id="preguntas" labelledBy="preguntas-titulo" className="pb-24 sm:pb-36">
+    <Sheet tone="sunken" id="preguntas" labelledBy="preguntas-titulo" className="pb-28 sm:pb-40">
       <Container>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
-          <Reveal>
+          <FadeIn>
             <h2 id="preguntas-titulo" className="text-[40px] leading-[0.98] tracking-[-0.045em] sm:text-[64px]">Preguntas, respondidas en criollo.</h2>
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-ink-2 sm:text-[17px]">Lo que suelen preguntar las veterinarias antes de probar.</p>
-          </Reveal>
-          <Reveal delay={100}>
+          </FadeIn>
+          <FadeIn delay={0.1}>
             <div className="border-b border-line-strong">
               {FAQ.map((f) => (
                 <details key={f.q} className="faq-item group border-t border-line-strong">
@@ -34,7 +34,7 @@ export function Faq() {
                 </details>
               ))}
             </div>
-          </Reveal>
+          </FadeIn>
         </div>
       </Container>
     </Sheet>
