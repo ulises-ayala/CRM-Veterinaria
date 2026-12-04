@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BellRing, CalendarDays, ChevronLeft, History, MessageCircle, Mars, Scale, ScrollText, Venus } from "lucide-react";
+import { BellRing, CalendarDays, Wallet, ChevronLeft, History, MessageCircle, Mars, Scale, ScrollText, Venus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
@@ -20,6 +20,10 @@ import { ReminderRow, type ReminderRowData } from "@/components/reminders/remind
 import { NewReminderDialog } from "@/components/reminders/new-reminder-dialog";
 import { deletePetAction } from "@/server/actions/pets";
 import { listPetNotifications } from "@/server/services/notify";
+import { petPaymentsSummary } from "@/server/services/payments";
+import { NewPaymentButton } from "@/components/finance/payment-dialog";
+import { PAYMENT_CATEGORY_LABEL, PAYMENT_METHOD_LABEL, type PaymentCategory, type PaymentMethod } from "@/lib/constants";
+import { formatARS } from "@/lib/money";
 import { NotificationHistory } from "@/components/notifications/notification-history";
 import { NewAppointmentButton } from "@/components/agenda/appointment-form";
 import { APPT_TONE } from "@/lib/appointments";
@@ -48,11 +52,12 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
   const today = todayDate(clinic.timezone);
   const todayInput = toDateInput(today);
 
-  const [staff, notifications, allTypes, allOwners] = await Promise.all([
+  const [staff, notifications, allTypes, allOwners, payments] = await Promise.all([
     db.staffUser.findMany({ where: { clinicId, role: { in: ["ADMIN", "VET"] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     listPetNotifications(db, clinicId, pet.id),
     db.eventType.findMany({ where: { clinicId, active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
     db.owner.findMany({ where: { clinicId }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
+    petPaymentsSummary(db, clinicId, pet.id, 5),
   ]);
   const types = allTypes.filter((t) => !t.species || t.species.split(",").includes(pet.species));
   const linked = new Set(pet.owners.map((o) => o.ownerId));
@@ -164,6 +169,15 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
           <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery />
         )}
         {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} currentStaffId={user.id} today={todayInput} />}
+        <NewPaymentButton
+          variant="secondary"
+          label="Registrar cobro"
+          today={todayInput}
+          defaults={{
+            category: "CONSULTATION",
+            client: { key: `p:${pet.id}`, kind: "pet", petId: pet.id, ownerId: primary?.id ?? null, label: pet.name, hint: primary ? fullName(primary) : undefined, species: pet.species, photoUrl: pet.photoUrl },
+          }}
+        />
         {waGeneral && (
           <a href={waGeneral} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
             <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden /> Avisar por WhatsApp
@@ -277,6 +291,30 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
                       <p className="tnum text-[13px] text-ink-3">{formatDateTime(a.startsAt, clinic.timezone)} hs</p>
                     </div>
                     <Badge tone={APPT_TONE[a.status as AppointmentStatus]}>{APPOINTMENT_STATUS_LABEL[a.status as AppointmentStatus]}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section
+            className="rise"
+            title="Cobros"
+            description={payments.count ? `${payments.count === 1 ? "1 cobro" : `${payments.count} cobros`} · ${formatARS(payments.totalCents)} en total` : undefined}
+          >
+            {payments.items.length === 0 ? (
+              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Wallet className="size-5 shrink-0 text-ink-3" aria-hidden /> Sin cobros registrados para {pet.name}.
+              </p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {payments.items.map((x) => (
+                  <li key={x.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{x.description || PAYMENT_CATEGORY_LABEL[x.category as PaymentCategory] || "Cobro"}</p>
+                      <p className="tnum text-[13px] text-ink-3">{formatDateTime(x.paidAt, clinic.timezone)} hs · {PAYMENT_METHOD_LABEL[x.method as PaymentMethod] ?? x.method}</p>
+                    </div>
+                    <p className="tnum shrink-0 text-[15px] font-semibold">{formatARS(x.amountCents)}</p>
                   </li>
                 ))}
               </ul>

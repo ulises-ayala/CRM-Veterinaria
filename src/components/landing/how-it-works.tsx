@@ -1,65 +1,141 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
-import { useReducedMotionSafe } from "./bits/use-reduced-motion";
-import { useRef } from "react";
-import { Bell, CalendarClock, Check, ChevronRight, MessageCircle, Syringe } from "lucide-react";
+import { motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Bell, CalendarClock, Check, CheckCheck, ChevronRight, MessageCircle, Syringe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { petPhotoPath } from "@/lib/assets";
+import { cn } from "@/lib/format";
+import { type MotionPreference, travel, useElapsed, useMotionPreference, usePlayback } from "./bits/motion-preference";
 import { BlurTitle } from "./bits/title";
 import { Container, Sheet } from "./sheet";
 
-/* Cada paso es una miniatura de la interfaz dibujada en HTML/CSS (nítida a cualquier tamaño). */
+/*
+ * Cada paso es una miniatura de la interfaz dibujada en HTML/CSS y con su propia microanimación,
+ * que corre cuando el paso se activa. Antes de correr y al terminar, la miniatura muestra su estado final
+ * (por eso el contenido siempre se lee completo). Son decorativas (aria-hidden): el texto de los 4 pasos
+ * está siempre en el DOM como lista.
+ */
 
-function RegisterChip() {
+type ChipProps = { active: boolean; runKey: number; pref: MotionPreference; upcoming: boolean };
+
+const FIELD = "flex items-center justify-between rounded-control border bg-paper px-3 py-2 transition-colors duration-200";
+
+/** Texto que se escribe: reserva el ancho final (invisible) y superpone lo tipeado. */
+function Typed({ text, n, caret }: { text: string; n: number; caret: boolean }) {
+  return (
+    <span className="relative">
+      <span className="invisible">{text}</span>
+      <span className="absolute left-0 top-0 whitespace-pre">
+        {text.slice(0, n)}
+        {caret && <span className="ml-px inline-block h-[13px] w-px translate-y-[2px] animate-pulse bg-ink" />}
+      </span>
+    </span>
+  );
+}
+
+const clamp = (v: number, max: number) => Math.max(0, Math.min(max, Math.floor(v)));
+
+function RegisterChip({ active, runKey, pref, upcoming }: ChipProps) {
+  const t = useElapsed(active, runKey, 2900, upcoming);
+  const vac = "Antirrábica";
+  const date = "04/12/2026";
+  const nVac = clamp((t - 300) / 55, vac.length);
+  const nDate = clamp((t - 1150) / 50, date.length);
+  const typingVac = t >= 300 && nVac < vac.length;
+  const typingDate = t >= 1150 && nDate < date.length;
+  const pressed = t >= 2050 && t < 2250;
+  const saved = t >= 2250;
   return (
     <div className="space-y-2 text-[13px]" aria-hidden>
       <p className="font-display text-[15px] font-semibold tracking-[-0.02em]">Registrar evento · Luna</p>
-      <div className="flex items-center justify-between rounded-control border border-line-strong bg-paper px-3 py-2">
-        <span className="text-ink-3">Vacuna</span><span className="font-medium">Antirrábica</span>
+      <div className={cn(FIELD, typingVac ? "border-brand" : "border-line")}>
+        <span className="text-ink-3">Vacuna</span><span className="font-medium"><Typed text={vac} n={nVac} caret={typingVac} /></span>
       </div>
-      <div className="flex items-center justify-between rounded-control border border-line-strong bg-paper px-3 py-2">
-        <span className="text-ink-3">Fecha</span><span className="tnum font-medium">04/12/2026</span>
+      <div className={cn(FIELD, typingDate ? "border-brand" : "border-line")}>
+        <span className="text-ink-3">Fecha</span><span className="tnum font-medium"><Typed text={date} n={nDate} caret={typingDate} /></span>
       </div>
-      <span className="flex h-9 items-center justify-center rounded-control bg-brand text-[13px] font-semibold text-brand-fg">Guardar</span>
+      <span
+        className={cn(
+          "flex h-9 items-center justify-center gap-1.5 rounded-control text-[13px] font-semibold transition-[background-color,transform] duration-150",
+          saved ? "bg-ok text-white" : pressed ? "bg-brand-600 text-brand-fg" : "bg-brand text-brand-fg",
+          pressed && pref === "full" && "scale-[0.97]",
+        )}
+      >
+        {saved ? <><Check className="size-4" strokeWidth={3} /> Guardado</> : "Guardar"}
+      </span>
     </div>
   );
 }
 
-function ScheduleChip() {
+function ScheduleChip({ active, runKey, pref, upcoming }: ChipProps) {
+  const t = useElapsed(active, runKey, 2200, upcoming);
+  const final = "04/12/2027";
+  const chars = [...final].map((c, i) => {
+    if (c === "/") return "/";
+    if (t < 300) return "·";
+    return t >= 550 + i * 85 ? c : "·"; // la fecha aparece de izquierda a derecha
+  });
+  const pill = t >= 350;
+  const badge = t >= 1500;
+  const slide = (on: boolean) => cn("transition-[opacity,transform] duration-400 ease-out", on ? "opacity-100" : "opacity-0", !on && pref === "full" && "translate-y-1");
   return (
     <div className="space-y-2.5" aria-hidden>
       <div className="flex items-center gap-2.5">
         <span className="grid size-9 place-items-center rounded-xl bg-brand-100 text-brand-800"><Syringe className="size-[18px]" /></span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold leading-tight">Antirrábica</p>
           <p className="text-[12.5px] text-ink-2">Próxima dosis</p>
         </div>
+        <span className={cn("rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-ink-2", slide(pill))}>+12 meses</span>
       </div>
-      <p className="display-num tnum text-[30px] leading-none">04/12/2027</p>
-      <Badge tone="ok" dot><CalendarClock className="size-3" /> Agendada, sin que hagas nada</Badge>
+      <p className="display-num tnum text-[30px] leading-none">{chars.join("")}</p>
+      <div className={slide(badge)}>
+        <Badge tone="ok" dot><CalendarClock className="size-3" /> Agendada, sin que hagas nada</Badge>
+      </div>
     </div>
   );
 }
 
-function NoticeChip() {
+function NoticeChip({ active, runKey, pref, upcoming }: ChipProps) {
+  const t = useElapsed(active, runKey, 4600, upcoming);
+  const typing = t >= 300 && t < 1500;
+  const msg = t >= 1500;
+  const sent = t >= 2300;
+  const seen = t >= 3500;
+  const rise = (on: boolean) => cn("transition-[opacity,transform] duration-300 ease-out", on ? "opacity-100" : "opacity-0", !on && pref === "full" && "translate-y-1");
   return (
     <div className="space-y-2" aria-hidden>
       <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-3"><MessageCircle className="size-3.5" /> WhatsApp · 3 días antes</p>
-      <p className="rounded-2xl rounded-bl-md bg-[#eaf7e6] px-3.5 py-2.5 text-[13.5px] leading-snug text-[#0b2e13]">
-        Hola Carolina, a Luna le toca la antirrábica el 04/12. ¿Te reservamos turno?
+      <div className="grid">
+        <p className={cn("col-start-1 row-start-1 flex h-[38px] w-[58px] items-center justify-center gap-1 self-start rounded-2xl rounded-bl-md bg-[#eaf7e6] transition-opacity duration-200", typing ? "opacity-100" : "opacity-0")}>
+          <span className="wa-dot size-1.5 rounded-full bg-[#0b2e13]/60" /><span className="wa-dot size-1.5 rounded-full bg-[#0b2e13]/60" /><span className="wa-dot size-1.5 rounded-full bg-[#0b2e13]/60" />
+        </p>
+        <p className={cn("col-start-1 row-start-1 rounded-2xl rounded-bl-md bg-[#eaf7e6] px-3.5 py-2.5 text-[13.5px] leading-snug text-[#0b2e13]", rise(msg))}>
+          Hola Carolina, a Luna le toca la antirrábica el 04/12. ¿Te reservamos turno?
+        </p>
+      </div>
+      <p className="grid h-4 text-[12px] text-ink-3">
+        <span className={cn("col-start-1 row-start-1 flex items-center gap-1 transition-opacity duration-300", sent && !seen ? "opacity-100" : "opacity-0")}><Check className="size-3.5" strokeWidth={3} /> Enviado</span>
+        <span className={cn("col-start-1 row-start-1 flex items-center gap-1 transition-opacity duration-300", seen ? "opacity-100" : "opacity-0")}><CheckCheck className="size-3.5 text-info" strokeWidth={3} /> Visto</span>
       </p>
-      <p className="flex items-center gap-1 text-[12px] text-ink-3"><Check className="size-3.5 text-info" strokeWidth={3} /> Enviado y visto</p>
     </div>
   );
 }
 
-function PortalChip() {
+function PortalChip({ active, runKey, pref, upcoming }: ChipProps) {
+  const t = useElapsed(active, runKey, 4200, upcoming);
+  const card = t >= 100;
+  const badge = t >= 900;
+  const button = t >= 1500;
+  const tapping = t >= 2400 && t < 3100;
+  const pressed = t >= 2600 && t < 2850;
+  const done = t >= 2850;
   return (
     <div className="space-y-2.5" aria-hidden>
       <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-3"><Bell className="size-3.5" /> Portal de Carolina</p>
-      <div className="flex items-center gap-3 rounded-card border border-line bg-paper p-2.5">
+      <div className={cn("flex items-center gap-3 rounded-card border border-line bg-paper p-2.5 transition-[opacity,transform] duration-500 ease-out", card ? "opacity-100" : "opacity-0", !card && pref === "full" && "translate-y-2")}>
         <PetPhoto species="DOG" photoUrl={petPhotoPath("Luna")} size="md" />
         <div className="min-w-0 flex-1">
           <p className="font-display text-[17px] font-semibold leading-none tracking-[-0.03em]">Luna</p>
@@ -67,25 +143,70 @@ function PortalChip() {
         </div>
         <ChevronRight className="size-4 text-ink-3" />
       </div>
-      <Badge tone="warn" dot>Le toca en 3 días</Badge>
+      <div className={cn("transition-opacity duration-300", badge ? "opacity-100" : "opacity-0")}>
+        <Badge tone="warn" dot>Le toca en 3 días</Badge>
+      </div>
+      <div className={cn("relative transition-opacity duration-300", button ? "opacity-100" : "opacity-0")}>
+        <span
+          className={cn(
+            "flex h-9 items-center justify-center gap-1.5 rounded-control text-[13px] font-semibold transition-[background-color,transform] duration-150",
+            done ? "bg-ok text-white" : pressed ? "bg-brand-600 text-brand-fg" : "bg-brand text-brand-fg",
+            pressed && pref === "full" && "scale-[0.97]",
+          )}
+        >
+          {done ? <><Check className="size-4" strokeWidth={3} /> Turno pedido</> : "Pedir turno"}
+        </span>
+        {tapping && <span className="tap-ring absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink/20" />}
+      </div>
     </div>
   );
 }
 
 const STEPS = [
-  { title: "Registrás la vacuna en la ficha", text: "Elegís la vacuna y la fecha. Son dos toques.", Chip: RegisterChip },
-  { title: "Huella agenda la próxima dosis", text: "Según el plan sanitario de tu clínica, la fecha queda calculada.", Chip: ScheduleChip },
-  { title: "Le avisa al dueño", text: "Unos días antes, por WhatsApp o email, con el mensaje ya escrito.", Chip: NoticeChip },
-  { title: "El dueño lo ve en su portal", text: "Con su mascota, la fecha y un botón para pedir turno.", Chip: PortalChip },
+  { title: "Registrás la vacuna en la ficha", text: "Elegís la vacuna y la fecha. Son dos toques.", Chip: RegisterChip, dwell: 3900 },
+  { title: "Huella agenda la próxima dosis", text: "Según el plan sanitario de tu clínica, la fecha queda calculada.", Chip: ScheduleChip, dwell: 3400 },
+  { title: "Le avisa al dueño", text: "Unos días antes, por WhatsApp o email, con el mensaje ya escrito.", Chip: NoticeChip, dwell: 5400 },
+  { title: "El dueño lo ve en su portal", text: "Con su mascota, la fecha y un botón para pedir turno.", Chip: PortalChip, dwell: 5000 },
 ];
-
-const STEP_GAP = 0.55;
+const LAST = STEPS.length - 1;
+/** Pausa después del último paso, antes de volver a empezar */
+const TAIL = 2000;
+/** El hilo se llena hacia el paso siguiente durante los últimos ms del paso actual */
+const LEAD = 900;
 
 export function HowItWorks() {
-  const ref = useRef<HTMLOListElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
-  const reduce = useReducedMotionSafe();
-  const show = inView || !!reduce;
+  const pref = useMotionPreference();
+  const ref = useRef<HTMLDivElement>(null);
+  const { playing, bind } = usePlayback(ref, { threshold: 0.35 });
+  const [index, setIndex] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const [runKey, setRunKey] = useState(0);
+  // Las miniaturas muestran su estado final hasta que la historia arranca por primera vez (al entrar en pantalla)
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    if (playing) setStarted(true);
+  }, [playing]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const last = index === LAST;
+    const ids: ReturnType<typeof setTimeout>[] = [];
+    if (!last) ids.push(setTimeout(() => setLeaving(true), STEPS[index].dwell - LEAD));
+    ids.push(setTimeout(() => { setLeaving(false); setIndex((index + 1) % STEPS.length); }, STEPS[index].dwell + (last ? TAIL : 0)));
+    return () => ids.forEach(clearTimeout);
+  }, [playing, index, runKey]);
+
+  const jump = useCallback((i: number) => {
+    setIndex(i);
+    setLeaving(false);
+    setRunKey((k) => k + 1);
+  }, []);
+
+  // 0..3: cuánto del hilo está lleno (en pasos)
+  const fill = Math.min(LAST, index + (leaving ? 1 : 0));
+  const wrapping = index === 0 && !leaving;
+  const fillTransition = { duration: leaving ? LEAD / 1000 : wrapping ? 0.5 : 0.4, ease: leaving ? ("linear" as const) : ("easeOut" as const) };
 
   return (
     <Sheet tone="paper" id="como-funciona" labelledBy="como-titulo">
@@ -97,40 +218,75 @@ export function HowItWorks() {
           </h2>
         </div>
 
-        <ol ref={ref} className="relative mt-14 grid grid-cols-1 gap-5 sm:mt-20 lg:grid-cols-4 lg:gap-6">
-          {/* Línea que se llena: horizontal en desktop, vertical en mobile */}
-          <span aria-hidden className="absolute bottom-5 left-[19px] top-5 w-0.5 bg-line lg:left-5 lg:right-[calc(25%-38px)] lg:bottom-auto lg:h-0.5 lg:w-auto" />
-          <motion.span
-            aria-hidden
-            className="absolute bottom-5 left-[19px] top-5 w-0.5 origin-top bg-brand lg:hidden"
-            initial={false}
-            animate={{ scaleY: reduce || show ? 1 : 0 }}
-            transition={{ duration: STEP_GAP * 3 + 0.3, ease: "linear" }}
-          />
-          <motion.span
-            aria-hidden
-            className="absolute left-5 right-[calc(25%-38px)] top-5 hidden h-0.5 origin-left bg-brand lg:block"
-            initial={false}
-            animate={{ scaleX: reduce || show ? 1 : 0 }}
-            transition={{ duration: STEP_GAP * 3 + 0.3, ease: "linear" }}
-          />
-          {STEPS.map(({ title, text, Chip }, i) => (
-            <motion.li
-              key={title}
-              className="relative pl-12 lg:pl-0 lg:pt-14"
+        <div ref={ref} {...bind} className="mt-14 sm:mt-20">
+          <ol className="relative grid grid-cols-1 gap-5 lg:grid-cols-4 lg:gap-6">
+            {/* Hilo que se llena: horizontal en desktop, vertical en mobile */}
+            <span aria-hidden className="absolute bottom-5 left-[19px] top-5 w-0.5 rounded-full bg-line lg:bottom-auto lg:left-5 lg:right-[calc(25%-38px)] lg:h-0.5 lg:w-auto" />
+            <motion.span
+              aria-hidden
+              className="absolute bottom-5 left-[19px] top-5 w-0.5 origin-top rounded-full bg-brand lg:hidden"
               initial={false}
-              animate={reduce || show ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-              transition={{ duration: 0.55, delay: i * STEP_GAP, ease: [0.23, 1, 0.32, 1] }}
-            >
-              <span className="absolute left-0 top-0 grid size-10 place-items-center rounded-full border-2 border-brand bg-paper font-display text-[15px] font-bold text-brand-800">{i + 1}</span>
-              <div className="rounded-card border border-line bg-surface p-4">
-                <Chip />
-              </div>
-              <h3 className="mt-4 text-[21px] leading-tight tracking-[-0.03em]">{title}</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{text}</p>
-            </motion.li>
-          ))}
-        </ol>
+              animate={{ scaleY: fill / LAST }}
+              transition={fillTransition}
+            />
+            <motion.span
+              aria-hidden
+              className="absolute left-5 right-[calc(25%-38px)] top-5 hidden h-0.5 origin-left rounded-full bg-brand lg:block"
+              initial={false}
+              animate={{ scaleX: fill / LAST }}
+              transition={fillTransition}
+            />
+            {STEPS.map(({ title, text, Chip }, i) => {
+              const isActive = index === i;
+              const done = i < index;
+              return (
+                <motion.li
+                  key={title}
+                  className="relative pl-12 lg:pl-0 lg:pt-14"
+                  initial={{ opacity: 0, y: travel(pref, 12) }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+                  transition={{ duration: 0.5, delay: i * 0.08, ease: [0.23, 1, 0.32, 1] }}
+                >
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-hidden
+                    onClick={() => jump(i)}
+                    className={cn(
+                      "absolute left-0 top-0 grid size-10 place-items-center rounded-full font-display text-[15px] font-bold transition-[background-color,color,box-shadow] duration-300 active:scale-95",
+                      isActive ? "bg-brand text-brand-fg shadow-[0_0_0_5px_color-mix(in_oklch,var(--brand)_18%,transparent)]" : done ? "bg-brand-100 text-brand-800" : "bg-sunken text-ink-3",
+                    )}
+                  >
+                    {i + 1}
+                  </button>
+                  {/* Click en la miniatura: salta a ese paso (conveniencia para mouse; el teclado usa el título) */}
+                  <div
+                    aria-hidden
+                    onClick={() => jump(i)}
+                    className={cn(
+                      "soft-card soft-card-lift cursor-pointer rounded-card p-4",
+                      isActive ? "ring-2 ring-brand/30" : "opacity-75",
+                    )}
+                  >
+                    <Chip active={isActive && started} runKey={runKey} pref={pref} upcoming={started && i > index} />
+                  </div>
+                  <h3 className="mt-4 text-[21px] leading-tight tracking-[-0.03em]">
+                    <button
+                      type="button"
+                      aria-current={isActive ? "step" : undefined}
+                      onClick={() => jump(i)}
+                      className="rounded-md text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-brand"
+                    >
+                      <span className="sr-only">Paso {i + 1}: </span>{title}
+                    </button>
+                  </h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{text}</p>
+                </motion.li>
+              );
+            })}
+          </ol>
+        </div>
       </Container>
     </Sheet>
   );

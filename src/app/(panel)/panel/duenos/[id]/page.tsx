@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileText, IdCard, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ChevronLeft, FileText, Wallet, IdCard, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
@@ -17,6 +17,9 @@ import { DeleteButton } from "@/components/ui/delete-button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { deleteOwnerAction } from "@/server/actions/owners";
 import { listOwnerNotifications } from "@/server/services/notify";
+import { ownerPaymentsTotal } from "@/server/services/payments";
+import { NewPaymentButton } from "@/components/finance/payment-dialog";
+import { formatARS } from "@/lib/money";
 import { NotificationHistory } from "@/components/notifications/notification-history";
 import { fullName, whatsappLink } from "@/lib/format";
 import { formatDateTime, todayDate, toDateInput } from "@/lib/dates";
@@ -38,7 +41,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   if (!owner) notFound();
   const today = todayDate(clinic.timezone);
   const name = fullName(owner);
-  const [notifications, plan] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId)]);
+  const [notifications, plan, spent] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id)]);
   const wa = whatsappLink(owner.phone, `Hola ${owner.firstName}, te escribimos de ${clinic.name}.`);
 
   const contact = [
@@ -77,6 +80,11 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
               <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden /> WhatsApp
             </a>
           )}
+          <NewPaymentButton
+            variant="secondary"
+            today={toDateInput(today)}
+            defaults={{ client: { key: `o:${owner.id}`, kind: "owner", petId: null, ownerId: owner.id, label: name } }}
+          />
           <EditOwnerButton owner={{ id: owner.id, firstName: owner.firstName, lastName: owner.lastName, dni: owner.dni, email: owner.email, phone: owner.phone, address: owner.address, notes: owner.notes }} />
           {can(user.role, "delete") && (
             <DeleteButton
@@ -136,6 +144,22 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
                 <FileText className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <p>{owner.notes}</p>
               </div>
+            )}
+          </Section>
+
+          <Section className="rise" title="Cobros">
+            {spent.count === 0 ? (
+              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Wallet className="size-5 shrink-0 text-ink-3" aria-hidden /> Todavía no hay cobros a nombre de {owner.firstName}.
+              </p>
+            ) : (
+              <>
+                <p className="tnum font-display text-[32px] font-bold leading-none tracking-[-0.03em]">{formatARS(spent.totalCents)}</p>
+                <p className="mt-1.5 text-[13px] text-ink-3">{spent.count === 1 ? "1 cobro" : `${spent.count} cobros`} en total</p>
+                <Link href={`/panel/cobros?periodo=6months&q=${encodeURIComponent(owner.lastName)}`} className="mt-3 inline-block text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+                  Ver movimientos
+                </Link>
+              </>
             )}
           </Section>
 

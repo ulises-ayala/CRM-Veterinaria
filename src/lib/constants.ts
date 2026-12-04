@@ -75,3 +75,38 @@ export type NotificationChannelName = (typeof NOTIFICATION_CHANNELS)[number];
 
 export const DEFAULT_TIMEZONE = "America/Argentina/Buenos_Aires";
 export const DEFAULT_LEAD_DAYS = 7;
+
+export const PAYMENT_CATEGORIES = [
+  "CONSULTATION",
+  "VACCINATION",
+  "SURGERY",
+  "HOSPITALIZATION",
+  "LAB",
+  "GROOMING",
+  "PETSHOP",
+  "MEDICATION",
+  "OTHER",
+] as const;
+export type PaymentCategory = (typeof PAYMENT_CATEGORIES)[number];
+export const PAYMENT_CATEGORY_LABEL: Record<PaymentCategory, string> = {
+  CONSULTATION: "Consulta",
+  VACCINATION: "Vacunación",
+  SURGERY: "Cirugía",
+  HOSPITALIZATION: "Internación",
+  LAB: "Análisis y estudios",
+  GROOMING: "Peluquería y baño",
+  PETSHOP: "Petshop",
+  MEDICATION: "Medicamentos",
+  OTHER: "Otro",
+};
+
+export const PAYMENT_METHODS = ["CASH", "TRANSFER", "DEBIT", "CREDIT", "MERCADOPAGO", "OTHER"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  CASH: "Efectivo",
+  TRANSFER: "Transferencia",
+  DEBIT: "Débito",
+  CREDIT: "Crédito",
+  MERCADOPAGO: "Mercado Pago",
+  OTHER: "Otro",
+};

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { EVENT_CATEGORIES, SEXES, SPECIES } from "./constants";
+import { EVENT_CATEGORIES, PAYMENT_CATEGORIES, PAYMENT_METHODS, SEXES, SPECIES } from "./constants";
+import { parseAmountToCents } from "./money";
 import { parseDateInput } from "./dates";
 
 const optionalText = (max = 500) =>
@@ -94,6 +95,32 @@ export const manualReminderSchema = z.object({
   title: z.string().trim().min(2, "Escribí qué hay que recordar").max(100),
   dueDate: dateInput,
   notes: optionalText(500),
+});
+
+const optionalId = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() ? v.trim() : null));
+
+/** Cobro. `amount` es lo que escribe la persona ("25000", "25.000", "25.000,50"); sale en centavos. */
+export const paymentSchema = z.object({
+  amount: z
+    .string()
+    .min(1, "Ingresá el monto")
+    .transform((v, ctx) => {
+      const cents = parseAmountToCents(v);
+      if (cents === null || cents <= 0) {
+        ctx.addIssue({ code: "custom", message: "Ingresá un monto válido, por ejemplo 25.000" });
+        return z.NEVER;
+      }
+      return cents;
+    }),
+  category: z.enum(PAYMENT_CATEGORIES, { message: "Elegí la categoría" }),
+  method: z.enum(PAYMENT_METHODS, { message: "Elegí el medio de pago" }),
+  description: optionalText(300),
+  date: z.string().min(1, "Elegí una fecha"),
+  ownerId: optionalId,
+  petId: optionalId,
 });
 
 export const eventTypeCategory = z.enum(EVENT_CATEGORIES);

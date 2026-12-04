@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react";
 import "@/components/landing/landing.css";
 import { BrandSettings } from "@/components/landing/brand-settings";
 import { ClinicStory } from "@/components/landing/clinic-story";
@@ -13,6 +14,8 @@ import { Steps } from "@/components/landing/steps";
 export default function Landing() {
   const demo = process.env.DEMO_MODE === "true";
   return (
+    <MotionConfig reducedMotion="never">
+    {/* El landing maneja el movimiento reducido por su cuenta (ver bits/motion-preference.ts): fundidos sí, desplazamientos no */}
     <div className="landing min-h-dvh overflow-x-clip bg-paper">
       <LandingNav />
       <main>
@@ -27,5 +30,6 @@ export default function Landing() {
       </main>
       <Footer />
     </div>
+    </MotionConfig>
   );
 }

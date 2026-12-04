@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BellRing, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { PetPhoto } from "@/components/ui/pet-photo";
-import { SCENES, petPhotoPath } from "@/lib/assets";
+import { SCENES } from "@/lib/assets";
 import { HeroRotator } from "./hero-rotator";
+import { LiveFeed } from "./live-feed";
 import { Container } from "./sheet";
 
 const TRUST = ["Sin instalar nada", "Avisos por WhatsApp", "Portal para los dueños"];
@@ -39,14 +39,10 @@ export function Hero() {
               className="object-cover object-[50%_40%]"
             />
           </div>
-          {/* Ejemplo del aviso que recibe el dueño, dibujado en HTML */}
-          <div className="absolute -bottom-6 left-3 right-3 flex items-center gap-3 rounded-card border border-line-strong/60 bg-surface p-3 pr-4 shadow-pop sm:left-8 sm:right-auto sm:max-w-[26rem] sm:gap-4 sm:p-4">
-            <PetPhoto species="DOG" photoUrl={petPhotoPath("Luna")} size="lg" />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-800"><BellRing className="size-3.5" aria-hidden /> Aviso enviado por WhatsApp</p>
-              <p className="mt-0.5 text-[14px] font-semibold leading-snug text-ink">A Luna le toca la antirrábica el 12/03</p>
-              <p className="text-[12.5px] text-ink-2">Carolina ya la vio en su portal</p>
-            </div>
+          {/* Actividad de la clínica en vivo. Mobile: debajo de la foto, montada sobre su borde; desktop: flotando sobre la foto */}
+          <div className="relative z-10 -mt-12 px-3 sm:absolute sm:bottom-8 sm:right-8 sm:mt-0 sm:w-[25rem] sm:px-0">
+            <p className="sr-only">Ejemplos de lo que pasa en la clínica: avisos enviados, turnos confirmados y vacunas registradas.</p>
+            <LiveFeed />
           </div>
         </div>
 

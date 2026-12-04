@@ -31,7 +31,7 @@ export function FinalCta({ demo }: { demo: boolean }) {
         </div>
 
         <div className="mx-auto mt-12 grid max-w-[52rem] grid-cols-1 gap-4 sm:mt-16 md:grid-cols-2 md:gap-5">
-          <FadeIn className="flex flex-col rounded-card bg-surface p-6 text-ink">
+          <FadeIn className="soft-card flex flex-col rounded-card p-6 text-ink">
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-800">Para la clínica</p>
             <h3 className="mt-2 text-[24px] tracking-[-0.03em]">Panel de la veterinaria</h3>
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">Fichas, agenda y recordatorios, como lo usaría tu recepción.</p>
@@ -45,7 +45,7 @@ export function FinalCta({ demo }: { demo: boolean }) {
               <Link href="/login" className={buttonClass("primary", "lg", "w-full rounded-full")}>Entrar al panel</Link>
             </div>
           </FadeIn>
-          <FadeIn delay={0.1} className="flex flex-col rounded-card bg-surface p-6 text-ink">
+          <FadeIn delay={0.1} className="soft-card flex flex-col rounded-card p-6 text-ink">
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-800">Para los dueños</p>
             <h3 className="mt-2 text-[24px] tracking-[-0.03em]">Portal del dueño</h3>
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">Lo que ve Carolina en su celular. El enlace de acceso aparece en pantalla, sin correo.</p>

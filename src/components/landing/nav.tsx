@@ -26,7 +26,7 @@ export function LandingNav() {
 
   return (
     <header className="fixed inset-x-3 top-3 z-50 mx-auto max-w-[1240px] sm:inset-x-6 sm:top-4">
-      <div className="flex h-14 items-center justify-between rounded-full border border-line-strong/60 bg-paper/[0.92] pl-3 shadow-[0_10px_30px_-14px_rgb(10_20_35/0.35)] pr-2 text-ink backdrop-blur-md sm:pl-4">
+      <div className="flex h-14 items-center justify-between rounded-full border border-line/70 bg-paper/[0.92] pl-3 shadow-[0_10px_30px_-14px_rgb(10_20_35/0.35)] pr-2 text-ink backdrop-blur-md sm:pl-4">
         <Link href="/" aria-label="Huella, inicio" className="flex items-center rounded-full">
           <HuellaWordmark className="gap-2 [&>span:first-child]:size-8 [&>span:last-child]:text-[20px]" />
         </Link>
@@ -52,7 +52,7 @@ export function LandingNav() {
         </div>
       </div>
       {open && (
-        <div id="landing-menu" className="rise mt-2 rounded-3xl border border-line-strong/60 bg-paper p-3 text-ink shadow-pop lg:hidden">
+        <div id="landing-menu" className="rise mt-2 rounded-3xl border border-line/70 bg-paper p-3 text-ink shadow-pop lg:hidden">
           <ul>
             {NAV_LINKS.map((l) => (
               <li key={l.href}>

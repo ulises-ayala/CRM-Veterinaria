@@ -59,7 +59,7 @@ function Messages() {
 }
 
 const CARDS = [
-  { n: "1", title: "Cargá tu clínica", text: "Nombre, logo, color y plan sanitario. Lo dejás a tu manera en unos minutos.", card: "border border-line bg-surface text-ink", sub: "text-ink-2", Mini: Checklist, mini: "bg-sunken !p-4 sm:!p-8" },
+  { n: "1", title: "Cargá tu clínica", text: "Nombre, logo, color y plan sanitario. Lo dejás a tu manera en unos minutos.", card: "soft-card text-ink", sub: "text-ink-2", Mini: Checklist, mini: "bg-sunken !p-4 sm:!p-8" },
   { n: "2", title: "Sumá a tus pacientes", text: "Dueño, mascota y lo que ya tiene aplicado. Huella calcula las próximas fechas por vos.", card: "bg-brand text-brand-fg", sub: "text-brand-fg/80", Mini: PetRows, mini: "" },
   { n: "3", title: "Avisá con un toque", text: "Cuando se acerca una fecha, el mensaje sale escrito. Vos solo apretás enviar.", card: "night-scope bg-night text-night-fg", sub: "text-night-fg-2", Mini: Messages, mini: "" },
 ];

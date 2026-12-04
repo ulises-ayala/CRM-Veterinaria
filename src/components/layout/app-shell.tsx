@@ -17,6 +17,7 @@ import {
   Settings,
   UserPlus,
   Users,
+  Wallet,
 } from "lucide-react";
 import { cn, initials } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -26,13 +27,14 @@ import { HuellaMark } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav";
 import { CommandPalette, type PaletteMode } from "./command-palette";
 
-const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, settings: Settings };
+const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings };
 
 /** Menú "+ Nuevo": cada opción navega a su página con ?nuevo=1 (los flujos los conecta cada pantalla). */
 const NEW_ITEMS = [
   { label: "Mascota", href: "/panel/mascotas?nuevo=1", icon: PawPrint },
   { label: "Dueño", href: "/panel/duenos?nuevo=1", icon: UserPlus },
   { label: "Turno", href: "/panel/agenda?nuevo=1", icon: CalendarPlus },
+  { label: "Cobro", href: "/panel/cobros?nuevo=1", icon: Wallet },
   /** Sin href: abre el buscador en modo "elegí la mascota" y navega a /panel/mascotas/<id>?evento=1. */
   { label: "Registrar evento", href: null, icon: ClipboardPlus },
 ] as const;

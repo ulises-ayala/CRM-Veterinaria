@@ -8,3 +8,39 @@ html:has(.landing) { scroll-behavior: smooth; }
 /* Acordeón nativo */
 .faq-item summary { list-style: none; }
 .faq-item summary::-webkit-details-marker { display: none; }
+
+/* ---- Cards suaves: superficie + filete casi invisible + sombra en capas (sin contorno oscuro) ---- */
+.landing {
+  --soft-shadow: 0 1px 2px rgb(10 20 35 / 0.04), 0 8px 24px -12px rgb(10 20 35 / 0.18);
+  --soft-shadow-lift: 0 1px 2px rgb(10 20 35 / 0.05), 0 14px 32px -12px rgb(10 20 35 / 0.26);
+}
+.soft-card {
+  background: var(--surface);
+  border: 1px solid color-mix(in oklch, var(--line) 60%, transparent);
+  box-shadow: var(--soft-shadow);
+}
+.soft-card-lift { transition: box-shadow 250ms var(--ease-out), transform 250ms var(--ease-out), opacity 400ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .soft-card-lift:hover { box-shadow: var(--soft-shadow-lift); transform: translateY(-2px); }
+}
+.soft-card-lift:active { transform: scale(0.99); }
+@media (prefers-reduced-motion: reduce) {
+  /* Reducido: el lift se queda en sombra, sin desplazamiento ni escala */
+  .soft-card-lift:hover, .soft-card-lift:active { transform: none; }
+}
+
+/* Puntos de "escribiendo…" de WhatsApp: pulso de opacidad (+2px), apto también para movimiento reducido */
+@keyframes wa-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+.wa-dot { animation: wa-dot 1s ease-in-out infinite; }
+.wa-dot:nth-child(2) { animation-delay: 0.15s; }
+.wa-dot:nth-child(3) { animation-delay: 0.3s; }
+
+/* Anillo del "toque" simulado */
+@keyframes tap-ring { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+.tap-ring { animation: tap-ring 700ms ease-out both; }
+
+/* La entrada del hero (.rise) en movimiento reducido: fundido sin desplazamiento, en vez de saltar al final */
+@keyframes rise-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .landing .rise { animation-name: rise-fade !important; animation-duration: 500ms !important; animation-delay: calc(var(--i, 0) * 60ms) !important; }
+}

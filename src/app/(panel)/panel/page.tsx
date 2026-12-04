@@ -6,6 +6,9 @@ import { db } from "@/server/db";
 import { listOpenReminders } from "@/server/services/reminders";
 import { listAppointments } from "@/server/services/appointments";
 import { recentPatients } from "@/server/services/home";
+import { totalInRange } from "@/server/services/payments";
+import { can } from "@/server/auth/permissions";
+import { formatARS } from "@/lib/money";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { buttonClass } from "@/components/ui/button";
@@ -49,12 +52,14 @@ export default async function HomePage() {
   const nowMin = minutesOfDay(now, tz);
   const { start, end } = dayRange(today, tz);
 
-  const [reminders, activePets, weekCount, appts, recent] = await Promise.all([
+  const showFinance = can(user.role, "finance");
+  const [reminders, activePets, weekCount, appts, recent, collected] = await Promise.all([
     listOpenReminders(db, clinicId),
     db.pet.count({ where: { clinicId, deceased: false } }),
     db.reminder.count({ where: { clinicId, status: { in: ["PENDING", "NOTIFIED"] }, dueDate: { gte: today, lte: addDays(today, 7) }, pet: { deceased: false } } }),
     listAppointments(db, clinicId, start, end),
     recentPatients(db, clinicId, 6),
+    showFinance ? totalInRange(db, clinicId, { from: today, to: today }, tz) : null,
   ]);
 
   const urgencyOf = (r: (typeof reminders)[number]) => reminderUrgency(r.dueDate, today, clinic.reminderLeadDays);
@@ -116,6 +121,14 @@ export default async function HomePage() {
                   ? `No hay nada vencido. Esta semana vencen ${weekCount} recordatorios.`
                   : "Todo al día. No hay nada vencido ni por vencer esta semana."}
             </p>
+            {collected && (
+              <p className="mt-1.5 text-[13px] text-ink-3">
+                <Link href="/panel/cobros?periodo=today" className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+                  Cobrado hoy: <span className="tnum font-semibold text-ink-2">{formatARS(collected.totalCents)}</span>
+                  {collected.count > 0 && <> · {collected.count === 1 ? "1 cobro" : `${collected.count} cobros`}</>}
+                </Link>
+              </p>
+            )}
           </div>
           <QuickActions />
         </div>

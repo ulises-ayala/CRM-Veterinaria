@@ -31,6 +31,7 @@ model Clinic {
   reminders     Reminder[]
   appointments  Appointment[]
   notifications Notification[]
+  payments      Payment[]
 }
 
 model StaffUser {
@@ -46,6 +47,7 @@ model StaffUser {
   clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   events       Event[]
   appointments Appointment[]
+  payments     Payment[]
 
   @@unique([clinicId, email])
 }
@@ -67,6 +69,7 @@ model Owner {
   pets          PetOwner[]
   notifications Notification[]
   loginTokens   OwnerLoginToken[]
+  payments      Payment[]
 
   @@unique([clinicId, email])
   @@index([clinicId, lastName])
@@ -95,6 +98,7 @@ model Pet {
   events       Event[]
   reminders    Reminder[]
   appointments Appointment[]
+  payments     Payment[]
 
   @@index([clinicId, name])
 }
@@ -244,4 +248,28 @@ model OwnerLoginToken {
   updatedAt DateTime  @updatedAt
 
   owner Owner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  clinicId    String
+  amountCents Int // ARS en centavos (enteros)
+  category    String // CONSULTATION | VACCINATION | SURGERY | HOSPITALIZATION | LAB | GROOMING | PETSHOP | MEDICATION | OTHER
+  method      String // CASH | TRANSFER | DEBIT | CREDIT | MERCADOPAGO | OTHER
+  description String?
+  paidAt      DateTime @default(now())
+  ownerId     String?
+  petId       String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  owner     Owner?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  pet       Pet?       @relation(fields: [petId], references: [id], onDelete: SetNull)
+  createdBy StaffUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, paidAt])
+  @@index([ownerId])
+  @@index([petId])
 }

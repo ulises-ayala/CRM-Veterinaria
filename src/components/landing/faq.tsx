@@ -21,9 +21,9 @@ export function Faq() {
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-ink-2 sm:text-[17px]">Lo que suelen preguntar las veterinarias antes de probar.</p>
           </FadeIn>
           <FadeIn delay={0.1}>
-            <div className="border-b border-line-strong">
+            <div className="border-b border-line-strong/50">
               {FAQ.map((f) => (
-                <details key={f.q} className="faq-item group border-t border-line-strong">
+                <details key={f.q} className="faq-item group border-t border-line-strong/50">
                   <summary className="flex cursor-pointer items-center justify-between gap-6 rounded-md py-5 text-[18px] font-semibold tracking-[-0.01em] sm:text-[20px]">
                     {f.q}
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sunken transition-transform duration-300 ease-[var(--ease-out)] group-open:rotate-45 group-open:bg-brand group-open:text-brand-fg">

@@ -68,7 +68,7 @@ export function BrandSettings() {
       <Container>
         {/* Vista previa en vivo */}
         <FadeIn>
-          <div className="brand-scope overflow-hidden rounded-card border border-line bg-surface text-ink" style={vars}>
+          <div className="soft-card brand-scope overflow-hidden rounded-card text-ink" style={vars}>
             <div className="flex items-center justify-between px-5 pt-5 text-[12px] text-ink-3 sm:px-8 sm:pt-6">
               <span className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-brand" /> Vista previa</span>
               <span className="tnum">{colorName} · Aviso {DAYS[days]} días antes</span>

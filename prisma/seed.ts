@@ -25,6 +25,7 @@ async function wipe(slug: string) {
   const clinic = await db.clinic.findUnique({ where: { slug } });
   if (!clinic) return;
   const where = { clinicId: clinic.id };
+  await db.payment.deleteMany({ where });
   await db.notification.deleteMany({ where });
   await db.reminder.deleteMany({ where });
   await db.appointment.deleteMany({ where });
@@ -156,7 +157,7 @@ async function main() {
   const clinicId = clinic.id;
 
   const passwordHash = bcrypt.hashSync("demo1234", 10);
-  const [admin, vet] = await Promise.all([
+  const [admin, vet, reception] = await Promise.all([
     db.staffUser.create({ data: { clinicId, name: "Dra. Mariana Ledesma", email: "admin@sanroque.vet", passwordHash, role: "ADMIN" } }),
     db.staffUser.create({ data: { clinicId, name: "Dr. Tomás Aguirre", email: "vet@sanroque.vet", passwordHash, role: "VET" } }),
     db.staffUser.create({ data: { clinicId, name: "Rocío Paz", email: "recepcion@sanroque.vet", passwordHash, role: "RECEPTION" } }),
@@ -373,13 +374,106 @@ async function main() {
     });
   }
 
+  const nPayments = await seedPayments(clinicId, [admin.id, vet.id, reception.id], owners, pets);
+
   const [nOwners, nPets, nEvents, nRem] = await Promise.all([
     db.owner.count({ where: { clinicId } }),
     db.pet.count({ where: { clinicId } }),
     db.event.count({ where: { clinicId } }),
     db.reminder.count({ where: { clinicId } }),
   ]);
-  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos.`);
+  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros.`);
+}
+
+// ───────────────────────── Cobros (últimos ~6 meses) ─────────────────────────
+// PRNG propio: no altera los datos determinísticos del resto del seed.
+let payState = 7_331_977;
+function prand() {
+  payState = (payState * 1664525 + 1013904223) % 4294967296;
+  return payState / 4294967296;
+}
+const ppick = <T,>(arr: T[]) => arr[Math.floor(prand() * arr.length)];
+function weighted<T extends string>(table: [T, number][]): T {
+  const total = table.reduce((n, [, w]) => n + w, 0);
+  let r = prand() * total;
+  for (const [k, w] of table) if ((r -= w) < 0) return k;
+  return table[table.length - 1][0];
+}
+
+type PayCat = "CONSULTATION" | "VACCINATION" | "SURGERY" | "HOSPITALIZATION" | "LAB" | "GROOMING" | "PETSHOP" | "MEDICATION" | "OTHER";
+const PAY_CATS: [PayCat, number][] = [
+  ["CONSULTATION", 28], ["VACCINATION", 18], ["PETSHOP", 22], ["MEDICATION", 8], ["GROOMING", 8],
+  ["LAB", 6], ["SURGERY", 1.2], ["HOSPITALIZATION", 0.8], ["OTHER", 4],
+];
+// [mín, máx] en pesos (valores de hoy; se ajustan por inflación hacia atrás)
+const PAY_RANGE: Record<PayCat, [number, number]> = {
+  CONSULTATION: [25_000, 40_000], VACCINATION: [18_000, 35_000], SURGERY: [150_000, 600_000], HOSPITALIZATION: [90_000, 260_000],
+  LAB: [20_000, 85_000], GROOMING: [14_000, 38_000], PETSHOP: [5_000, 60_000], MEDICATION: [8_000, 48_000], OTHER: [5_000, 30_000],
+};
+const PAY_DESC: Record<PayCat, string[]> = {
+  CONSULTATION: ["Consulta general", "Consulta + control", "Consulta a domicilio", "Control post tratamiento", "Consulta de urgencia"],
+  VACCINATION: ["Antirrábica", "Séxtuple", "Triple felina", "Quíntuple + antirrábica", "Refuerzo anual"],
+  SURGERY: ["Castración", "Cirugía de tejidos blandos", "Limpieza dental con anestesia", "Extracción de tumor"],
+  HOSPITALIZATION: ["Internación 24 hs", "Internación + suero", "Observación en clínica"],
+  LAB: ["Hemograma completo", "Ecografía abdominal", "Radiografía", "Análisis de orina", "Perfil bioquímico"],
+  GROOMING: ["Baño y corte", "Baño medicado", "Corte higiénico", "Baño + corte de uñas"],
+  PETSHOP: ["Alimento balanceado 15 kg", "Alimento 3 kg", "Piedras sanitarias", "Correa y collar", "Juguete", "Snacks dentales", "Antipulgas en pipeta", "Cucha / transportadora", "Arena + alimento"],
+  MEDICATION: ["Antibiótico", "Antiinflamatorio", "Gotas oftálmicas", "Suplemento articular", "Antiparasitario"],
+  OTHER: ["Certificado de salud", "Pasaporte sanitario", "Microchip", "Servicio de traslado"],
+};
+const PAY_METHODS: [string, number][] = [["CASH", 30], ["TRANSFER", 20], ["DEBIT", 22], ["CREDIT", 12], ["MERCADOPAGO", 14], ["OTHER", 2]];
+
+async function seedPayments(
+  clinicId: string,
+  staffIds: string[],
+  owners: Owner[],
+  pets: Map<string, { id: string; spec: PetSpec }>,
+) {
+  const petList = [...pets.values()];
+  const rows: {
+    clinicId: string; amountCents: number; category: string; method: string; description: string;
+    paidAt: Date; ownerId: string | null; petId: string | null; createdById: string;
+  }[] = [];
+  const now = new Date();
+  const DAYS = 370; // ~12 meses: así "Últimos 6 meses" tiene con qué compararse
+  for (let off = -DAYS; off <= 0; off++) {
+    const date = day(off);
+    const dow = date.getUTCDay(); // 0 = domingo
+    if (dow === 0) continue;
+    const perDay = dow === 6 ? 3 + Math.floor(prand() * 5) : 4 + Math.floor(prand() * 9);
+    // Inflación suave: los montos de hace un año eran ~25% menores; fines de semana de feriados saltean algún día.
+    const factor = 1 - 0.25 * (-off / DAYS);
+    if (prand() < 0.03) continue;
+    for (let i = 0; i < perDay; i++) {
+      const category = weighted(PAY_CATS);
+      const [lo, hi] = PAY_RANGE[category];
+      // Sesgo hacia lo barato (los montos altos son raros): u² achica el promedio.
+      const u = prand();
+      const amount = Math.round(((lo + (hi - lo) * u * u) * factor) / 500) * 500;
+      const hour = 9 + Math.floor(prand() * 11); // 9–19
+      const minute = Math.floor(prand() * 60);
+      const paidAt = zonedInstant(off, hour, minute);
+      if (paidAt > now) continue;
+      let ownerId: string | null = null;
+      let petId: string | null = null;
+      const r = prand();
+      const withPet = category === "PETSHOP" ? r < 0.3 : r < 0.9;
+      const ownerOnly = category === "PETSHOP" && r >= 0.3 && r < 0.5;
+      if (withPet) {
+        const p = ppick(petList);
+        petId = p.id;
+        ownerId = owners[p.spec.owners[0]].id;
+      } else if (ownerOnly) {
+        ownerId = ppick(owners).id;
+      }
+      rows.push({
+        clinicId, amountCents: amount * 100, category, method: weighted(PAY_METHODS), description: ppick(PAY_DESC[category]),
+        paidAt, ownerId, petId, createdById: ppick(staffIds),
+      });
+    }
+  }
+  for (let i = 0; i < rows.length; i += 400) await db.payment.createMany({ data: rows.slice(i, i + 400) });
+  return rows.length;
 }
 
 main()

@@ -1,14 +1,39 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import RotatingText from "./bits/rotating-text";
-import { useReducedMotionSafe } from "./bits/use-reduced-motion";
+import { useMotionPreference } from "./bits/motion-preference";
 
 const WORDS = ["vacuna", "desparasitación", "revisión"];
 
-/** Palabra que rota en el titular. Con prefers-reduced-motion queda fija en la primera. */
+/** Palabra que rota en el titular. Movimiento completo: deslizan las letras. Reducido: fundido cruzado sin desplazamiento. */
 export function HeroRotator() {
-  const reduce = useReducedMotionSafe();
-  if (reduce) return <span className="block text-brand-700">{WORDS[0]}</span>;
+  const pref = useMotionPreference();
+  const [i, setI] = useState(0);
+
+  useEffect(() => {
+    if (pref !== "reduced") return;
+    const id = setInterval(() => setI((n) => (n + 1) % WORDS.length), 2600);
+    return () => clearInterval(id);
+  }, [pref]);
+
+  if (pref === "reduced") {
+    return (
+      <span className="grid text-brand-700">
+        {/* Todas las palabras ocupan la misma celda: el ancho no cambia y solo se funde la visible */}
+        {WORDS.map((w, n) => (
+          <span
+            key={w}
+            aria-hidden={n !== i}
+            className="col-start-1 row-start-1 transition-opacity duration-500 ease-out"
+            style={{ opacity: n === i ? 1 : 0 }}
+          >
+            {w}
+          </span>
+        ))}
+      </span>
+    );
+  }
   return (
     <RotatingText
       texts={WORDS}
