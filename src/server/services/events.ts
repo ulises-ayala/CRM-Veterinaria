@@ -1,4 +1,4 @@
-import type { Event, PrismaClient, Reminder, WeightRecord } from "@prisma/client";
+import type { Event, Prisma, PrismaClient, Reminder, WeightRecord } from "@prisma/client";
 import { addDays } from "@/lib/dates";
 
 export class DomainError extends Error {
@@ -36,7 +36,15 @@ export interface CreateEventResult {
  * Verifica que mascota y tipo pertenezcan a la clínica (multi-tenant).
  */
 export async function createEvent(db: PrismaClient, input: CreateEventInput): Promise<CreateEventResult> {
-  return db.$transaction(async (tx) => {
+  return db.$transaction((tx) => applyEvent(tx, input));
+}
+
+/**
+ * La misma regla 4.1 sobre una transacción ya abierta: permite que otros servicios (p. ej. el alta
+ * guiada de mascotas) compongan eventos dentro de SU transacción sin duplicar la lógica.
+ */
+export async function applyEvent(tx: Prisma.TransactionClient, input: CreateEventInput): Promise<CreateEventResult> {
+  {
     const [pet, eventType] = await Promise.all([
       tx.pet.findFirst({ where: { id: input.petId, clinicId: input.clinicId } }),
       tx.eventType.findFirst({ where: { id: input.eventTypeId, clinicId: input.clinicId } }),
@@ -102,5 +110,5 @@ export async function createEvent(db: PrismaClient, input: CreateEventInput): Pr
     }
 
     return { event, nextReminder, closedReminders, weightRecord };
-  });
+  }
 }

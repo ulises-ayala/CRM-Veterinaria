@@ -6,6 +6,7 @@ export interface ApptData {
   petId: string;
   petName: string;
   species: string;
+  photoUrl: string | null;
   ownerId: string | null;
   ownerName: string | null;
   date: string; // yyyy-MM-dd

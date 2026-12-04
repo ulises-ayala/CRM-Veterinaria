@@ -34,8 +34,10 @@ test("el dueño demo pide su link, entra, ve sus mascotas y abre una ficha", asy
 
   await page.getByRole("link", { name: /Luna/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Luna" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Lo que viene" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Historial" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Historia clínica" })).toBeVisible();
+  await page.getByRole("tab", { name: /Próximas citas/ }).click();
+  await expect(page.getByRole("heading", { name: "Próximas citas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Historia clínica" })).toBeHidden();
   await expect(page.getByRole("link", { name: /Escribinos/ }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Salir del portal" }).click();

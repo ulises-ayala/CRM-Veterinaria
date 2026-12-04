@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { requireStaff } from "@/server/auth/staff";
 import { dateInput, manualReminderSchema } from "@/lib/schemas";
-import { cancelReminder, createManualReminder, markReminderNotified, postponeReminder } from "@/server/services/reminders";
+import { cancelReminder, createManualReminder, markReminderNotified, markRemindersNotified, postponeReminder } from "@/server/services/reminders";
 import { formatDate } from "@/lib/dates";
 import { formObject, run } from "./util";
 
@@ -41,5 +41,15 @@ export async function notifyReminderAction(id: string, channel: "WHATSAPP" | nul
     const c = z.enum(["WHATSAPP"]).nullable().parse(channel);
     await markReminderNotified(db, clinicId, id, c ? { channel: c, ownerId, body } : undefined);
     return {};
+  });
+}
+
+/** Marca varios recordatorios como avisados de una vez (selección múltiple de la bandeja). */
+export async function notifyRemindersBulkAction(ids: string[]) {
+  return run(async () => {
+    const { clinicId } = await requireStaff();
+    const list = z.array(z.string().min(1)).min(1).max(200).parse(ids);
+    const count = await markRemindersNotified(db, clinicId, list);
+    return { count };
   });
 }

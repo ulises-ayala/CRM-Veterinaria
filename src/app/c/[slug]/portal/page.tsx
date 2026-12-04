@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PawPrint } from "lucide-react";
 import { db } from "@/server/db";
 import { getClinicBySlug, getOwnerContext } from "@/server/auth/owner-session";
 import { listOwnerPets } from "@/server/services/portal";
 import { LoginCard } from "@/components/portal/login-card";
 import { PortalPetCard } from "@/components/portal/portal-pet-card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ILLUSTRATIONS } from "@/lib/assets";
 import { SPECIES_LABEL, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
 import { greeting, petStatus } from "@/lib/portal-copy";
@@ -40,21 +40,21 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
   return (
     <main className="py-6 sm:py-8">
       <div className="rise">
-        <h1 className="text-[34px] leading-[1.08] sm:text-[42px]">{greeting(ctx.owner.firstName, hour)}</h1>
-        <p className="mt-2 text-[16px] text-ink-2">
+        <h1 className="text-[48px] leading-[0.95] tracking-[-0.04em] sm:text-[60px]">{greeting(ctx.owner.firstName, hour)}</h1>
+        <p className="mt-3 text-[17px] text-ink-2">
           {active.length === 0 ? "Todavía no hay mascotas en tu cuenta." : `Acá están ${plural(active.length, "mascota", "mascotas")} de tu familia.`}
         </p>
       </div>
 
       {pets.length === 0 ? (
         <EmptyState
-          className="mt-6 rounded-card border border-dashed border-line-strong"
-          icon={<PawPrint />}
+          className="mt-6 rounded-card bg-sunken"
+          illustration={ILLUSTRATIONS.portalEmpty}
           title="Aún no tenés mascotas cargadas"
           description={`Cuando ${clinic.name} las registre, las vas a ver acá con sus vacunas y turnos.`}
         />
       ) : (
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5">
           {pets.map((p, i) => {
             const age = ageLabel(p.birthDate, today);
             const subtitle = [SPECIES_LABEL[p.species as Species], p.breed, age].filter(Boolean).join(" · ");

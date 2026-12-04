@@ -46,8 +46,8 @@ export function LoginForm({ next, demo }: { next?: string; demo: boolean }) {
       </form>
 
       {demo && (
-        <div className="mt-8 rounded-card border border-dashed border-line-strong bg-surface/60 p-4">
-          <p className="text-[13px] font-semibold text-ink-2">Modo demo · contraseña <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-[12px]">demo1234</code></p>
+        <div className="mt-8 rounded-card bg-apricot-soft p-4 text-apricot-ink">
+          <p className="text-[13px] font-semibold">Modo demo · contraseña <code className="rounded bg-white/60 px-1.5 py-0.5 font-mono text-[12px]">demo1234</code></p>
           <div className="mt-3 flex flex-wrap gap-2">
             {DEMO_USERS.map((u) => (
               <Button

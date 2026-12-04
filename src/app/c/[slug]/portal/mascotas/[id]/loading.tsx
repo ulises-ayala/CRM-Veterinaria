@@ -4,13 +4,11 @@ export default function Loading() {
   return (
     <main className="py-6" aria-busy="true" aria-label="Cargando">
       <Skeleton className="h-5 w-28" />
-      <div className="mt-5 flex items-center gap-4">
-        <Skeleton className="size-[88px] rounded-[1.75rem]" />
-        <div className="flex-1 space-y-2"><Skeleton className="h-10 w-1/2" /><Skeleton className="h-4 w-2/3" /></div>
+      <Skeleton className="mt-3 h-[120px] w-full rounded-[20px] sm:h-[152px]" />
+      <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[84px] rounded-card" />)}
       </div>
-      <Skeleton className="mt-6 h-16 w-full rounded-[0.95rem]" />
       <Skeleton className="mt-6 h-48 w-full rounded-card" />
-      <Skeleton className="mt-6 h-64 w-full rounded-card" />
     </main>
   );
 }

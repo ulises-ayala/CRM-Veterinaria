@@ -24,12 +24,16 @@ export async function listOwners(db: PrismaClient, clinicId: string, q?: string)
       { pets: { some: { pet: { name: { contains: term }, clinicId } } } },
     ];
   }
-  return db.owner.findMany({
+  const owners = await db.owner.findMany({
     where,
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     include: { pets: { include: { pet: true }, orderBy: { isPrimary: "desc" } } },
   });
+  // SQLite ordena por bytes ("Ríos" después de "Rodríguez"); reordenamos con reglas del español.
+  return owners.sort((a, b) => byName.compare(a.lastName, b.lastName) || byName.compare(a.firstName, b.firstName));
 }
+
+const byName = new Intl.Collator("es", { sensitivity: "base" });
 
 export async function getOwner(db: PrismaClient, clinicId: string, id: string) {
   return db.owner.findFirst({

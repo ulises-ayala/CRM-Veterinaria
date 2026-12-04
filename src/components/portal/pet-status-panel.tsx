@@ -13,11 +13,11 @@ const TONES = {
 export function PetStatusPanel({ status, className }: { status: PortalStatus; className?: string }) {
   const { box, Icon } = TONES[status.tone];
   return (
-    <div className={cn("flex items-start gap-3 rounded-[0.95rem] px-4 py-3.5", box, className)}>
-      <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
+    <div className={cn("flex items-start gap-3 rounded-card px-4 py-4", box, className)}>
+      <Icon className="mt-0.5 size-6 shrink-0" aria-hidden />
       <div className="min-w-0">
-        <p className="text-[15px] font-semibold leading-snug">{status.headline}</p>
-        {status.detail && <p className="mt-0.5 text-[13.5px] leading-snug opacity-90">{status.detail}</p>}
+        <p className="text-[17px] font-semibold leading-snug">{status.headline}</p>
+        {status.detail && <p className="mt-1 text-[15px] leading-snug opacity-90">{status.detail}</p>}
       </div>
     </div>
   );

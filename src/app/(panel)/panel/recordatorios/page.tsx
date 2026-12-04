@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
-import { PartyPopper } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { db } from "@/server/db";
 import { listOpenReminders } from "@/server/services/reminders";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ReminderRow, type ReminderRowData } from "@/components/reminders/reminder-row";
+import { ReminderInbox, type ReminderGroup } from "@/components/reminders/reminder-inbox";
+import type { ReminderRowData } from "@/components/reminders/reminder-row";
 import { NewReminderDialog } from "@/components/reminders/new-reminder-dialog";
+import type { PetOption } from "@/components/agenda/pet-picker";
+import { ILLUSTRATIONS } from "@/lib/assets";
 import { formatDate, relativeDays, todayDate, toDateInput } from "@/lib/dates";
 import { fullName, whatsappLink } from "@/lib/format";
-import { reminderUrgency, URGENCY_LABEL, type Urgency } from "@/lib/reminders";
+import { reminderUrgency, type Urgency } from "@/lib/reminders";
 import { reminderMessage } from "@/lib/messages";
-import { cn } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Recordatorios" };
 
-const GROUPS: { key: Urgency; hint: string; dot: string }[] = [
-  { key: "OVERDUE", hint: "Ya pasó la fecha: avisá cuanto antes.", dot: "bg-danger" },
-  { key: "SOON", hint: "Vencen en los próximos días.", dot: "bg-warn" },
-  { key: "FUTURE", hint: "Todavía hay tiempo.", dot: "bg-ink-3/50" },
+const GROUPS: { key: Urgency; title: string; hint: string; dot: string }[] = [
+  { key: "OVERDUE", title: "Vencidos", hint: "Ya pasó la fecha: avisá cuanto antes.", dot: "bg-danger" },
+  { key: "SOON", title: "Esta semana", hint: "Vencen en los próximos días.", dot: "bg-warn" },
+  { key: "FUTURE", title: "Programados", hint: "Todavía hay tiempo.", dot: "bg-ink-3/50" },
 ];
 
 export default async function RemindersPage() {
@@ -41,15 +41,23 @@ export default async function RemindersPage() {
     const owner = r.pet.owners[0]?.owner;
     const msg = reminderMessage({ ownerFirstName: owner?.firstName, clinicName: clinic.name, petName: r.pet.name, title: r.title, dueDate: r.dueDate, overdue: urgency === "OVERDUE" });
     const row: ReminderRowData = {
-      id: r.id, petId: r.petId, petName: r.pet.name, title: r.title, dueInput: toDateInput(r.dueDate), dueLabel: formatDate(r.dueDate),
+      id: r.id, petId: r.petId, petName: r.pet.name, species: r.pet.species, photoUrl: r.pet.photoUrl,
+      title: r.title, dueInput: toDateInput(r.dueDate), dueLabel: formatDate(r.dueDate),
       relative: relativeDays(r.dueDate, today), urgency, status: r.status as "PENDING" | "NOTIFIED", notes: r.notes,
       ownerId: owner?.id ?? null, ownerName: owner ? fullName(owner) : null, waHref: whatsappLink(owner?.phone, msg), message: msg,
     };
     return row;
   });
 
-  const petOptions = pets.map((p) => ({ value: p.id, label: p.name, hint: p.owners[0] ? fullName(p.owners[0].owner) : undefined }));
+  const petOptions: PetOption[] = pets.map((p) => ({
+    value: p.id,
+    label: p.name,
+    hint: p.owners[0] ? fullName(p.owners[0].owner) : undefined,
+    species: p.species,
+    photoUrl: p.photoUrl,
+  }));
   const toNotify = rows.filter((r) => r.urgency !== "FUTURE" && r.status === "PENDING").length;
+  const groups: ReminderGroup[] = GROUPS.map((g) => ({ ...g, rows: rows.filter((r) => r.urgency === g.key) })).filter((g) => g.rows.length > 0);
 
   return (
     <>
@@ -66,33 +74,15 @@ export default async function RemindersPage() {
       />
 
       {rows.length === 0 ? (
-        <Card>
-          <EmptyState icon={<PartyPopper />} title="Todo al día" description="No hay recordatorios pendientes. Cuando registres una vacuna, el próximo aviso se agenda solo." />
-        </Card>
+        <EmptyState
+          illustration={ILLUSTRATIONS.emptyReminders}
+          title="Todo al día"
+          description="No hay recordatorios pendientes. Cuando registres una vacuna, el próximo aviso se agenda solo."
+          className="py-16"
+        />
       ) : (
-        <div className="space-y-7">
-          {GROUPS.map((g, gi) => {
-            const items = rows.filter((r) => r.urgency === g.key);
-            if (items.length === 0) return null;
-            return (
-              <section key={g.key} className="rise" style={{ ["--i" as string]: gi }} aria-labelledby={`g-${g.key}`}>
-                <div className="mb-3 flex items-baseline gap-3">
-                  <span className={cn("size-2.5 translate-y-px self-center rounded-full", g.dot)} aria-hidden />
-                  <h2 id={`g-${g.key}`} className="text-[22px]">{URGENCY_LABEL[g.key]}</h2>
-                  <span className="tnum text-sm font-medium text-ink-3">{items.length}</span>
-                  <span className="hidden text-[13px] text-ink-3 sm:inline">{g.hint}</span>
-                </div>
-                <Card>
-                  <ul className="divide-y divide-line">
-                    {items.map((r) => <ReminderRow key={r.id} r={r} today={todayInput} />)}
-                  </ul>
-                </Card>
-              </section>
-            );
-          })}
-        </div>
+        <ReminderInbox groups={groups} today={todayInput} />
       )}
     </>
   );
 }
-

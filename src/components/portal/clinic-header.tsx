@@ -13,18 +13,18 @@ export function ClinicHeader({
   logout?: () => Promise<void>;
 }) {
   return (
-    <header className="mx-auto flex w-full max-w-2xl items-center gap-3.5 px-5 pb-2 pt-6 sm:pt-9">
+    <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-5 pb-3 pt-5 sm:pt-8">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt="" width={48} height={48} className="size-12 shrink-0 rounded-[0.95rem] object-cover shadow-sm" />
+        <img src={logoUrl} alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl object-cover" />
       ) : (
-        <span className="grid size-12 shrink-0 place-items-center rounded-[0.95rem] bg-brand text-brand-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.18),var(--elev-sm)]">
-          <PawPrint className="size-6" strokeWidth={2.1} aria-hidden />
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-night text-brand">
+          <PawPrint className="size-[22px]" strokeWidth={2.1} aria-hidden />
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 font-display text-[20px] font-semibold leading-tight tracking-tight">{name}</p>
-        <p className="text-[13px] text-ink-2">Portal de mascotas</p>
+        <p className="line-clamp-2 font-display text-[19px] font-semibold leading-tight tracking-tight">{name}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Portal de mascotas</p>
       </div>
       {logout && (
         <form action={logout}>

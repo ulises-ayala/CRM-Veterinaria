@@ -4,12 +4,15 @@ import * as React from "react";
 import Link from "next/link";
 import { assignLanes } from "@/lib/appointments";
 import { APPOINTMENT_STATUS_LABEL } from "@/lib/constants";
+import { PetPhoto } from "@/components/ui/pet-photo";
 import { cn } from "@/lib/format";
 import { BLOCK_STYLE, STATUS_ICON } from "./status";
 import type { AgendaDay, ApptData } from "./types";
 
 const ROW = 76; // px por hora
 const GUTTER = 56; // px
+/** Foto mini de la mascota dentro de un bloque. */
+const MINI = "!size-[18px] !rounded-md [&>svg]:!size-3";
 
 /** Calendario semanal: columnas por día, bloques posicionados por hora, turnos solapados lado a lado. */
 export function WeekGrid({
@@ -43,7 +46,7 @@ export function WeekGrid({
   const template = { gridTemplateColumns: `${GUTTER}px repeat(${cols.length}, minmax(0, 1fr))` };
 
   return (
-    <div className="overflow-hidden rounded-card border border-line bg-surface shadow-sm">
+    <div className="overflow-hidden rounded-card border border-line bg-surface">
       <div className="grid border-b border-line bg-paper/60" style={template}>
         <div />
         {cols.map((d) => (
@@ -54,7 +57,7 @@ export function WeekGrid({
             className="group flex flex-col items-center gap-0.5 border-l border-line py-2.5 transition-colors duration-150 hover:bg-sunken/70"
           >
             <span className="text-xs font-medium capitalize text-ink-3">{d.weekday}</span>
-            <span className={cn("tnum grid size-8 place-items-center rounded-full text-[15px] font-semibold", d.isToday ? "bg-brand text-brand-fg" : "text-ink")}>{d.dayNum}</span>
+            <span className={cn("tnum grid size-8 place-items-center rounded-full text-[15px] font-semibold", d.isToday ? "bg-night text-night-fg" : "text-ink")}>{d.dayNum}</span>
           </Link>
         ))}
       </div>
@@ -76,7 +79,7 @@ export function WeekGrid({
               key={d.key}
               role="group"
               aria-label={d.long}
-              className={cn("relative border-l border-line", d.isToday && "bg-brand-50/60")}
+              className={cn("relative border-l border-line", d.isToday && "bg-apricot-soft/30")}
               style={{ height }}
               onClick={(e) => {
                 if (e.target !== e.currentTarget) return;
@@ -112,27 +115,30 @@ export function WeekGrid({
                     onClick={() => onOpen(a)}
                     aria-label={`${a.time}, ${a.petName}, ${a.reason}. ${APPOINTMENT_STATUS_LABEL[a.status]}`}
                     className={cn(
-                      "absolute z-10 overflow-hidden rounded-[0.55rem] border px-2 py-[5px] text-left shadow-xs",
-                      "transition-[background-color,box-shadow,transform,opacity] duration-150 ease-snap hover:z-30 hover:shadow-md active:scale-[0.985]",
+                      "absolute z-10 overflow-hidden rounded-[0.55rem] border px-1.5 py-[5px] text-left",
+                      "transition-[background-color,box-shadow,transform,opacity] duration-150 ease-snap hover:z-30 active:scale-[0.985]",
                       BLOCK_STYLE[a.status],
                     )}
                     style={{ top: top + 1, height: h - 2, left: `calc(${pos.lane * widthPct}% + 2px)`, width: `calc(${widthPct}% - 4px)` }}
                   >
                     {h < 46 ? (
                       <span className="flex items-center gap-1.5 leading-tight">
-                        <span className="tnum text-[11px] font-medium opacity-85">{a.time}</span>
+                        <PetPhoto species={a.species} photoUrl={a.photoUrl} size="sm" className={MINI} />
                         <span className={cn("min-w-0 flex-1 truncate text-[13px] font-semibold", a.status === "CANCELLED" && "line-through")}>{a.petName}</span>
-                        <Icon className="size-3 shrink-0 opacity-85" aria-hidden />
+                        <span className="tnum text-[11px] font-medium opacity-85">{a.time}</span>
                       </span>
                     ) : (
-                      <>
-                        <span className="flex items-center gap-1 text-[11px] font-medium leading-tight opacity-85">
-                          <span className="tnum">{a.time}</span>
-                          <Icon className="ml-auto size-3 shrink-0" aria-hidden />
+                      <span className="flex items-start gap-1.5">
+                        <PetPhoto species={a.species} photoUrl={a.photoUrl} size="sm" className={h >= 62 ? "mt-px !size-8 !rounded-lg [&>svg]:!size-4" : cn(MINI, "mt-px")} />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-1 text-[11px] font-medium leading-tight opacity-85">
+                            <span className="tnum">{a.time}</span>
+                            <Icon className="ml-auto size-3 shrink-0" aria-hidden />
+                          </span>
+                          <span className={cn("block truncate text-[13px] font-semibold leading-tight", a.status === "CANCELLED" && "line-through")}>{a.petName}</span>
+                          {h >= 62 && <span className="mt-0.5 block truncate text-xs leading-tight opacity-85">{a.reason}</span>}
                         </span>
-                        <span className={cn("block truncate text-[13px] font-semibold leading-tight", a.status === "CANCELLED" && "line-through")}>{a.petName}</span>
-                        {h >= 62 && <span className="mt-0.5 block truncate text-xs leading-tight opacity-85">{a.reason}</span>}
-                      </>
+                      </span>
                     )}
                   </button>
                 );

@@ -65,10 +65,9 @@ test("crear un turno en la agenda", async ({ page }) => {
   await page.getByRole("button", { name: "Nuevo turno" }).first().click();
 
   const dialog = page.getByRole("dialog", { name: "Nuevo turno" });
-  await dialog.getByLabel("Mascota").click();
-  await page.getByLabel("Filtrar opciones").fill(tag);
-  await page.getByRole("option", { name: new RegExp(petName) }).click();
-  await dialog.getByLabel("Hora").fill("19:30");
+  await dialog.getByRole("combobox", { name: "Mascota" }).fill(tag);
+  await dialog.getByRole("option", { name: new RegExp(petName) }).click();
+  await dialog.locator("#ap-time").fill("19:30");
   await dialog.locator("#ap-reason").fill("Control de prueba");
   await dialog.getByRole("button", { name: "Agendar turno" }).click();
 

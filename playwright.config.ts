@@ -23,7 +23,8 @@ export default defineConfig({
     command: "npx next build && npx next start -p 3100",
     url: "http://localhost:3100/login",
     env: { NEXT_DIST_DIR: ".next-e2e" },
-    reuseExistingServer: !process.env.CI,
+    // Siempre un build fresco: reutilizar un server viejo en 3100 testea código desactualizado.
+    reuseExistingServer: false,
     timeout: 300_000,
   },
 });

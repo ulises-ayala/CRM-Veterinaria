@@ -2,15 +2,40 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Bell, CalendarDays, LayoutDashboard, LogOut, Menu, PawPrint, Search, Settings, Users } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Bell,
+  CalendarDays,
+  CalendarPlus,
+  ClipboardPlus,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PawPrint,
+  Plus,
+  Search,
+  Settings,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { cn, initials } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { DropdownContent, DropdownItem, DropdownMenu, DropdownTrigger } from "@/components/ui/dropdown";
 import { HuellaMark } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav";
-import { CommandPalette } from "./command-palette";
+import { CommandPalette, type PaletteMode } from "./command-palette";
 
 const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, settings: Settings };
+
+/** Menú "+ Nuevo": cada opción navega a su página con ?nuevo=1 (los flujos los conecta cada pantalla). */
+const NEW_ITEMS = [
+  { label: "Mascota", href: "/panel/mascotas?nuevo=1", icon: PawPrint },
+  { label: "Dueño", href: "/panel/duenos?nuevo=1", icon: UserPlus },
+  { label: "Turno", href: "/panel/agenda?nuevo=1", icon: CalendarPlus },
+  /** Sin href: abre el buscador en modo "elegí la mascota" y navega a /panel/mascotas/<id>?evento=1. */
+  { label: "Registrar evento", href: null, icon: ClipboardPlus },
+] as const;
 
 interface ShellProps {
   clinicName: string;
@@ -27,7 +52,7 @@ interface ShellProps {
 function NavList({ isAdmin, overdueCount, onNavigate }: { isAdmin: boolean; overdueCount: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Principal" className="flex flex-col gap-1">
+    <nav aria-label="Principal" className="flex flex-col gap-0.5">
       {NAV_ITEMS.filter((i) => !("adminOnly" in i && i.adminOnly) || isAdmin).map((item) => {
         const Icon = ICONS[item.icon];
         const active = "exact" in item && item.exact ? pathname === item.href : pathname.startsWith(item.href);
@@ -38,15 +63,18 @@ function NavList({ isAdmin, overdueCount, onNavigate }: { isAdmin: boolean; over
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex h-10 items-center gap-3 rounded-[0.7rem] px-3 text-[14.5px] font-medium",
-              "transition-[background-color,color,box-shadow,transform] duration-150 ease-snap active:scale-[0.98]",
-              active ? "bg-surface text-ink shadow-sm" : "text-ink-2 hover:bg-surface/70 hover:text-ink",
+              "group flex h-10 items-center gap-3 rounded-control px-3 text-[14.5px] font-medium",
+              "transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.98]",
+              active ? "bg-brand text-brand-fg" : "text-night-fg-2 hover:bg-night-2 hover:text-night-fg",
             )}
           >
-            <Icon className={cn("size-[18px] transition-colors duration-150", active ? "text-brand-700" : "text-ink-3 group-hover:text-ink-2")} aria-hidden />
+            <Icon className="size-[18px]" aria-hidden />
             <span className="flex-1">{item.label}</span>
             {item.icon === "bell" && overdueCount > 0 && (
-              <span className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white" aria-label={`${overdueCount} vencidos`}>
+              <span
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white"
+                aria-label={`${overdueCount} vencidos`}
+              >
                 {overdueCount}
               </span>
             )}
@@ -59,53 +87,62 @@ function NavList({ isAdmin, overdueCount, onNavigate }: { isAdmin: boolean; over
 
 function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { onNavigate?: () => void }) {
   return (
-    <div className="flex h-full flex-col px-3.5 pb-4 pt-5">
-      <Link href="/panel" onClick={props.onNavigate} className="mb-7 flex items-center gap-3 rounded-[0.8rem] px-1.5 py-1">
+    <div className="night-scope flex h-full flex-col bg-night px-3 pb-4 pt-5 text-night-fg">
+      <Link href="/panel" onClick={props.onNavigate} className="mb-8 flex items-center gap-3 rounded-control px-2 py-1">
         {props.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={props.logoUrl} alt="" className="size-10 rounded-[0.8rem] object-cover" />
+          <img src={props.logoUrl} alt="" className="size-10 rounded-xl object-cover" />
         ) : (
-          <span className="grid size-10 shrink-0 place-items-center rounded-[0.8rem] bg-brand text-brand-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.18),var(--elev-sm)]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-brand-fg">
             <PawPrint className="size-5" strokeWidth={2.1} aria-hidden />
           </span>
         )}
         <span className="min-w-0">
-          <span className="line-clamp-2 font-display text-[17px] font-semibold leading-tight">{props.clinicName}</span>
-          <span className="block text-xs text-ink-3">Panel de gestión</span>
+          <span className="font-display line-clamp-2 text-[18px] font-semibold leading-[1.1] tracking-[-0.02em]">{props.clinicName}</span>
+          <span className="mt-0.5 block text-xs text-night-fg-2">Panel de gestión</span>
         </span>
       </Link>
       <NavList isAdmin={props.isAdmin} overdueCount={props.overdueCount} onNavigate={props.onNavigate} />
       <div className="mt-auto">
-        <div className="rounded-[0.9rem] border border-line bg-surface/70 p-3">
+        <div className="rounded-card bg-night-2 p-3">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-[13px] font-semibold text-brand-800" aria-hidden>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-apricot-soft text-[13px] font-semibold text-apricot-ink" aria-hidden>
               {initials(props.userName)}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold leading-tight">{props.userName}</p>
-              <p className="truncate text-xs text-ink-3">{props.roleLabel}</p>
+              <p className="truncate text-xs text-night-fg-2">{props.roleLabel}</p>
             </div>
           </div>
           <form action={props.logoutAction} className="mt-3">
             <button
               type="submit"
-              className="flex h-8 w-full items-center justify-center gap-2 rounded-[0.55rem] text-[13px] font-medium text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-sunken hover:text-ink active:scale-[0.97]"
+              className="flex h-8 w-full items-center justify-center gap-2 rounded-control text-[13px] font-medium text-night-fg-2 transition-[background-color,color,transform] duration-150 hover:bg-night hover:text-night-fg active:scale-[0.97]"
             >
               <LogOut className="size-4" aria-hidden /> Cerrar sesión
             </button>
           </form>
         </div>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-3">
-          <HuellaMark className="size-4 rounded-[0.35rem] [&>svg]:size-2.5" /> Hecho con Huella
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-night-fg-2">
+          <HuellaMark className="size-4 rounded-[5px] [&>svg]:size-2.5" /> Hecho con Huella
         </p>
       </div>
     </div>
   );
 }
 
+function isTyping(t: EventTarget | null) {
+  const el = t as HTMLElement | null;
+  if (!el) return false;
+  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.getAttribute?.("role") === "combobox";
+}
+
 export function AppShell({ children, dateLabel, ...props }: ShellProps) {
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
+  const [newOpen, setNewOpen] = React.useState(false);
+  const [paletteMode, setPaletteMode] = React.useState<PaletteMode>("search");
   const [mac, setMac] = React.useState(false);
 
   React.useEffect(() => {
@@ -113,60 +150,103 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setPaletteMode("search");
         setSearchOpen((o) => !o);
+        return;
       }
+      if (e.key.toLowerCase() !== "n" || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat) return;
+      if (isTyping(e.target) || document.querySelector('[role="dialog"], [role="menu"]')) return;
+      e.preventDefault();
+      setNewOpen(true);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  React.useEffect(() => {
+    const onPick = () => {
+      setPaletteMode("pick-pet");
+      setSearchOpen(true);
+    };
+    window.addEventListener("huella:pick-pet", onPick);
+    return () => window.removeEventListener("huella:pick-pet", onPick);
+  }, []);
+
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-pop"
       >
         Saltar al contenido
       </a>
-      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-sunken/70 lg:block">
-        <SidebarContent {...props} />
-      </aside>
+      {/* El fondo night va en la columna entera; el contenido del sidebar queda fijo arriba. */}
+      <div className="hidden bg-night lg:block">
+        <aside className="sticky top-0 h-dvh">
+          <SidebarContent {...props} />
+        </aside>
+      </div>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/85 px-4 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-md sm:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               aria-label="Abrir menú"
               onClick={() => setOpen(true)}
-              className="-ml-1.5 grid size-10 place-items-center rounded-lg text-ink-2 transition-[background-color,transform] duration-150 hover:bg-sunken active:scale-95 lg:hidden"
+              className="-ml-1.5 grid size-10 place-items-center rounded-control text-ink-2 transition-[background-color,transform] duration-150 hover:bg-sunken active:scale-95 lg:hidden"
             >
               <Menu className="size-5" />
             </button>
-            <span className="truncate font-display text-[17px] font-semibold lg:hidden">{props.clinicName}</span>
+            <span className="font-display truncate text-[17px] font-semibold lg:hidden">{props.clinicName}</span>
             <span className="hidden text-sm text-ink-2 first-letter:uppercase sm:block">{dateLabel}</span>
           </div>
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Buscar mascotas o dueños"
-            aria-keyshortcuts="Control+K Meta+K"
-            className="group flex h-10 items-center gap-2.5 rounded-control border border-line-strong bg-surface px-3 text-sm text-ink-3 shadow-xs transition-[background-color,border-color,transform] duration-150 hover:bg-sunken active:scale-[0.98] max-sm:w-10 max-sm:justify-center max-sm:px-0 sm:w-72"
-          >
-            <Search className="size-4 shrink-0" aria-hidden />
-            <span className="hidden flex-1 text-left sm:block">Buscar mascota o dueño…</span>
-            <kbd className="hidden rounded-md border border-line-strong px-1.5 py-0.5 text-[11px] font-medium text-ink-3 sm:block">{mac ? "⌘ K" : "Ctrl K"}</kbd>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => { setPaletteMode("search"); setSearchOpen(true); }}
+              aria-label="Buscar mascotas o dueños"
+              aria-keyshortcuts="Control+K Meta+K"
+              className="group flex h-10 items-center gap-2.5 rounded-control border border-line-strong bg-surface px-3 text-sm text-ink-3 transition-[background-color,border-color,transform] duration-150 hover:bg-sunken active:scale-[0.98] max-sm:w-10 max-sm:justify-center max-sm:px-0 sm:w-72"
+            >
+              <Search className="size-4 shrink-0" aria-hidden />
+              <span className="hidden flex-1 truncate text-left sm:block">Buscar mascota o dueño…</span>
+              <kbd className="hidden rounded-md border border-line-strong px-1.5 py-0.5 text-[11px] font-medium text-ink-3 sm:block">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+            </button>
+            <DropdownMenu open={newOpen} onOpenChange={setNewOpen}>
+              <DropdownTrigger asChild>
+                <Button variant="night" aria-keyshortcuts="N" aria-label="Nuevo" className="max-sm:w-10 max-sm:px-0">
+                  <Plus className="size-4" aria-hidden />
+                  <span className="max-sm:hidden">Nuevo</span>
+                  <kbd className="ml-1 hidden rounded border border-night-fg-2/40 px-1 text-[11px] font-medium text-night-fg-2 sm:block">N</kbd>
+                </Button>
+              </DropdownTrigger>
+              <DropdownContent>
+                {NEW_ITEMS.map(({ label, href, icon: Icon }) => (
+                  <DropdownItem
+                    key={label}
+                    onSelect={() => {
+                      if (href) return router.push(href);
+                      // Espera a que el menú termine de cerrarse y devolver el foco.
+                      setTimeout(() => { setPaletteMode("pick-pet"); setSearchOpen(true); }, 60);
+                    }}
+                  >
+                    <Icon aria-hidden /> {label}
+                  </DropdownItem>
+                ))}
+              </DropdownContent>
+            </DropdownMenu>
+          </div>
         </header>
-        <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[1180px] px-4 pb-20 pt-7 outline-none sm:px-8 sm:pt-9">{children}</main>
+        <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[1240px] px-4 pb-20 pt-7 outline-none sm:px-8 sm:pt-10">{children}</main>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Menú" side="left" hideTitle className="bg-sunken">
+        <DialogContent title="Menú" side="left" hideTitle className="w-[272px] border-night-2 bg-night" closeClassName="text-night-fg-2 hover:bg-night-2 hover:text-night-fg">
           <SidebarContent {...props} onNavigate={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
-      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} mode={paletteMode} onModeChange={setPaletteMode} />
     </div>
   );
 }

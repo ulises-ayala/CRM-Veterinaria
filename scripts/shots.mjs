@@ -76,6 +76,15 @@ try {
       await page.goto(`${BASE}${route}`, { waitUntil: "networkidle", timeout: 90_000 });
       // Ocultar el indicador de Next.js en dev (tapa contenido en las capturas).
       await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+      // Recorrer la página para que carguen las imágenes lazy antes de la captura completa.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 120));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForLoadState("networkidle");
       await page.waitForTimeout(400);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       const file = path.join(OUT, `${slug(route)}.${name}.png`);

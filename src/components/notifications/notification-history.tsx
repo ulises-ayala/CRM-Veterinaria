@@ -28,7 +28,7 @@ export function NotificationHistory({ items, emptyText }: { items: NotificationI
         const c = CHANNEL[n.channel as keyof typeof CHANNEL] ?? CHANNEL.IN_APP;
         const Icon = c.icon;
         return (
-          <li key={n.id} className="px-5 py-3">
+          <li key={n.id} className="py-3">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <Icon className="size-3.5 text-ink-3" aria-hidden />
               <span className="text-sm font-semibold">{c.label}</span>

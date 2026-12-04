@@ -14,7 +14,7 @@ import { es } from "date-fns/locale";
 
 export const metadata: Metadata = { title: "Agenda" };
 
-export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string }> }) {
+export default async function AgendaPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string; nuevo?: string }> }) {
   const { clinicId, clinic, user } = await requireStaff();
   const sp = await searchParams;
   const tz = clinic.timezone;
@@ -56,6 +56,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       petId: a.petId,
       petName: a.pet.name,
       species: a.pet.species,
+      photoUrl: a.pet.photoUrl,
       ownerId: owner?.id ?? null,
       ownerName: owner ? fullName(owner) : null,
       date: toLocalDateInput(a.startsAt, tz),
@@ -97,12 +98,13 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       prev={toDateInput(addDays(first, view === "week" ? -7 : -1))}
       next={toDateInput(addDays(first, view === "week" ? 7 : 1))}
       appointments={data}
-      pets={pets.map((p) => ({ value: p.id, label: p.name, hint: p.owners[0] ? fullName(p.owners[0].owner) : undefined }))}
+      pets={pets.map((p) => ({ value: p.id, label: p.name, hint: p.owners[0] ? fullName(p.owners[0].owner) : undefined, species: p.species, photoUrl: p.photoUrl }))}
       staff={staff}
       currentStaffId={user.id}
       eventTypes={eventTypes}
       nowMin={nowMin}
       canDelete={can(user.role, "delete")}
+      initialNew={sp.nuevo === "1"}
       petSpecies={Object.fromEntries(pets.map((p) => [p.id, p.species]))}
     />
   );

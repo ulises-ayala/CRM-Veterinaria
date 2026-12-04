@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/format";
 
-type Tone = "neutral" | "brand" | "danger" | "warn" | "ok" | "info";
+type Tone = "neutral" | "brand" | "danger" | "warn" | "ok" | "info" | "apricot";
 
 const tones: Record<Tone, string> = {
   neutral: "bg-sunken text-ink-2",
@@ -10,6 +10,7 @@ const tones: Record<Tone, string> = {
   warn: "bg-warn-soft text-warn-ink",
   ok: "bg-ok-soft text-ok-ink",
   info: "bg-info-soft text-info-ink",
+  apricot: "bg-apricot-soft text-apricot-ink",
 };
 
 export function Badge({

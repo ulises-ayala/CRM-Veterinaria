@@ -1,6 +1,8 @@
-# DESIGN.md — Huella
+# DESIGN.md — Huella (v2 · "Consultorio editorial")
 
 Sistema de diseño de Huella. **Es la fuente de verdad visual**: toda pantalla nueva usa estos tokens y componentes. Si algo no está acá, primero se agrega acá (y en `src/app/globals.css`), después se usa.
+
+> **v2 reemplaza a v1.** La v1 se sentía "plasticosa": todo blanco + celeste pastel, cada sección en una card blanca con borde + sombra + radio grande, todo redondeado igual, cero imágenes. La v2 va hacia algo **táctil, editorial y con fotos reales**.
 
 ---
 
@@ -8,99 +10,109 @@ Sistema de diseño de Huella. **Es la fuente de verdad visual**: toda pantalla n
 
 - **Qué es**: gestión de pacientes, vacunas y avisos para veterinarias de barrio. Se vende a varias clínicas; cada una pone su nombre, logo y color.
 - **Quién lo usa**:
-  - *Panel*: recepción y veterinarios, en el mostrador, entre consulta y consulta. Apurados, interrumpidos, a veces en tablet. → Escaneable, acciones a un clic, nada escondido.
-  - *Portal*: dueños de mascotas, desde el celular, de vez en cuando. → Cálido, simple, cero jerga.
-- **Personalidad**: cálida · clínica · confiable · tranquila. Como una buena veterinaria de barrio: prolija pero no fría, cercana pero no infantil.
-- **Anti-referencias** (lo que NO somos): admin de plantilla (gris + azul + tablas densas), software médico hospitalario frío, app infantil con patitas y colores saturados por todos lados, dashboard "SaaS" con gradientes violetas.
+  - *Panel*: recepción y veterinarios, en el mostrador, entre consulta y consulta. Apurados, interrumpidos, a veces en tablet. → Escaneable, acciones a un clic, **flujos guiados que no hacen pensar**.
+  - *Portal*: dueños de mascotas, desde el celular, de vez en cuando. → Cálido, emotivo (es SU mascota), simple, cero jerga.
+- **Personalidad**: cálida · moderna · confiable · con oficio. Como una veterinaria de barrio que se renovó: madera clara, fotos de los pacientes en la pared, buena tipografía.
+- **Anti-referencias**: admin de plantilla (gris + azul + tablas), "SaaS genérico" (cards blancas flotando con sombras suaves, gradientes, glassmorphism), app infantil (patitas y colores chillones por todos lados), software hospitalario frío.
 
-## 2. Color
+## 2. Principios v2 (lo que cambia)
 
-Neutros "porcelana" (blanco apenas azulado + tinta azul noche) y **un solo color de marca**, que viene de `clinic.primaryColor`.
+1. **Fotos reales de los pacientes.** La mascota es la protagonista: su foto aparece en listas, fichas, agenda, portal. Fallback con tono de especie + ícono solo si no hay foto.
+2. **Menos cajas.** No todo va en una card. Las secciones se separan con espacio, títulos y filetes (1px `line`). Las cards se reservan para **objetos** (una mascota, un turno, un dueño), no para "secciones".
+3. **Contraste con un ancla oscura.** Un color noche (`night`) da peso y estructura: sidebar del panel, encabezados destacados, bloques de cierre. El celeste de marca brilla sobre la noche en vez de lavarse sobre blanco.
+4. **Sombras casi nulas.** Elevación solo para lo que flota (diálogos, popovers, menús, barra fija del portal). El resto es plano, con bordes finos y cambios de tono.
+5. **Formas con criterio.** Radios chicos y consistentes; píldoras solo para chips/badges. Nada de "todo redondeado a 2rem".
+6. **Textura.** Papel cálido con un grano muy sutil (ruido SVG ~3%) en el fondo: quita el look de plástico.
+7. **Tipografía con carácter.** Display grotesca moderna, grande y apretada; números grandes como elemento gráfico.
 
-**Marca de San Roque: azul cielo `#4aa8e8`** (celeste luminoso, clínico y amable; no marino ni corporativo). Es lo bastante claro como para que el texto blanco NO llegue a AA (2,6:1), así que `brand-fg` es la tinta azul noche `#0f2230` (6,2:1 sobre el botón). `readableOn()` en `src/lib/format.ts` elige siempre el texto de mayor contraste (blanco vs tinta), por lo que sigue valiendo para cualquier color que elija otra clínica. Como el celeste solo no alcanza 3:1 sobre blanco, nunca se usa como texto ni como foco: los textos de marca van en `brand-700`/`brand-800` (5,8:1 y 10,5:1) y el anillo de foco global usa `brand-700`.
+## 3. Color
 
-| Token | Uso |
-|---|---|
-| `paper` | Fondo de la app (`oklch(.98 .005 235)`) |
-| `surface` | Cards, diálogos, inputs |
-| `sunken` | Zonas hundidas, hover de filas, chips neutros |
-| `line` / `line-strong` | Bordes y divisores / bordes de controles |
-| `ink` / `ink-2` / `ink-3` | Texto principal / secundario / terciario (metadatos). Tinta con matiz azul (hue 255) para armonizar con la marca. `ink-3` nunca para texto < 12px. |
-| `brand` + `brand-50…800` | Acento. Escala derivada con `color-mix(in oklch)` desde `--brand`. `brand-fg` se calcula por luminancia. |
-| `danger` / `warn` / `ok` / `info` (+ `-ink`, `-soft`) | Estados semánticos. Vencido = danger, por vencer = warn, al día/confirmado = ok, avisado/atendido = info. **`info` es índigo (hue 290), no azul**, para no confundirse con la marca celeste. Warn queda ámbar cálido: es el complemento natural del celeste y le da calidez a la paleta. |
+| Token | Valor de referencia | Uso |
+|---|---|---|
+| `paper` | `oklch(0.968 0.010 78)` (hueso cálido) | Fondo de la app, con grano |
+| `surface` | `oklch(0.988 0.006 78)` | Cards de objetos, inputs, diálogos |
+| `sunken` | `oklch(0.94 0.012 76)` | Zonas hundidas, filas hover, chips neutros, tabs inactivas |
+| `line` / `line-strong` | `oklch(0.89 0.014 75)` / `oklch(0.82 0.016 72)` | Filetes / bordes de controles |
+| `ink` / `ink-2` / `ink-3` | `oklch(0.21 0.03 250)` / `oklch(0.40 0.025 250)` / `oklch(0.50 0.02 250)` | Texto. Tinta noche-azulada. |
+| `night` / `night-2` / `night-fg` / `night-fg-2` | `oklch(0.24 0.035 250)` / `oklch(0.30 0.035 250)` / `oklch(0.97 0.01 78)` / `oklch(0.78 0.02 250)` | **Ancla oscura**: sidebar, bloques destacados, hero del login/landing |
+| `brand` + escala | desde `clinic.primaryColor` (San Roque `#4aa8e8`) | Acento: CTA primario, ítem activo, foco, gráficos, selección. `brand-fg` por luminancia (`readableOn`). Texto de marca sobre claro: `brand-700/800`. Sobre `night`: `brand` puro. |
+| `apricot` | `oklch(0.80 0.11 62)` + `apricot-soft` `oklch(0.93 0.045 70)` + `apricot-ink` `oklch(0.45 0.09 55)` | **Acento cálido secundario** (no semántico): destacados editoriales, ilustraciones, "Siguiente turno", highlights del landing. Con moderación. |
+| `danger` / `warn` / `ok` / `info` (+`-ink`, `-soft`) | como v1 | Estados semánticos. Siempre con texto o ícono. `info` índigo. |
+
+**Tonos de especie (v2, más ricos, menos pastel)** — se usan como fondo detrás de la foto y como fallback:
+perro ámbar `oklch(0.86 0.08 70)`, gato rosa terracota `oklch(0.85 0.07 30)`, ave turquesa `oklch(0.86 0.07 190)`, conejo malva `oklch(0.85 0.06 330)`, roedor trigo `oklch(0.88 0.08 95)`, reptil salvia `oklch(0.85 0.07 150)`, otro `sunken`. Cada uno con su `-ink` (L≈0.38) para íconos/texto encima. Definidos en `src/components/ui/avatar.tsx`.
 
 Reglas:
-- La marca es **acento, no fondo**: botón primario, ítem activo de navegación, foco, gráficos, detalles. Nunca fondos de página enteros en color de marca (excepto el panel lateral del login/landing).
-- Nunca hardcodear un hex de marca. Siempre `bg-brand`, `text-brand-700`, etc. El sistema tiene que verse bien con **cualquier** color que elija la clínica (probar con verde, azul, violeta, naranja).
-- Colores semánticos siempre acompañados de texto o ícono (no solo color).
-- Especies tienen tono propio de avatar (perro ámbar, gato rosado, ave turquesa —no celeste, para no chocar con la marca—, conejo malva, roedor amarillo, reptil verde) definido en `src/components/ui/avatar.tsx`.
-- Contraste mínimo WCAG AA en todo texto.
+- Nunca hardcodear el hex de marca; probar con verde, violeta y naranja (Configuración tiene presets).
+- La marca nunca como fondo de página entera. `night` sí puede ocupar bloques grandes.
+- Contraste mínimo AA en todo texto.
 
-## 3. Tipografía
+## 4. Tipografía
 
-- **Display**: *Fraunces Variable* (serif cálida, `SOFT 60`) → h1–h3, nombres de mascotas, números grandes de KPIs. `letter-spacing: -0.015em`, `text-wrap: balance`.
-- **UI**: *Figtree Variable* → todo lo demás. Base 15px / 1.5.
-- Ambas autoalojadas con `@fontsource-variable` (sin red).
-- Datos numéricos (pesos, fechas, contadores) con `.tnum` (cifras tabulares).
-- Escala de referencia: título de página 32–40px display · sección 19–22px display · cuerpo 15px · secundario 13–14px · metadatos 12px.
-- Fechas: `dd/MM/yyyy` en datos; relativas ("hace 3 días", "en 2 días") como apoyo. Nombres de días/meses en minúscula salvo inicio de frase (`first-letter:uppercase`, nunca `capitalize`).
+- **Display**: *Bricolage Grotesque Variable* (`@fontsource-variable/bricolage-grotesque`), peso 650–750, `letter-spacing: -0.03em`, `line-height: 0.95–1.05`, `text-wrap: balance`. Para h1/h2, nombres de mascotas, números grandes (KPIs, horas de turnos).
+- **UI**: *Figtree Variable*, base 15px / 1.5.
+- Escala: título de página 36–48px · nombre de mascota en ficha 48–64px · sección 20–24px · cuerpo 15px · secundario 13–14px · etiqueta en mayúsculas 11–12px con `tracking-[0.08em]` (eyebrow, con moderación).
+- `.tnum` en datos numéricos. Fechas `dd/MM/yyyy`; relativas como apoyo; minúsculas salvo inicio (`first-letter:uppercase`, nunca `capitalize`).
 
-## 4. Espacio, forma y elevación
+## 5. Forma, espacio y elevación
 
-- Radios: `rounded-control` (10px) para controles · `rounded-card` (16px) para cards y diálogos · `rounded-full` para chips/badges/avatares redondos.
-- Sombras teñidas cálidas: `shadow-xs` (controles), `shadow-sm` (cards), `shadow-md` (popovers, hover elevado), `shadow-lg` (diálogos).
-- Espaciado generoso: padding de card 20–24px, separación entre secciones 24–32px. Preferir aire a bordes.
-- Layout panel: sidebar fija 256px en desktop, drawer en < lg. Contenido max ~1200px.
+- Radios: controles 8px (`rounded-control`) · cards 14px (`rounded-card`) · fotos/avatares de mascota 12px (cuadrado redondeado) o 18–24px en tamaños grandes · píldoras solo chips/badges/segmented.
+- Elevación: `shadow-none` por defecto. `shadow-pop` (una sola, nítida y corta) para popovers/menús/diálogos/barra fija. Nada de sombras en cards en reposo; hover de card = borde `line-strong` + leve desplazamiento o cambio de tono.
+- Espaciado: secciones separadas 32–48px; dentro de un bloque 16–24px. Títulos de sección con filete inferior o eyebrow, no con caja.
+- Layout panel: **sidebar `night`** fija 248px (logo de la clínica, navegación con ítem activo en `brand`, usuario abajo), topbar liviana sobre `paper` con buscador y botón **"+ Nuevo"**. Contenido max ~1240px.
 
-## 5. Movimiento
+## 6. Imágenes e ilustración
 
-- Curvas: `--ease-out` (cubic-bezier(.23,1,.32,1)) para casi todo; `--ease-drawer` para drawers; nunca `linear` salvo loaders.
-- Duraciones: hover/press 120–160ms · diálogos 220ms entrada / 150ms salida · drawers 340/220ms. Salir siempre más rápido que entrar.
-- Press: `scale(.97)` en botones. Hover solo con `@media (hover: hover)`.
-- Entrada de pantalla: **un solo** gesto escalonado (`.rise` con `--i`), no animar cada elemento.
-- Toasts (`sonner`) en toda acción: éxito con el dato clave ("Próxima dosis agendada para el 03/12/2027"), error con qué hacer.
-- `prefers-reduced-motion`: sin desplazamientos, solo fundidos instantáneos.
+- `public/images/pets/` — fotos de los pacientes demo (Unsplash, licencia libre), recortadas cuadradas, webp ~600px. `Pet.photoUrl` apunta acá.
+- `public/images/scenes/` — fotos de ambiente (consultorio, dueño con mascota) para landing, login y portal.
+- `public/images/illustrations/` — ilustraciones de un solo estilo (línea + manchas de color plano) para estados vacíos, onboarding del alta y éxito. Recoloreadas a `ink` + `brand`/`apricot`.
+- `public/images/CREDITS.md` — fuente y licencia de cada asset.
+- Componente `PetPhoto` (o `SpeciesAvatar` extendido): foto con `object-cover`, fondo de tono de especie mientras carga, `alt` = nombre. Usar `next/image`.
+- Fotos con tratamiento consistente: sin bordes blancos, radio del sistema, nunca estiradas.
 
-## 6. Componentes (`src/components/ui/`)
+## 7. Movimiento
 
-| Componente | Variantes / notas |
+Igual que v1: `--ease-out` para casi todo, salidas más rápidas que entradas, press `scale(.97)`, hover solo con puntero fino, un gesto de entrada por pantalla (`.rise`), toasts en toda acción, respeto a `prefers-reduced-motion`. Nuevo: transición entre pasos del alta guiada (desplazamiento horizontal corto + fundido, 220ms).
+
+## 8. Componentes (`src/components/ui/`)
+
+| Componente | Notas v2 |
 |---|---|
-| `Button` | `primary` (una por vista), `secondary`, `soft` (acción de marca secundaria), `ghost`, `danger` · tamaños `sm`/`md`/`lg`/`icon` · prop `loading` |
-| `Badge` | tonos `neutral`, `brand`, `danger`, `warn`, `ok`, `info` · `dot` opcional |
-| `Card` | superficie base de secciones |
-| `Dialog` | centrado para formularios cortos; `side="right"` (drawer) para altas/ediciones largas |
-| `Field` / `Input` / `Select` / `Textarea` | label siempre visible, ayuda debajo, error en `danger-ink` |
-| `SearchSelect` | selector con búsqueda (mascotas, dueños) |
-| `Dropdown` | menú `⋯` de acciones secundarias |
-| `Avatar` | por especie (ícono + tono) o foto |
-| `EmptyState` | ícono + frase humana + CTA. Toda lista lo tiene. |
-| `Skeleton` | toda carga; con la forma real del contenido |
-| `PageHeader` | título display + bajada + acción primaria |
-| `ConfirmDialog` / `DeleteButton` | toda acción destructiva confirma |
-| `CommandPalette` (`layout/`) | Buscador global ⌘K / Ctrl+K (mascotas y dueños). Sin animación de apertura: es una acción de teclado repetida. Botón visible en la topbar. |
-| Agenda (`components/agenda/`) | `WeekGrid` (calendario semanal con bloques por estado y carriles para solapados), `DayList` (lista del día y de la semana en mobile), `AppointmentSheet` (detalle, estado, WhatsApp, registrar evento), `AppointmentFormDialog` (alta/edición con aviso de solapamiento). |
+| `Button` | `primary` (marca, una por vista), `secondary` (borde `line-strong`, fondo `surface`), `ghost`, `soft`, `danger`, **`night`** (fondo noche, para CTAs sobre claro que no deban ser marca) |
+| `Badge` / `Chip` | píldoras planas sin borde; `Chip` seleccionable para filtros |
+| `Segmented` | control segmentado (sexo, vista Día/Semana, tabs) |
+| `SpeciesPicker` | tiles grandes con foto/ilustración por especie, seleccionables con teclado |
+| `Stepper` | pasos del alta guiada con progreso |
+| `Card` | **solo para objetos**; plana con borde `line` |
+| `Section` | bloque sin caja: eyebrow/título + filete + contenido |
+| `PetPhoto` | ver §6 |
+| `EmptyState` | ilustración + frase humana + CTA |
+| `Dialog` / `Sheet` | centrado para formularios cortos; `Sheet` lateral ancho (≥560px) para flujos |
+| `Field` / `Input` / `Select` / `Textarea` / `SearchSelect` / `Dropdown` / `Skeleton` / `PageHeader` / `ConfirmDialog` / `CommandPalette` | como v1, con radios y bordes v2 |
 
-Componentes de dominio en `src/components/<feature>/`. No duplicar primitivas: si hace falta una variante, se agrega al componente base.
+## 9. Patrones y flujos
 
-## 7. Patrones
+- **Botón global "+ Nuevo"** en la topbar (y atajo `N`): Mascota · Dueño · Turno · Registrar evento.
+- **Alta de mascota guiada** (Sheet ancho, 3 pasos, se puede volver atrás, todo con teclado):
+  1. **¿De quién es?** Buscar dueño existente (nombre, DNI, teléfono) o "Es un dueño nuevo" → mínimo nombre, apellido, teléfono (email opcional, con explicación de que sirve para el portal).
+  2. **La mascota.** `SpeciesPicker` → nombre → sexo (segmented) → nacimiento: fecha exacta **o** edad aproximada ("3 años, 2 meses") → raza con sugerencias según especie → peso opcional → castrado sí/no.
+  3. **Salud.** Del plan sanitario de la clínica (filtrado por especie): "¿Qué tiene aplicado?" — checklist con fecha de la última aplicación (default hoy). Al guardar se crean los eventos y, por la regla de negocio, sus recordatorios. Opción "Lo cargo después".
+  - Resumen final → "Crear ficha" → navega a la ficha nueva con toast ("Luna ya tiene ficha. Próxima: Antirrábica el 03/12/2027").
+- **Alta de dueño** también con opción de agregar su primera mascota en el mismo flujo.
+- **Urgencia de recordatorios**: Vencido (danger, "Vencido hace N días") · Esta semana (warn, "En N días") · Programado (neutral). Avisado = info.
+- **Estados de turno**: Agendado = marca, Confirmado = ok, Atendido = info, No vino = warn, Cancelado = danger. Ícono + texto. Fuente: `src/components/agenda/status.ts`.
+- **Inicio**: encabezado compacto (fecha, saludo, resumen + acciones rápidas) → dos **cards** que agrupan "Agenda de hoy" (siguiente turno + línea de tiempo) y "Para avisar" (vencidos / esta semana, con WhatsApp) → franja "Atendidos hace poco".
+- **Fichas de mascota (panel)**: cabecera con foto grande sobre tono de especie, nombre display, chips; acciones principales visibles (Registrar evento, Nuevo turno, Avisar). Contenido en dos columnas: línea de tiempo / lateral con recordatorios, peso, dueños, turnos.
+- **Listas**: mascotas en grilla de tarjetas con foto; dueños en lista con avatares de sus mascotas apilados.
+- **Formularios**: una columna, defaults inteligentes (hoy, profesional = usuario actual), validación por campo, guardar con Enter, nunca perder lo escrito al cerrar sin querer (confirmar).
+- **Textos**: español rioplatense, voseo, frases cortas y humanas; sin jerga en el portal.
 
-- **Urgencia de recordatorios**: Vencido (badge danger + "Vencido hace N días") · Esta semana (warn + "En N días") · Próximo (neutral). Avisado se marca con badge info.
-- **Estados de turno** (agenda): Agendado = marca (celeste), Confirmado = ok, Atendido = info (índigo), No vino = warn, Cancelado = danger. Siempre ícono + texto, nunca solo color. `src/components/agenda/status.ts` es la fuente de estos estilos.
-- **Inicio**: saludo → franja compacta de 4 números (2×2 en mobile, arriba de todo) → "Agenda de hoy" y "A quién avisar" (vencidos y esta semana por separado, con conteo, "y N más" y "Ver todos (N)"). La fecha vive en la topbar; solo en mobile (<640px) se repite sobre el saludo porque la topbar no la muestra.
-- **Fichas de mascota**: los recordatorios separan lo urgente (vencidos + esta semana) de lo programado (más lejos que `reminderLeadDays`).
-- **Acción WhatsApp**: botón `secondary` con ícono de chat, texto "Avisar". Deshabilitado con tooltip si no hay teléfono.
-- **Fichas**: header con avatar grande + nombre display + chips de datos clave + acción primaria a la derecha; debajo grilla 2 columnas (principal / lateral), 1 columna en mobile con lo urgente primero.
-- **Listas**: búsqueda instantánea arriba, filtros como chips, filas clicables enteras con hover `sunken`.
-- **Formularios**: una columna, agrupar por sentido, validación en servidor con mensajes por campo, guardar con Enter.
-- **Textos**: español rioplatense, voseo, frases cortas y humanas ("No hay turnos para hoy. Buen momento para un mate."), sin jerga técnica en el portal.
+## 10. Portal del dueño
 
-## 8. Portal del dueño
+Mobile-first. Emotivo: **la foto de la mascota es la cabecera** (grande, sobre el tono de especie), nombre display encima/abajo, chips. Pestañas "Historia clínica" / "Próximas citas". Inicio del portal: saludo + tarjetas grandes con foto de cada mascota y su estado en una frase. Marca de la clínica arriba; barra fija de contacto (WhatsApp/llamar) con `shadow-pop`.
 
-Mobile-first (diseñar a 375px primero). Marca de la clínica protagonista (logo + nombre arriba). Una mascota = una card grande con avatar y la próxima vacuna destacada. Lenguaje cálido en segunda persona ("Luna tiene su antirrábica al día"). Botón fijo de contacto (WhatsApp de la clínica).
+## 11. Verificación visual (obligatoria)
 
-## 9. Verificación visual (obligatoria)
-
-Ninguna pantalla se da por terminada sin capturas:
-- `npm run shots -- <ruta> [<ruta>…]` → guarda PNG en `screenshots/` en **desktop (1440×900)** y **mobile (375×812)**, logueado como admin. Requiere el dev server corriendo (`npm run dev`).
-- Mirar las capturas, corregir, repetir. Revisar: jerarquía, alineación, desbordes, textos cortados, estados vacíos, contraste.
-- Antes de cerrar una fase: pasada de `web-design-guidelines` sobre los archivos tocados.
+- `npm run shots -- <ruta> [<ruta>…]` (desktop 1440 + mobile 375; `--first-pet`, `--owner`, `--no-login`). Requiere el dev server en :3000.
+- Mirar las capturas, corregir, repetir: jerarquía, alineación, desbordes, textos cortados, estados vacíos, contraste, **que no se vea "plasticoso"** (¿hay cajas que sobran? ¿sombras innecesarias? ¿falta foto?).
+- Antes de cerrar: `web-design-guidelines` sobre los archivos tocados + `npm run e2e`.

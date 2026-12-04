@@ -1,0 +1,41 @@
+/* Landing pública: reveals, burbujas del héroe y detalles que Tailwind no cubre. Solo se carga desde /. */
+
+html:has(.landing) { scroll-behavior: smooth; }
+
+.paper-grain { background-color: var(--paper); background-image: var(--grain); }
+
+/* Reveal al entrar en pantalla (la clase `is-in` la pone IntersectionObserver). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition: opacity 500ms var(--ease-out) var(--d, 0ms), transform 500ms var(--ease-out) var(--d, 0ms);
+  }
+  .reveal:not(.is-in) { opacity: 0; transform: translateY(12px); }
+
+  /* Burbujas del héroe: una sola entrada escalonada */
+  .bubble-in { animation: bubble-in 600ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  @keyframes bubble-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+
+  /* Línea ondulada que se dibuja */
+  .wave-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1600ms var(--ease-in-out) 200ms; }
+  .wave-draw.is-in path { stroke-dashoffset: 0; }
+
+  /* Crossfade de los mocks de la sección sticky */
+  .story-mock { transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
+  .story-mock[data-active="false"] { opacity: 0; transform: translateY(10px) scale(0.985); pointer-events: none; }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  .story-mock[data-active="false"] { opacity: 0; pointer-events: none; }
+}
+
+.story-step { transition: opacity 300ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .story-step { transition: none; } }
+
+/* Acordeón nativo */
+.faq-item summary { list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+
+/* Degradado noche del héroe: desde abajo en mobile, desde la izquierda en desktop. */
+.hero-fade { background: linear-gradient(to bottom, transparent 0, color-mix(in oklch, var(--night) 15%, transparent) 200px, color-mix(in oklch, var(--night) 70%, transparent) 340px, var(--night) 430px); }
+@media (min-width: 1024px) {
+  .hero-fade { background: linear-gradient(to right, var(--night) 0%, var(--night) 34%, color-mix(in oklch, var(--night) 55%, transparent) 50%, transparent 72%), linear-gradient(to top, color-mix(in oklch, var(--night) 70%, transparent), transparent 40%); }
+}

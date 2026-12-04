@@ -38,7 +38,7 @@ export function SearchInput({ placeholder, className }: { placeholder: string; c
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-11 w-full rounded-[0.85rem] border border-line-strong bg-surface pl-11 pr-10 text-[15px] shadow-xs transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3/50 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-control border border-line-strong bg-surface pl-11 pr-10 text-[15px] transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3/60 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30 [&::-webkit-search-cancel-button]:hidden"
       />
       <div className="absolute right-3 top-1/2 -translate-y-1/2">
         {pending ? (

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
-import { SearchSelect, type SearchOption } from "@/components/ui/search-select";
+import { PetPicker, type PetOption } from "@/components/agenda/pet-picker";
 import { createReminderAction } from "@/server/actions/reminders";
 import type { FieldErrors } from "@/lib/schemas";
 
@@ -19,7 +19,7 @@ export function NewReminderDialog({
 }: {
   petId?: string;
   petName?: string;
-  pets?: SearchOption[];
+  pets?: PetOption[];
   today: string;
   variant?: "secondary" | "primary";
 }) {
@@ -55,7 +55,7 @@ export function NewReminderDialog({
           <DialogBody className="space-y-4">
             {!petId && pets && (
               <Field label="Mascota" htmlFor="nr-pet" error={errors.petId?.[0]}>
-                <SearchSelect id="nr-pet" name="petId" options={pets} placeholder="Buscar mascota…" invalid={!!errors.petId} />
+                <PetPicker id="nr-pet" name="petId" options={pets} invalid={!!errors.petId} />
               </Field>
             )}
             <Field label="¿Qué hay que recordar?" htmlFor="nr-title" error={errors.title?.[0]}>

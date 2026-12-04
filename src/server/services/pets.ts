@@ -11,6 +11,7 @@ export interface PetInput {
   deceased: boolean;
   color: string | null;
   microchip: string | null;
+  photoUrl?: string | null;
   notes: string | null;
 }
 

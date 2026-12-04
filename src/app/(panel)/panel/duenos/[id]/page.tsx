@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileText, IdCard, Mail, MapPin, PawPrint, Phone } from "lucide-react";
+import { ChevronLeft, FileText, IdCard, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
 import { getOwner } from "@/server/services/owners";
-import { Card, CardHeader } from "@/components/ui/card";
+import { getHealthPlan } from "@/server/services/onboarding";
 import { PersonAvatar } from "@/components/ui/avatar";
-import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
+import { buttonClass } from "@/components/ui/button";
 import { PetCard } from "@/components/pets/pet-card";
-import { PetFormDialog } from "@/components/pets/pet-form-dialog";
+import { NewPetLauncher } from "@/components/pets/pet-onboarding";
 import { EditOwnerButton } from "@/components/owners/owner-form-dialog";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { deleteOwnerAction } from "@/server/actions/owners";
 import { listOwnerNotifications } from "@/server/services/notify";
 import { NotificationHistory } from "@/components/notifications/notification-history";
-import { fullName } from "@/lib/format";
-import { formatDateTime, todayDate } from "@/lib/dates";
+import { fullName, whatsappLink } from "@/lib/format";
+import { formatDateTime, todayDate, toDateInput } from "@/lib/dates";
 import { reminderUrgency } from "@/lib/reminders";
+import { ILLUSTRATIONS } from "@/lib/assets";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { clinicId } = await requireStaff();
@@ -35,7 +38,8 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   if (!owner) notFound();
   const today = todayDate(clinic.timezone);
   const name = fullName(owner);
-  const notifications = await listOwnerNotifications(db, clinicId, owner.id);
+  const [notifications, plan] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId)]);
+  const wa = whatsappLink(owner.phone, `Hola ${owner.firstName}, te escribimos de ${clinic.name}.`);
 
   const contact = [
     { icon: Phone, label: "Teléfono", value: owner.phone },
@@ -44,21 +48,35 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
     { icon: MapPin, label: "Dirección", value: owner.address },
   ];
 
+  const addPet = (
+    <NewPetLauncher
+      plan={plan}
+      today={toDateInput(today)}
+      initialOwner={{ id: owner.id, name, phone: owner.phone }}
+      label="Agregar mascota"
+    />
+  );
+
   return (
     <>
       <Link href="/panel/duenos" className="mb-5 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
         <ChevronLeft className="size-4" aria-hidden /> Dueños
       </Link>
 
-      <header className="rise mb-8 flex flex-wrap items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
-          <PersonAvatar name={name} size="lg" />
-          <div>
-            <h1 className="text-[34px] leading-tight">{name}</h1>
-            <p className="mt-1 text-sm text-ink-3">Cliente de {clinic.name}</p>
+      <header className="rise mb-10 flex flex-wrap items-center justify-between gap-5">
+        <div className="flex min-w-0 items-center gap-5">
+          <PersonAvatar name={name} size="lg" className="!size-20 !text-2xl" />
+          <div className="min-w-0">
+            <h1 className="break-words text-[40px] leading-[0.95] sm:text-[52px]">{name}</h1>
+            <p className="mt-2 text-sm text-ink-3">Cliente de {clinic.name}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
+              <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden /> WhatsApp
+            </a>
+          )}
           <EditOwnerButton owner={{ id: owner.id, firstName: owner.firstName, lastName: owner.lastName, dni: owner.dni, email: owner.email, phone: owner.phone, address: owner.address, notes: owner.notes }} />
           {can(user.role, "delete") && (
             <DeleteButton
@@ -72,17 +90,43 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         </div>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr]">
-        <div className="space-y-6">
-          <Card className="rise p-5" style={{ ["--i" as string]: 1 }}>
-            <h2 className="mb-4 text-lg">Contacto</h2>
+      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Section className="rise" title="Mascotas" description={owner.pets.length ? `${owner.pets.length} en la familia` : undefined} action={owner.pets.length > 0 ? addPet : undefined}>
+          {owner.pets.length === 0 ? (
+            <EmptyState
+              illustration={ILLUSTRATIONS.emptyPets}
+              title="Sin mascotas todavía"
+              description={`Agregá a la primera mascota de ${owner.firstName}.`}
+              action={addPet}
+              className="py-8"
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {owner.pets.map(({ pet }, i) => {
+                const next = pet.reminders[0];
+                return (
+                  <PetCard
+                    key={pet.id}
+                    index={i}
+                    pet={pet}
+                    next={next ? { title: next.title, dueDate: next.dueDate, urgency: reminderUrgency(next.dueDate, today, clinic.reminderLeadDays) } : null}
+                    today={today}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </Section>
+
+        <div className="space-y-10">
+          <Section className="rise" title="Contacto">
             <dl className="space-y-3.5">
               {contact.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-start gap-3">
                   <Icon className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
                   <div className="min-w-0">
                     <dt className="text-xs text-ink-3">{label}</dt>
-                    <dd className="break-words text-[15px]">{value || <span className="text-ink-3">Sin cargar</span>}</dd>
+                    <dd className="tnum break-words text-[15px]">{value || <span className="text-ink-3">Sin cargar</span>}</dd>
                   </div>
                 </div>
               ))}
@@ -93,71 +137,37 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
                 <p>{owner.notes}</p>
               </div>
             )}
-          </Card>
+          </Section>
 
-          <Card className="rise p-5" style={{ ["--i" as string]: 2 }}>
-            <h2 className="text-lg">Acceso al portal</h2>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
-              {owner.email
-                ? "Compartile este enlace: entra con su email y ve las vacunas y turnos de sus mascotas."
-                : "Cargá su email para que pueda entrar al portal."}
+          <Section className="rise" title="Acceso al portal">
+            <p className="text-[13px] leading-relaxed text-ink-3">
+              {owner.email ? "Compartile este enlace: entra con su email y ve las vacunas y turnos de sus mascotas." : "Cargá su email para que pueda entrar al portal."}
             </p>
             <div className="mt-3.5 flex items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-control bg-sunken px-3 py-2 font-mono text-xs text-ink-2">/c/{clinic.slug}/portal</code>
               <CopyButton path={`/c/${clinic.slug}/portal`} />
             </div>
-          </Card>
+          </Section>
 
-          <Card className="rise" style={{ ["--i" as string]: 3 }}>
-            <CardHeader title="Avisos enviados" description="Recordatorios y turnos que ya se le comunicaron." />
-            <NotificationHistory
-              emptyText={`Cuando le avises algo a ${owner.firstName} por WhatsApp o email, queda registrado acá.`}
-              items={notifications.map((n) => {
-                const pet = n.reminder?.pet ?? n.appointment?.pet;
-                return {
-                  id: n.id,
-                  channel: n.channel,
-                  status: n.status,
-                  body: n.body,
-                  dateLabel: formatDateTime(n.sentAt, clinic.timezone),
-                  context: n.reminder ? `${n.reminder.title}${pet ? ` de ${pet.name}` : ""}` : n.appointment ? `Turno${pet ? ` de ${pet.name}` : ""}` : null,
-                };
-              })}
-            />
-          </Card>
-        </div>
-
-        <Card className="rise" style={{ ["--i" as string]: 2 }}>
-          <CardHeader
-            title="Mascotas"
-            description={owner.pets.length ? undefined : undefined}
-            action={
-              <PetFormDialog
-                owners={[{ value: owner.id, label: name }]}
-                defaultOwnerId={owner.id}
-              />
-            }
-          />
-          <div className="p-5">
-            {owner.pets.length === 0 ? (
-              <EmptyState icon={<PawPrint />} title="Sin mascotas todavía" description={`Agregá a la primera mascota de ${owner.firstName}.`} />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {owner.pets.map(({ pet }) => {
-                  const next = pet.reminders[0];
-                  return (
-                    <PetCard
-                      key={pet.id}
-                      pet={pet}
-                      next={next ? { title: next.title, dueDate: next.dueDate, urgency: reminderUrgency(next.dueDate, today, clinic.reminderLeadDays) } : null}
-                      today={today}
-                    />
-                  );
+          <Section className="rise" title="Avisos enviados" description="Recordatorios y turnos que ya se le comunicaron.">
+            <div className="-mt-2">
+              <NotificationHistory
+                emptyText={`Cuando le avises algo a ${owner.firstName} por WhatsApp o email, queda registrado acá.`}
+                items={notifications.map((n) => {
+                  const pet = n.reminder?.pet ?? n.appointment?.pet;
+                  return {
+                    id: n.id,
+                    channel: n.channel,
+                    status: n.status,
+                    body: n.body,
+                    dateLabel: formatDateTime(n.sentAt, clinic.timezone),
+                    context: n.reminder ? `${n.reminder.title}${pet ? ` de ${pet.name}` : ""}` : n.appointment ? `Turno${pet ? ` de ${pet.name}` : ""}` : null,
+                  };
                 })}
-              </div>
-            )}
-          </div>
-        </Card>
+              />
+            </div>
+          </Section>
+        </div>
       </div>
     </>
   );

@@ -12,6 +12,7 @@ export async function GET(req: NextRequest) {
   const user = await db.staffUser.findFirst({ where: { id: session.sub, clinicId: session.clinicId }, select: { clinicId: true } });
   if (!user) return NextResponse.json({ hits: [] }, { status: 401 });
   const q = (req.nextUrl.searchParams.get("q") ?? "").slice(0, 80);
-  const hits = await searchGlobal(db, user.clinicId, q);
+  const petsOnly = req.nextUrl.searchParams.get("scope") === "pets";
+  const hits = await searchGlobal(db, user.clinicId, q, petsOnly ? 8 : 6, { petsOnly });
   return NextResponse.json({ hits });
 }

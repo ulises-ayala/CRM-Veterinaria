@@ -6,7 +6,7 @@ import { Info, MoreHorizontal, Pencil, Plus, Repeat, Trash2 } from "lucide-react
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Section } from "@/components/ui/section";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { DropdownContent, DropdownItem, DropdownMenu, DropdownTrigger } from "@/components/ui/dropdown";
@@ -149,8 +149,8 @@ export function EventTypesManager({ types }: { types: EventTypeRow[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-3.5 rounded-card bg-brand-50 p-4 text-[14px] leading-relaxed text-ink-2 sm:p-5">
-        <Info className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+      <div className="flex gap-3.5 rounded-card bg-apricot-soft p-4 text-[14px] leading-relaxed text-ink-2 sm:p-5">
+        <Info className="mt-0.5 size-5 shrink-0 text-apricot-ink" aria-hidden />
         <div>
           <p className="font-semibold text-ink">¿Qué significa “se repite”?</p>
           <p className="mt-1">
@@ -159,45 +159,52 @@ export function EventTypesManager({ types }: { types: EventTypeRow[] }) {
         </div>
       </div>
 
-      <Card>
-        <CardHeader
-          title="Plan sanitario"
-          description={`${types.length} tipos de evento. Es la lista que ves al registrar algo en la ficha de una mascota.`}
-          action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden /> Nuevo tipo</Button>}
-        />
-        <div className="p-2 pt-3 sm:p-3">
-          {types.length === 0 ? (
-            <EmptyState icon={<ShieldPlus />} title="Todavía no hay plan sanitario" description="Agregá las vacunas y controles que ofrece tu clínica y cada cuánto se repiten." action={<Button onClick={() => setEditing("new")}>Agregar el primero</Button>} />
-          ) : (
-            <ul>
-              {types.map((t) => (
-                <li key={t.id} className="flex items-center gap-3 rounded-[0.8rem] px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/70">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <p className={`font-semibold leading-snug ${t.active ? "" : "text-ink-3"}`}>{t.name}</p>
-                      <Badge>{EVENT_CATEGORY_LABEL[t.category as EventCategory] ?? t.category}</Badge>
-                      {!t.active && <Badge tone="warn">Desactivado</Badge>}
-                    </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-ink-2">
-                      <span className="inline-flex items-center gap-1.5"><Repeat className="size-3.5 text-ink-3" aria-hidden />{repeatLabel(t.repeatEveryDays)}</span>
-                      <span className="text-ink-3">{speciesLabel(t.species)}</span>
-                    </p>
-                  </div>
-                  <DropdownMenu>
-                    <DropdownTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={`Acciones para ${t.name}`}><MoreHorizontal className="size-[18px]" /></Button>
-                    </DropdownTrigger>
-                    <DropdownContent>
-                      <DropdownItem onSelect={() => setEditing(t)}><Pencil /> Editar</DropdownItem>
-                      <DropdownItem danger onSelect={() => setRemoving(t)}><Trash2 /> Eliminar</DropdownItem>
-                    </DropdownContent>
-                  </DropdownMenu>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </Card>
+      <Section
+        title="Plan sanitario"
+        description={`${types.length} tipos de evento. Es la lista que ves al registrar algo en la ficha de una mascota.`}
+        action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden /> Nuevo tipo</Button>}
+      >
+        {types.length === 0 ? (
+          <EmptyState icon={<ShieldPlus />} title="Todavía no hay plan sanitario" description="Agregá las vacunas y controles que ofrece tu clínica y cada cuánto se repiten." action={<Button onClick={() => setEditing("new")}>Agregar el primero</Button>} />
+        ) : (
+          <div className="space-y-8">
+            {EVENT_CATEGORIES.map((cat) => {
+              const items = types.filter((t) => t.category === cat);
+              if (items.length === 0) return null;
+              return (
+                <div key={cat}>
+                  <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{EVENT_CATEGORY_LABEL[cat as EventCategory] ?? cat}</h3>
+                  <ul className="-mx-3 divide-y divide-line">
+                    {items.map((t) => (
+                      <li key={t.id} className="flex items-center gap-3 rounded-control px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/60">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <p className={`font-semibold leading-snug ${t.active ? "" : "text-ink-3"}`}>{t.name}</p>
+                            {!t.active && <Badge tone="warn">Desactivado</Badge>}
+                          </div>
+                          <p className="mt-0.5 text-[13px] text-ink-3">{speciesLabel(t.species)}</p>
+                        </div>
+                        <Badge tone={t.repeatEveryDays != null ? "brand" : "neutral"} className="shrink-0">
+                          <Repeat className="size-3" aria-hidden />{repeatLabel(t.repeatEveryDays)}
+                        </Badge>
+                        <DropdownMenu>
+                          <DropdownTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label={`Acciones para ${t.name}`}><MoreHorizontal className="size-[18px]" /></Button>
+                          </DropdownTrigger>
+                          <DropdownContent>
+                            <DropdownItem onSelect={() => setEditing(t)}><Pencil /> Editar</DropdownItem>
+                            <DropdownItem danger onSelect={() => setRemoving(t)}><Trash2 /> Eliminar</DropdownItem>
+                          </DropdownContent>
+                        </DropdownMenu>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Section>
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent side="right" title={editing === "new" ? "Nuevo tipo de evento" : "Editar tipo de evento"} description="Parte del plan sanitario de tu clínica.">

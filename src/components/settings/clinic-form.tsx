@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Section } from "@/components/ui/section";
 import { Field, Input } from "@/components/ui/field";
 import { updateClinicAction } from "@/server/actions/settings";
 import type { FieldErrors } from "@/lib/schemas";
@@ -59,16 +59,15 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-      <div className="space-y-6">
-        <Card>
-          <CardHeader title="Datos de la clínica" description="Aparecen en el portal de los dueños y en los avisos." />
-          <div className="space-y-4 p-5 pt-4">
+    <form onSubmit={onSubmit} className="grid grid-cols-1 gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="space-y-12">
+        <Section title="Datos de la clínica" description="Aparecen en el portal de los dueños y en los avisos.">
+          <div className="space-y-4">
             {formError && <p role="alert" className="rounded-control bg-danger-soft px-3.5 py-2.5 text-sm text-danger-ink">{formError}</p>}
             <Field label="Nombre" htmlFor="c-name" error={errors.name?.[0]}>
               <Input id="c-name" name="name" required value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Teléfono / WhatsApp" htmlFor="c-phone" error={errors.phone?.[0]} hint="Es el número del botón de contacto del portal.">
                 <Input id="c-phone" name="phone" type="tel" inputMode="tel" defaultValue={clinic.phone ?? ""} placeholder="+54 9 11 1234-5678" />
               </Field>
@@ -83,11 +82,10 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
               <Input id="c-lead" name="reminderLeadDays" type="number" inputMode="numeric" min={1} max={60} required defaultValue={clinic.reminderLeadDays} className="w-28" aria-invalid={!!errors.reminderLeadDays} />
             </Field>
           </div>
-        </Card>
+        </Section>
 
-        <Card>
-          <CardHeader title="Marca" description="El color se usa en botones, selecciones y detalles; nunca como fondo de pantalla." />
-          <div className="space-y-5 p-5 pt-4">
+        <Section title="Marca" description="El color se usa en botones, selecciones y detalles; nunca como fondo de pantalla.">
+          <div className="space-y-5">
             <div>
               <p className="mb-2 text-[13px] font-medium text-ink-2" id="presets-label">Color principal</p>
               <div className="flex flex-wrap gap-x-7 gap-y-3.5" role="group" aria-labelledby="presets-label">
@@ -154,16 +152,13 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
               {logoBroken && <p className="mt-1.5 text-[13px] text-warn-ink">No pudimos cargar esa imagen. Revisá el enlace.</p>}
             </Field>
           </div>
-        </Card>
+        </Section>
       </div>
 
-      <div className="lg:sticky lg:top-6 lg:self-start">
-        <Card>
-          <CardHeader title="Así se ve" description="Se actualiza mientras elegís." />
-          <div className="p-5 pt-4">
-            <BrandPreview color={color} name={name} logoUrl={logo && !logoBroken ? logo : null} />
-          </div>
-        </Card>
+      <div className="xl:sticky xl:top-24 xl:self-start">
+        <Section title="Así se ve" description="Se actualiza mientras elegís.">
+          <BrandPreview color={color} name={name} logoUrl={logo && !logoBroken ? logo : null} />
+        </Section>
         <div className="mt-5 flex justify-end">
           <Button type="submit" size="lg" loading={pending} className="w-full sm:w-auto">Guardar cambios</Button>
         </div>

@@ -82,3 +82,12 @@ export async function markReminderNotified(
     return updated;
   });
 }
+
+/** "Marcar como avisados" en lote (sin Notification: es un tilde manual). Devuelve cuántos se marcaron. */
+export async function markRemindersNotified(db: PrismaClient, clinicId: string, ids: string[]) {
+  const res = await db.reminder.updateMany({
+    where: { id: { in: ids }, clinicId, status: "PENDING" },
+    data: { status: "NOTIFIED", notifiedAt: new Date() },
+  });
+  return res.count;
+}

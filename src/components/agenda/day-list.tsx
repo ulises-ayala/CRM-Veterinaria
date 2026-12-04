@@ -2,15 +2,16 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CalendarHeart, ChevronDown, ClipboardPlus, Plus } from "lucide-react";
+import { ChevronDown, ClipboardPlus, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SpeciesAvatar } from "@/components/ui/avatar";
+import { PetPhoto } from "@/components/ui/pet-photo";
 import { DropdownContent, DropdownItem, DropdownMenu, DropdownTrigger } from "@/components/ui/dropdown";
 import { EmptyState } from "@/components/ui/empty-state";
 import { APPOINTMENT_STATUSES, APPOINTMENT_STATUS_LABEL } from "@/lib/constants";
 import { APPT_TONE } from "@/lib/appointments";
 import { cn } from "@/lib/format";
+import { ILLUSTRATIONS } from "@/lib/assets";
 import { changeStatus, WhatsAppNotice } from "./appointment-sheet";
 import { DOT_STYLE, STATUS_ICON } from "./status";
 import type { ApptData } from "./types";
@@ -40,7 +41,7 @@ export function DayList({
     if (compactEmpty) return <p className="px-5 py-4 text-sm text-ink-3">{emptyText ?? "Sin turnos."}</p>;
     return (
       <EmptyState
-        icon={<CalendarHeart />}
+        illustration={ILLUSTRATIONS.emptyAgenda}
         title={emptyText ?? "No hay turnos para este día"}
         description="Buen momento para un mate. Cuando agendes uno, aparece acá."
         action={onCreate && <Button onClick={onCreate}><Plus className="size-4" aria-hidden /> Nuevo turno</Button>}
@@ -52,33 +53,40 @@ export function DayList({
   const nextIdx = isToday ? appointments.findIndex((a) => a.startMin + a.durationMin > nowMin) : -1;
 
   return (
-    <ul className="divide-y divide-line">
+    <ul className="divide-y divide-line border-t border-line">
       {appointments.map((a, i) => {
         const Icon = STATUS_ICON[a.status];
         const closed = a.status === "CANCELLED" || a.status === "NO_SHOW";
         return (
           <React.Fragment key={a.id}>
             {isToday && i === nextIdx && (
-              <li aria-hidden className="flex items-center gap-3 px-5 py-1.5 text-[11px] font-semibold text-brand-700">
-                <span className="w-12 text-right">Ahora</span>
-                <span className="h-px flex-1 bg-brand" />
+              <li aria-hidden className="flex items-center gap-3 px-2 py-1.5 text-[11px] font-semibold text-apricot-ink sm:px-4">
+                <span className="w-14 text-right">Ahora</span>
+                <span className="h-px flex-1 bg-apricot" />
               </li>
             )}
-            <li className={cn("group flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-3.5 transition-colors duration-150 hover:bg-sunken/50", closed && "bg-sunken/30")}>
+            <li
+              className={cn(
+                "group flex flex-wrap items-center gap-x-4 gap-y-3 px-2 py-3.5 transition-colors duration-150 sm:px-4",
+                "[@media(hover:hover)]:hover:bg-sunken/60",
+                closed && "bg-sunken/40",
+                isToday && i === nextIdx && !closed && "bg-apricot-soft/70 [@media(hover:hover)]:hover:bg-apricot-soft",
+              )}
+            >
               <button
                 type="button"
                 onClick={() => onOpen(a)}
                 className="flex min-w-0 flex-1 basis-60 items-center gap-4 rounded-lg text-left"
                 aria-label={`Abrir turno de ${a.petName} a las ${a.time}`}
               >
-                <div className="tnum w-12 shrink-0 text-right">
-                  <p className={cn("text-[17px] font-semibold leading-none", closed && "text-ink-3 line-through decoration-1")}>{a.time}</p>
-                  <p className="mt-1 text-[11px] text-ink-3">{a.durationMin} min</p>
+                <div className="w-14 shrink-0 text-right">
+                  <p className={cn("display-num text-[26px]", closed && "text-ink-3 line-through decoration-1")}>{a.time}</p>
+                  <p className="tnum mt-1 text-[11px] text-ink-3">{a.durationMin} min</p>
                 </div>
-                <SpeciesAvatar species={a.species} size="md" />
+                <PetPhoto species={a.species} photoUrl={a.photoUrl} name={a.petName} size="lg" />
                 <div className="min-w-0 flex-1">
-                  <p className={cn("truncate font-semibold", closed && "text-ink-3")}>{a.petName}{a.ownerName && <span className="font-normal text-ink-3"> · {a.ownerName}</span>}</p>
-                  <p className={cn("truncate text-[13px] text-ink-2", closed && "text-ink-3")}>
+                  <p className={cn("truncate font-display text-[19px] font-semibold leading-tight", closed && "text-ink-3")}>{a.petName}{a.ownerName && <span className="font-sans text-sm font-normal text-ink-3"> · {a.ownerName}</span>}</p>
+                  <p className={cn("mt-0.5 truncate text-sm text-ink-2", closed && "text-ink-3")}>
                     {a.reason}
                     {a.staffName && <span className="hidden text-ink-3 sm:inline"> · {a.staffName.replace(/^Dra?\.\s*/, "")}</span>}
                   </p>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mars, Venus } from "lucide-react";
-import { SpeciesAvatar } from "@/components/ui/avatar";
+import { PetPhoto } from "@/components/ui/pet-photo";
 import { Badge } from "@/components/ui/badge";
 import { SPECIES_LABEL, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
@@ -10,6 +10,7 @@ import { URGENCY_LABEL, type Urgency } from "@/lib/reminders";
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const TONE = { OVERDUE: "danger", SOON: "warn", FUTURE: "neutral" } as const;
 
+/** Tarjeta de mascota (objeto): foto grande, nombre display, datos y próximo recordatorio con su urgencia. */
 export function PetCard({
   pet,
   next,
@@ -24,44 +25,43 @@ export function PetCard({
   index?: number;
 }) {
   const age = ageLabel(pet.birthDate, today);
+  const detail = [pet.breed || SPECIES_LABEL[pet.species as Species], age].filter(Boolean).join(" · ");
   return (
     <Link
       href={`/panel/mascotas/${pet.id}`}
-      className="rise group flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-xs transition-[transform,box-shadow,border-color] duration-200 ease-snap hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md active:translate-y-0 active:scale-[0.99]"
+      className="rise group flex flex-col rounded-card border border-line bg-surface p-2 transition-[transform,border-color] duration-200 ease-snap active:scale-[0.99] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-line-strong"
       style={{ ["--i" as string]: Math.min(index, 10) }}
     >
-      <div className="flex items-start gap-3.5">
-        <SpeciesAvatar species={pet.species} photoUrl={pet.photoUrl} size="lg" label={pet.name} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate font-display text-[19px] font-semibold leading-tight">{pet.name}</h3>
-            {pet.sex === "FEMALE" ? (
-              <Venus className="size-3.5 shrink-0 text-ink-3" aria-label="Hembra" />
-            ) : (
-              <Mars className="size-3.5 shrink-0 text-ink-3" aria-label="Macho" />
-            )}
-          </div>
-          <p className="truncate text-[13px] text-ink-2">{pet.breed || SPECIES_LABEL[pet.species as Species]}</p>
-          <p className="truncate text-xs text-ink-3">{[age, ownerLine].filter(Boolean).join(" · ")}</p>
-        </div>
-        {pet.deceased && <Badge>En el recuerdo</Badge>}
+      <div className="relative aspect-[5/4] w-full">
+        <PetPhoto species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="fill" />
+        {pet.deceased && <Badge className="absolute left-2 top-2 bg-surface/90">En el recuerdo</Badge>}
       </div>
-      {!pet.deceased && (
-        <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-[13px]">
-          {next ? (
-            <>
-              <span className="min-w-0 truncate text-ink-2">{next.title}</span>
-              <Badge tone={TONE[next.urgency]} dot className="shrink-0">
-                {next.urgency === "OVERDUE"
-                  ? `${URGENCY_LABEL.OVERDUE} ${relativeDays(next.dueDate, today)}`
-                  : cap(relativeDays(next.dueDate, today))}
-              </Badge>
-            </>
+      <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3.5">
+        <div className="flex items-center gap-2">
+          <h3 className="truncate font-display text-[24px] font-semibold leading-none tracking-[-0.02em]">{pet.name}</h3>
+          {pet.sex === "FEMALE" ? (
+            <Venus className="size-4 shrink-0 text-ink-3" aria-label="Hembra" />
           ) : (
-            <span className="text-ink-3">Sin recordatorios pendientes</span>
+            <Mars className="size-4 shrink-0 text-ink-3" aria-label="Macho" />
           )}
         </div>
-      )}
+        <p className="mt-1.5 truncate text-[13.5px] text-ink-2">{detail}</p>
+        {ownerLine && <p className="truncate text-[13px] text-ink-3">{ownerLine}</p>}
+        {!pet.deceased && (
+          <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-line pt-3 text-[13px]">
+            {next ? (
+              <>
+                <span className="min-w-0 truncate text-ink-2">{next.title}</span>
+                <Badge tone={TONE[next.urgency]} dot className="shrink-0">
+                  {next.urgency === "OVERDUE" ? `${URGENCY_LABEL.OVERDUE} ${relativeDays(next.dueDate, today)}` : cap(relativeDays(next.dueDate, today))}
+                </Badge>
+              </>
+            ) : (
+              <span className="text-ink-3">Sin recordatorios pendientes</span>
+            )}
+          </div>
+        )}
+      </div>
     </Link>
   );
 }

@@ -1,18 +1,21 @@
+import * as React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { CalendarClock, ChevronLeft, MessageCircle, Mars, Venus, Weight } from "lucide-react";
+import { CalendarClock, MessageCircle } from "lucide-react";
 import { db } from "@/server/db";
 import { requireOwner } from "@/server/auth/owner-session";
 import { getOwnerPet } from "@/server/services/portal";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Section } from "@/components/ui/section";
 import { Badge } from "@/components/ui/badge";
-import { SpeciesAvatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PetStatusPanel } from "@/components/portal/pet-status-panel";
+import { PetHero } from "@/components/portal/pet-hero";
+import { PetFacts } from "@/components/portal/pet-facts";
+import { PetNextCard } from "@/components/portal/pet-next-card";
+import { PetTabs } from "@/components/portal/pet-tabs";
 import { WeightChart, WeightDelta } from "@/components/pets/weight-chart";
 import { EventTimeline, type TimelineItem } from "@/components/events/event-timeline";
 import { SEX_LABEL, SPECIES_LABEL, type Sex, type Species } from "@/lib/constants";
@@ -21,6 +24,10 @@ import { formatDate, formatTime, relativeDays, todayDate, toDateOnly } from "@/l
 import { petStatus, petWeightLabel } from "@/lib/portal-copy";
 import { reminderUrgency } from "@/lib/reminders";
 import { whatsappLink } from "@/lib/format";
+
+function capitalize(v: string) {
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
 
 export const metadata: Metadata = { title: "Mi mascota" };
 
@@ -59,107 +66,150 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
   const weightPoints = pet.weights.map((w) => ({ date: w.date.toISOString(), label: formatDate(w.date), kg: w.weightKg, note: w.note }));
   const first = pet.weights[0];
   const last = pet.weights[pet.weights.length - 1];
+  const prev = pet.weights.length > 1 ? pet.weights[pet.weights.length - 2] : undefined;
+  const weightDeltaKg = last && prev ? Math.round((last.weightKg - prev.weightKg) * 100) / 100 : null;
+  const weightDeltaLabel = weightDeltaKg != null && weightDeltaKg !== 0 ? petWeightLabel(Math.abs(weightDeltaKg)) : null;
   const hasUpcoming = pet.reminders.length > 0 || pet.appointments.length > 0;
+
+  const upcomingCount = pet.appointments.length + pet.reminders.length;
+
+  const nextAppt = pet.deceased ? undefined : pet.appointments[0];
+  const nextReminder = pet.deceased || nextAppt ? undefined : pet.reminders[0];
+  let next: React.ReactNode = null;
+  if (nextAppt) {
+    const d = toDateOnly(nextAppt.startsAt, clinic.timezone);
+    next = (
+      <PetNextCard
+        className="rise mt-4"
+        kind="appointment"
+        day={format(d, "d")}
+        month={format(d, "MMM", { locale: es }).replace(".", "")}
+        title="Turno"
+        when={`${capitalize(format(d, "EEEE", { locale: es }))} · ${formatTime(nextAppt.startsAt, clinic.timezone)} h`}
+        detail={nextAppt.reason}
+      />
+    );
+  } else if (nextReminder) {
+    next = (
+      <PetNextCard
+        className="rise mt-4"
+        kind="reminder"
+        day={format(nextReminder.dueDate, "d")}
+        month={format(nextReminder.dueDate, "MMM", { locale: es }).replace(".", "")}
+        title={nextReminder.title}
+        when={`${capitalize(format(nextReminder.dueDate, "EEEE", { locale: es }))} · ${relativeDays(nextReminder.dueDate, today)}`}
+        bookHref={bookHref}
+        bookLabel={`Pedir turno para ${pet.name}`}
+      />
+    );
+  }
+
+  const upcoming = pet.deceased ? (
+    <p className="rounded-control bg-sunken px-4 py-3.5 text-[16px] text-ink-2">{pet.name} ya no tiene citas agendadas.</p>
+  ) : (
+    <Section title="Próximas citas" description={<span className="text-[15px]">Turnos, vacunas y desparasitaciones que vienen.</span>}>
+      {!hasUpcoming ? (
+        <p className="rounded-control bg-sunken px-4 py-3.5 text-[16px] text-ink-2">Por ahora no hay nada agendado. Cuando toque algo, te lo mostramos acá.</p>
+      ) : (
+        <div className="space-y-6">
+          {pet.appointments.length > 0 && (
+            <ul className="space-y-3">
+              {pet.appointments.map((a) => {
+                const d = toDateOnly(a.startsAt, clinic.timezone);
+                return (
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-apricot-soft p-4 text-apricot-ink">
+                    <div className="w-14 shrink-0 text-center">
+                      <p className="display-num text-[40px]">{format(d, "d")}</p>
+                      <p className="mt-0.5 text-[13px] font-semibold uppercase tracking-[0.08em]">{format(d, "MMM", { locale: es }).replace(".", "")}</p>
+                    </div>
+                    <div className="min-w-0 flex-1 basis-40 border-l border-apricot-ink/20 pl-4">
+                      <p className="text-[13px] font-semibold uppercase tracking-[0.08em]">Turno</p>
+                      <p className="mt-0.5 text-[18px] font-semibold leading-snug text-ink"><span className="first-letter:uppercase">{format(d, "EEEE", { locale: es })}</span> · <span className="tnum">{formatTime(a.startsAt, clinic.timezone)} h</span></p>
+                      <p className="text-[15px] leading-snug">{a.reason}</p>
+                    </div>
+                    <Badge tone={a.status === "CONFIRMED" ? "ok" : "neutral"} className="shrink-0 bg-white/60">{a.status === "CONFIRMED" ? "Confirmado" : "Agendado"}</Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {pet.reminders.length > 0 && (
+            <ul className="divide-y divide-line border-y border-line">
+              {pet.reminders.map((r) => {
+                const u = reminderUrgency(r.dueDate, today, clinic.reminderLeadDays);
+                return (
+                  <li key={r.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[17px] font-semibold leading-snug">{r.title}</p>
+                      <p className="tnum text-[15px] text-ink-2">{formatDate(r.dueDate)} · {relativeDays(r.dueDate, today)}</p>
+                    </div>
+                    <Badge tone={u === "OVERDUE" ? "danger" : u === "SOON" ? "warn" : "neutral"} dot>
+                      {u === "OVERDUE" ? "Para ponerse al día" : u === "SOON" ? "Pronto" : "Más adelante"}
+                    </Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+      {bookHref && (
+        <a href={bookHref} target="_blank" rel="noopener noreferrer" className={buttonClass(needsAttention ? "primary" : "night", "lg", "mt-6 w-full")}>
+          <MessageCircle className="size-4" aria-hidden /> Pedir turno para {pet.name}
+        </a>
+      )}
+    </Section>
+  );
+
+  const history = (
+    <>
+      <Section title="Historia clínica" description={<span className="text-[15px]">Todo lo que se hizo en la veterinaria, de lo más nuevo a lo más viejo.</span>}>
+        {timeline.length === 0 ? (
+          <EmptyState className="rounded-card bg-sunken py-10" icon={<CalendarClock />} title="Todavía no hay visitas" description={`Cuando ${pet.name} venga a la veterinaria, vas a ver todo acá.`} />
+        ) : (
+          <EventTimeline items={timeline} size="lg" />
+        )}
+      </Section>
+      {weightPoints.length > 0 && (last?.weightKg ?? 0) >= 0.1 && (
+        <Section title="Peso" description={<span className="text-[15px]">{weightPoints.length > 1 ? "Cómo fue cambiando con el tiempo." : "Último pesaje."}</span>}>
+          <WeightChart points={weightPoints} />
+          {first && last && first !== last && (
+            <WeightDelta className="mt-2" delta={last.weightKg - first.weightKg} since={formatDate(first.date)} />
+          )}
+        </Section>
+      )}
+    </>
+  );
+
 
   return (
     <main className="py-5 sm:py-7">
-      <Link href={`/c/${slug}/portal`} className="-ml-1 mb-4 inline-flex h-9 items-center gap-1 rounded-full pr-3 text-sm text-ink-2 transition-colors hover:text-ink">
-        <ChevronLeft className="size-4" aria-hidden /> Tus mascotas
-      </Link>
+      <PetHero
+        species={pet.species}
+        photoUrl={pet.photoUrl}
+        name={pet.name}
+        subtitle={[SPECIES_LABEL[pet.species as Species], pet.breed].filter(Boolean).join(" · ")}
+        backHref={`/c/${slug}/portal`}
+        deceased={pet.deceased}
+      />
 
-      <section className="rise flex items-center gap-4">
-        <SpeciesAvatar species={pet.species} photoUrl={pet.photoUrl} size="xl" label={pet.name} className="!size-[88px]" />
-        <div className="min-w-0">
-          <h1 className="text-[40px] leading-none sm:text-[48px]">{pet.name}</h1>
-          <p className="mt-2 text-[15px] text-ink-2">
-            {SPECIES_LABEL[pet.species as Species]}
-            {pet.breed && <> · {pet.breed}</>}
-          </p>
-        </div>
-      </section>
-      <div className="rise mt-4 flex flex-wrap gap-2" style={{ ["--i" as string]: 1 }}>
-        {pet.deceased && <Badge>En el recuerdo</Badge>}
-        {age && <Badge tone="brand">{age}</Badge>}
-        <Badge>
-          {pet.sex === "FEMALE" ? <Venus className="size-3" aria-hidden /> : <Mars className="size-3" aria-hidden />}
-          {SEX_LABEL[pet.sex as Sex]}
-        </Badge>
-        {pet.neutered && <Badge>Castrado/a</Badge>}
-        {last && (
-          <Badge>
-            <Weight className="size-3" aria-hidden /> <span className="tnum">{petWeightLabel(last.weightKg)}</span>
-          </Badge>
-        )}
-      </div>
+      <PetFacts
+        className="rise mt-3"
+        age={age}
+        sex={pet.sex}
+        sexLabel={SEX_LABEL[pet.sex as Sex]}
+        weightLabel={last ? petWeightLabel(last.weightKg) : null}
+        weightDeltaKg={weightDeltaKg}
+        weightDeltaLabel={weightDeltaLabel}
+        neutered={pet.neutered}
+      />
 
-      {status && <PetStatusPanel status={status} className="rise mt-5" />}
+      {status && <PetStatusPanel status={status} className="rise mt-3" />}
 
-      <div className="mt-7 space-y-6">
-        {!pet.deceased && (
-          <Card className="rise" style={{ ["--i" as string]: 2 }}>
-            <CardHeader title="Lo que viene" description="Vacunas, desparasitaciones y turnos de esta mascota." />
-            <div className="p-5 pt-4">
-              {!hasUpcoming ? (
-                <p className="rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">Por ahora no hay nada agendado. Cuando toque algo, te lo mostramos acá.</p>
-              ) : (
-                <ul className="space-y-2.5">
-                  {pet.appointments.map((a) => (
-                    <li key={a.id} className="flex items-center gap-3.5 rounded-[0.95rem] bg-brand-50 px-4 py-3">
-                      <CalendarClock className="size-5 shrink-0 text-brand-700" aria-hidden />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold leading-snug"><span className="first-letter:uppercase">{format(toDateOnly(a.startsAt, clinic.timezone), "EEE d MMM", { locale: es }).replace(/\./g, "")}</span> · {formatTime(a.startsAt, clinic.timezone)} h</p>
-                        <p className="truncate text-[13px] text-ink-2">Turno · {a.reason}</p>
-                      </div>
-                      <Badge tone={a.status === "CONFIRMED" ? "ok" : "neutral"}>{a.status === "CONFIRMED" ? "Confirmado" : "Agendado"}</Badge>
-                    </li>
-                  ))}
-                  {pet.reminders.map((r) => {
-                    const u = reminderUrgency(r.dueDate, today, clinic.reminderLeadDays);
-                    return (
-                      <li key={r.id} className="flex items-center gap-3.5 rounded-[0.95rem] bg-paper px-4 py-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold leading-snug">{r.title}</p>
-                          <p className="tnum text-[13px] text-ink-2">{formatDate(r.dueDate)} · {relativeDays(r.dueDate, today)}</p>
-                        </div>
-                        <Badge tone={u === "OVERDUE" ? "danger" : u === "SOON" ? "warn" : "neutral"} dot>
-                          {u === "OVERDUE" ? "Para ponerse al día" : u === "SOON" ? "Pronto" : "Más adelante"}
-                        </Badge>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {needsAttention && bookHref && (
-                <a href={bookHref} target="_blank" rel="noopener noreferrer" className={buttonClass("soft", "md", "mt-4 w-full")}>
-                  <MessageCircle className="size-4" aria-hidden /> Pedir turno para {pet.name}
-                </a>
-              )}
-            </div>
-          </Card>
-        )}
+      {next}
 
-        {weightPoints.length > 0 && (last?.weightKg ?? 0) >= 0.1 && (
-          <Card className="rise" style={{ ["--i" as string]: 3 }}>
-            <CardHeader title="Peso" description={weightPoints.length > 1 ? "Cómo fue cambiando con el tiempo." : "Último pesaje."} />
-            <div className="px-3 pb-5 pt-3 sm:px-5">
-              <WeightChart points={weightPoints} />
-              {first && last && first !== last && (
-                <WeightDelta className="mt-2 px-2" delta={last.weightKg - first.weightKg} since={formatDate(first.date)} />
-              )}
-            </div>
-          </Card>
-        )}
-
-        <Card className="rise" style={{ ["--i" as string]: 4 }}>
-          <CardHeader title="Historial" description="Todo lo que se hizo en la veterinaria, de lo más nuevo a lo más viejo." />
-          <div className="p-5 pt-5">
-            {timeline.length === 0 ? (
-              <EmptyState className="py-8" icon={<CalendarClock />} title="Todavía no hay visitas" description={`Cuando ${pet.name} venga a la veterinaria, vas a ver todo acá.`} />
-            ) : (
-              <EventTimeline items={timeline} />
-            )}
-          </div>
-        </Card>
+      <div className="rise mt-6" style={{ ["--i" as string]: 2 }}>
+        <PetTabs history={history} upcoming={upcoming} upcomingCount={pet.deceased ? 0 : upcomingCount} />
       </div>
     </main>
   );

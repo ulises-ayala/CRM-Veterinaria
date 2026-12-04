@@ -57,7 +57,7 @@ export function WeightChart({ points }: { points: WeightPoint[] }) {
   }
 
   const cur = active != null ? geo.pts[active] : null;
-  const grad = React.useId();
+  const grad = "wg" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
 
   return (
     <div className="relative">

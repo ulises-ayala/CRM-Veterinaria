@@ -14,7 +14,7 @@ export function DropdownContent({ className, ...props }: React.ComponentProps<ty
         align="end"
         sideOffset={6}
         className={cn(
-          "z-[70] min-w-[200px] origin-[var(--radix-dropdown-menu-content-transform-origin)] rounded-[0.9rem] border border-line bg-surface p-1.5 shadow-lg",
+          "z-[70] min-w-[200px] origin-[var(--radix-dropdown-menu-content-transform-origin)] rounded-card border border-line bg-surface p-1.5 shadow-pop",
           "data-[state=open]:animate-[dialog-in_160ms_var(--ease-out)_both]",
           className,
         )}
@@ -28,7 +28,7 @@ export function DropdownItem({ className, danger, ...props }: React.ComponentPro
   return (
     <Menu.Item
       className={cn(
-        "flex cursor-pointer select-none items-center gap-2.5 rounded-[0.55rem] px-3 py-2 text-sm font-medium outline-none transition-colors",
+        "flex cursor-pointer select-none items-center gap-2.5 rounded-control px-3 py-2 text-sm font-medium outline-none transition-colors",
         "data-[highlighted]:bg-sunken [&>svg]:size-4 [&>svg]:text-ink-3",
         danger ? "text-danger-ink data-[highlighted]:bg-danger-soft [&>svg]:text-danger-ink" : "text-ink",
         className,

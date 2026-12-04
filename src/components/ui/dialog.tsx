@@ -13,7 +13,9 @@ export function DialogContent({
   title,
   description,
   side,
+  wide,
   className,
+  closeClassName,
   children,
   hideTitle,
 }: {
@@ -21,28 +23,31 @@ export function DialogContent({
   description?: string;
   /** "right" / "left" = drawer lateral; sin valor = diálogo centrado */
   side?: "right" | "left";
+  /** Con side="right": hoja ancha (≥560px) para flujos guiados. Ver `SheetContent`. */
+  wide?: boolean;
   className?: string;
+  /** Para fondos oscuros (drawer night) */
+  closeClassName?: string;
   children: React.ReactNode;
   hideTitle?: boolean;
 }) {
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[oklch(0.25_0.03_60/0.38)] backdrop-blur-[2px]" />
+      <RadixDialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-night/45" />
       <RadixDialog.Content
         data-side={side}
-        aria-describedby={description ? undefined : undefined}
-        className={cn(
-          "dialog-content fixed z-50 flex flex-col bg-surface shadow-lg focus:outline-none",
-          side === "right" && "inset-y-0 right-0 w-full max-w-[480px] border-l border-line",
+                className={cn(
+          "dialog-content fixed z-50 flex flex-col bg-surface shadow-pop focus:outline-none",
+          side === "right" && cn("inset-y-0 right-0 w-full border-l border-line", wide ? "max-w-[600px]" : "max-w-[480px]"),
           side === "left" && "inset-y-0 left-0 w-[290px] max-w-[85vw] border-r border-line",
           !side &&
-            "left-1/2 top-1/2 max-h-[min(90dvh,760px)] w-[calc(100vw-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-[1.25rem] border border-line",
+            "left-1/2 top-1/2 max-h-[min(90dvh,760px)] w-[calc(100vw-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-line",
           className,
         )}
       >
         <div className={cn("flex items-start justify-between gap-4 px-6 pb-2 pt-6", hideTitle && "sr-only")}>
           <div>
-            <RadixDialog.Title className="font-display text-[22px] font-semibold leading-tight tracking-tight">
+            <RadixDialog.Title className="font-display text-2xl leading-tight">
               {title}
             </RadixDialog.Title>
             {description ? (
@@ -54,7 +59,7 @@ export function DialogContent({
         </div>
         <RadixDialog.Close
           aria-label="Cerrar"
-          className="absolute right-4 top-4 grid size-9 place-items-center rounded-full text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-sunken hover:text-ink active:scale-95"
+          className={cn("absolute right-4 top-4 grid size-9 place-items-center rounded-control text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-sunken hover:text-ink active:scale-95", closeClassName)}
         >
           <X className="size-[18px]" />
         </RadixDialog.Close>
@@ -65,14 +70,19 @@ export function DialogContent({
 }
 
 export function DialogBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex-1 overflow-y-auto px-6 pb-2 pt-3", className)} {...props} />;
+  return <div className={cn("flex-1 overflow-y-auto overscroll-contain px-6 pb-2 pt-3", className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex items-center justify-end gap-2.5 border-t border-line bg-paper/60 px-6 py-4", className)}
+      className={cn("flex items-center justify-end gap-2.5 border-t border-line bg-sunken/50 px-6 py-4", className)}
       {...props}
     />
   );
+}
+
+/** Hoja lateral ancha (≥560px) para flujos guiados (alta de mascota, etc.). */
+export function SheetContent(props: Omit<React.ComponentProps<typeof DialogContent>, "side" | "wide">) {
+  return <DialogContent side="right" wide {...props} />;
 }

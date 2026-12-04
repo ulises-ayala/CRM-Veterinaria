@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarCheck2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function RegisterEventDialog({
   hideTrigger,
   onRegistered,
   defaultNotes,
+  openFromQuery,
 }: {
   petId: string;
   petName: string;
@@ -52,12 +54,26 @@ export function RegisterEventDialog({
   /** Se llama después de guardar el evento. */
   onRegistered?: () => void;
   defaultNotes?: string;
+  /** Se abre solo si la URL trae ?evento=1 (menú "+ Nuevo" → Registrar evento) y limpia el parámetro al cerrar. */
+  openFromQuery?: boolean;
 }) {
-  const [innerOpen, setInnerOpen] = React.useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const fromQuery = !!openFromQuery && params.get("evento") === "1";
+  const [innerOpen, setInnerOpen] = React.useState(fromQuery);
+  React.useEffect(() => {
+    if (fromQuery) setInnerOpen(true);
+  }, [fromQuery]);
   const open = controlledOpen ?? innerOpen;
   const setOpen = (o: boolean) => {
     setInnerOpen(o);
     onOpenChange?.(o);
+    if (!o && openFromQuery && params.get("evento")) {
+      const next = new URLSearchParams(params.toString());
+      next.delete("evento");
+      router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
+    }
   };
   const [pending, startTransition] = React.useTransition();
   const [errors, setErrors] = React.useState<FieldErrors>({});

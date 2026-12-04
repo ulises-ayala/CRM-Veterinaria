@@ -1,16 +1,17 @@
 "use client";
 
 import * as React from "react";
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { SearchSelect, type SearchOption } from "@/components/ui/search-select";
 import { SEXES, SEX_LABEL, SPECIES, SPECIES_LABEL } from "@/lib/constants";
-import { createPetAction, updatePetAction } from "@/server/actions/pets";
-import type { FieldErrors } from "@/lib/schemas";
+import { updatePetAction } from "@/server/actions/pets";
+import type { ActionResult, FieldErrors } from "@/lib/schemas";
 
 export interface PetFormValues {
   id: string;
@@ -24,110 +25,101 @@ export interface PetFormValues {
   color: string | null;
   microchip: string | null;
   notes: string | null;
+  photoUrl?: string | null;
 }
 
+/** Edición de una mascota (el alta vive en `pet-onboarding.tsx`). Controlable para abrirlo desde un menú. */
 export function PetFormDialog({
   pet,
-  owners,
-  defaultOwnerId,
   trigger,
+  open: controlledOpen,
+  onOpenChange,
 }: {
-  pet?: PetFormValues;
-  /** Solo en alta: opciones de dueño. */
-  owners?: SearchOption[];
-  defaultOwnerId?: string;
+  pet: PetFormValues;
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
 }) {
-  const router = useRouter();
-  const [open, setOpen] = React.useState(false);
+  const [innerOpen, setInnerOpen] = React.useState(false);
+  const open = controlledOpen ?? innerOpen;
+  const setOpen = (o: boolean) => {
+    setInnerOpen(o);
+    onOpenChange?.(o);
+  };
   const [pending, startTransition] = React.useTransition();
   const [errors, setErrors] = React.useState<FieldErrors>({});
-  const editing = !!pet;
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     startTransition(async () => {
-      const res = editing ? await updatePetAction(pet.id, fd) : await createPetAction(fd);
+      const res = await updatePetAction(pet.id, fd);
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         toast.error(res.error);
         return;
       }
-      toast.success(editing ? "Ficha actualizada" : `${res.name} ya tiene su ficha`, {
-        description: editing ? undefined : "Registrá su primera vacuna o consulta cuando quieras.",
-      });
+      toast.success("Ficha actualizada");
       setOpen(false);
       setErrors({});
-      if (!editing) router.push(`/panel/mascotas/${res.id}`);
     });
   }
 
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setErrors({}); }}>
-      <DialogTrigger asChild>
-        {trigger ?? (
-          <Button>
-            <Plus className="size-4" aria-hidden /> Nueva mascota
-          </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent side="right" title={editing ? `Editar a ${pet.name}` : "Nueva mascota"} description={editing ? undefined : "Los datos básicos alcanzan para empezar."}>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      <DialogContent side="right" title={`Editar a ${pet.name}`}>
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
           <DialogBody className="space-y-4">
-            {!editing && owners && (
-              <Field label="Dueño o dueña" htmlFor="p-owner" error={errors.ownerId?.[0]}>
-                <SearchSelect id="p-owner" name="ownerId" options={owners} defaultValue={defaultOwnerId} placeholder="Buscar dueño…" invalid={!!errors.ownerId} />
-              </Field>
-            )}
             <div className="grid grid-cols-2 gap-3">
               <Field label="Nombre" htmlFor="p-name" error={errors.name?.[0]}>
-                <Input id="p-name" name="name" required autoFocus={editing || !!defaultOwnerId} defaultValue={pet?.name} aria-invalid={!!errors.name} />
+                <Input id="p-name" name="name" required autoFocus defaultValue={pet.name} aria-invalid={!!errors.name} />
               </Field>
               <Field label="Especie" htmlFor="p-species" error={errors.species?.[0]}>
-                <Select id="p-species" name="species" defaultValue={pet?.species ?? "DOG"}>
+                <Select id="p-species" name="species" defaultValue={pet.species}>
                   {SPECIES.map((s) => <option key={s} value={s}>{SPECIES_LABEL[s]}</option>)}
                 </Select>
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Raza" htmlFor="p-breed" error={errors.breed?.[0]}>
-                <Input id="p-breed" name="breed" placeholder="Ej: Labrador" defaultValue={pet?.breed ?? ""} />
+                <Input id="p-breed" name="breed" placeholder="Ej: Labrador" defaultValue={pet.breed ?? ""} />
               </Field>
               <Field label="Sexo" htmlFor="p-sex" error={errors.sex?.[0]}>
-                <Select id="p-sex" name="sex" defaultValue={pet?.sex ?? "MALE"}>
+                <Select id="p-sex" name="sex" defaultValue={pet.sex}>
                   {SEXES.map((s) => <option key={s} value={s}>{SEX_LABEL[s]}</option>)}
                 </Select>
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Nacimiento" htmlFor="p-birth" error={errors.birthDate?.[0]} hint="Aproximada si no se sabe.">
-                <Input id="p-birth" name="birthDate" type="date" defaultValue={pet?.birthDate ?? ""} />
+                <Input id="p-birth" name="birthDate" type="date" defaultValue={pet.birthDate ?? ""} className="tnum" />
               </Field>
               <Field label="Color / pelaje" htmlFor="p-color" error={errors.color?.[0]}>
-                <Input id="p-color" name="color" defaultValue={pet?.color ?? ""} />
+                <Input id="p-color" name="color" defaultValue={pet.color ?? ""} />
               </Field>
             </div>
             <Field label="Microchip" htmlFor="p-chip" error={errors.microchip?.[0]}>
-              <Input id="p-chip" name="microchip" inputMode="numeric" defaultValue={pet?.microchip ?? ""} />
+              <Input id="p-chip" name="microchip" inputMode="numeric" defaultValue={pet.microchip ?? ""} />
+            </Field>
+            <Field label="Foto (enlace)" htmlFor="p-photo" error={errors.photoUrl?.[0]} hint="Pegá la dirección de una imagen. Vacío = ícono de la especie.">
+              <Input id="p-photo" name="photoUrl" type="url" inputMode="url" placeholder="https://…" defaultValue={pet.photoUrl ?? ""} aria-invalid={!!errors.photoUrl} />
             </Field>
             <div className="flex flex-wrap gap-x-6 gap-y-3 pt-1">
               <label className="flex items-center gap-2.5 text-sm font-medium">
-                <input type="checkbox" name="neutered" defaultChecked={pet?.neutered} className="size-[18px] rounded" /> Castrado/a
+                <input type="checkbox" name="neutered" defaultChecked={pet.neutered} className="size-5 rounded accent-brand-700" /> Castrado/a
               </label>
-              {editing && (
-                <label className="flex items-center gap-2.5 text-sm font-medium">
-                  <input type="checkbox" name="deceased" defaultChecked={pet?.deceased} className="size-[18px] rounded" /> Fallecido/a
-                </label>
-              )}
+              <label className="flex items-center gap-2.5 text-sm font-medium">
+                <input type="checkbox" name="deceased" defaultChecked={pet.deceased} className="size-5 rounded accent-brand-700" /> Fallecido/a
+              </label>
             </div>
             <Field label="Notas" htmlFor="p-notes" error={errors.notes?.[0]}>
-              <Textarea id="p-notes" name="notes" placeholder="Alergias, carácter, alimentación…" defaultValue={pet?.notes ?? ""} />
+              <Textarea id="p-notes" name="notes" placeholder="Alergias, carácter, alimentación…" defaultValue={pet.notes ?? ""} />
             </Field>
           </DialogBody>
           <DialogFooter>
             <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
-            <Button type="submit" loading={pending}>{editing ? "Guardar cambios" : "Crear mascota"}</Button>
+            <Button type="submit" loading={pending}>Guardar cambios</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -145,5 +137,64 @@ export function EditPetButton({ pet }: { pet: PetFormValues }) {
         </Button>
       }
     />
+  );
+}
+
+/** Menú ⋯ de la ficha: Editar / Eliminar (con confirmación). */
+export function PetActionsMenu({
+  pet,
+  canDelete,
+  deleteAction,
+}: {
+  pet: PetFormValues;
+  canDelete: boolean;
+  deleteAction: () => Promise<ActionResult>;
+}) {
+  const router = useRouter();
+  const [edit, setEdit] = React.useState(false);
+  const [del, setDel] = React.useState(false);
+  const [pending, startTransition] = React.useTransition();
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownTrigger asChild>
+          <Button variant="secondary" size="icon" aria-label="Más acciones" className="size-11">
+            <MoreHorizontal className="size-[18px]" aria-hidden />
+          </Button>
+        </DropdownTrigger>
+        <DropdownContent>
+          <DropdownItem onSelect={() => setEdit(true)}>
+            <Pencil aria-hidden /> Editar ficha
+          </DropdownItem>
+          {canDelete && (
+            <>
+              <DropdownSeparator />
+              <DropdownItem danger onSelect={() => setDel(true)}>
+                <Trash2 aria-hidden /> Eliminar
+              </DropdownItem>
+            </>
+          )}
+        </DropdownContent>
+      </DropdownMenu>
+      <PetFormDialog pet={pet} open={edit} onOpenChange={setEdit} />
+      <ConfirmDialog
+        open={del}
+        onOpenChange={setDel}
+        title={`¿Eliminar a ${pet.name}?`}
+        description="Se borra la ficha con todo su historial, pesos y recordatorios. No se puede deshacer."
+        confirmLabel="Sí, eliminar"
+        danger
+        loading={pending}
+        onConfirm={() =>
+          startTransition(async () => {
+            const res = await deleteAction();
+            if (!res.ok) return void toast.error(res.error);
+            toast.success(`${pet.name} fue eliminado/a`);
+            setDel(false);
+            router.push("/panel/mascotas");
+          })
+        }
+      />
+    </>
   );
 }

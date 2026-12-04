@@ -6,7 +6,7 @@ import { KeyRound, MoreHorizontal, ShieldCheck, Trash2, UserPlus } from "lucide-
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Section } from "@/components/ui/section";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
@@ -129,17 +129,16 @@ export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; curr
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader
-          title="Equipo"
-          description="Quién puede entrar al panel y qué puede hacer."
-          action={<Button size="sm" onClick={() => setCreating(true)}><UserPlus className="size-4" aria-hidden /> Nuevo usuario</Button>}
-        />
-        <ul className="p-2 pt-3 sm:p-3">
+      <Section
+        title="Equipo"
+        description="Quién puede entrar al panel y qué puede hacer."
+        action={<Button size="sm" onClick={() => setCreating(true)}><UserPlus className="size-4" aria-hidden /> Nuevo usuario</Button>}
+      >
+        <ul className="-mx-3 divide-y divide-line">
           {staff.map((u) => {
             const me = u.id === currentUserId;
             return (
-              <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[0.8rem] px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/70">
+              <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-control px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/60">
                 <PersonAvatar name={u.name} />
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="flex flex-wrap items-center gap-2 font-semibold leading-snug">
@@ -171,7 +170,7 @@ export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; curr
             );
           })}
         </ul>
-      </Card>
+      </Section>
 
       <div className="flex gap-3.5 rounded-card bg-sunken/70 p-4 text-[13.5px] leading-relaxed text-ink-2 sm:p-5">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-ink-3" aria-hidden />

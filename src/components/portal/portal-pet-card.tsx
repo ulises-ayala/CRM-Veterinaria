@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { SpeciesAvatar } from "@/components/ui/avatar";
+import { PetPhoto } from "@/components/ui/pet-photo";
 import { Badge } from "@/components/ui/badge";
 import { PetStatusPanel } from "./pet-status-panel";
 import type { PortalStatus } from "@/lib/portal-copy";
 
+/** Tarjeta de mascota del inicio: foto chica como identidad, nombre grande y el estado en una frase. */
 export function PortalPetCard({
   href,
   name,
@@ -27,21 +28,30 @@ export function PortalPetCard({
   return (
     <Link
       href={href}
-      className="rise group block rounded-[1.4rem] border border-line bg-surface p-4 shadow-sm transition-[transform,box-shadow] duration-200 ease-snap active:scale-[0.985] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-md"
+      className="rise group flex h-full flex-col gap-4 rounded-card border border-line bg-surface p-4 transition-[transform,border-color] duration-200 ease-snap active:scale-[0.985] [@media(hover:hover)]:hover:border-line-strong"
       style={{ ["--i" as string]: index + 1 }}
     >
       <div className="flex items-center gap-4">
-        <SpeciesAvatar species={species} photoUrl={photoUrl} size="lg" label={name} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[28px] leading-none">{name}</h2>
-            {deceased && <Badge>En el recuerdo</Badge>}
-          </div>
-          <p className="mt-1.5 text-sm text-ink-2">{subtitle}</p>
+        <div className="size-24 shrink-0">
+          <PetPhoto
+            species={species}
+            photoUrl={photoUrl}
+            name={name}
+            size="fill"
+            className={`rounded-[18px]! [&>svg]:size-11! ${deceased ? "grayscale-[40%]" : ""}`}
+          />
         </div>
-        <ChevronRight className="size-5 shrink-0 text-ink-3 transition-transform duration-200 ease-snap group-hover:translate-x-0.5" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words text-[28px] leading-[1.05] tracking-[-0.03em]">{name}</h2>
+          <p className="mt-1 text-[15px] leading-snug text-ink-2">{subtitle}</p>
+          {deceased && <Badge className="mt-2">En el recuerdo</Badge>}
+        </div>
+        <ChevronRight
+          className="size-5 shrink-0 text-ink-3 transition-transform duration-200 ease-snap [@media(hover:hover)]:group-hover:translate-x-0.5"
+          aria-hidden
+        />
       </div>
-      {status && <PetStatusPanel status={status} className="mt-4" />}
+      {status && <PetStatusPanel status={status} className="mt-auto" />}
     </Link>
   );
 }

@@ -91,8 +91,8 @@ export function SearchSelect({
         aria-invalid={invalid || undefined}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface px-3.5 text-left text-[15px] shadow-xs",
-          "transition-[border-color,box-shadow] duration-150 hover:border-ink-3/50 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15",
+          "flex h-10 w-full items-center justify-between gap-2 rounded-control border border-line-strong bg-surface px-3.5 text-left text-[15px]",
+          "transition-[border-color,box-shadow] duration-150 hover:border-ink-3/60 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30",
           invalid && "border-danger",
         )}
       >
@@ -103,7 +103,7 @@ export function SearchSelect({
       </button>
       {open && (
         <div
-          className="absolute z-[60] mt-1.5 w-full origin-top overflow-hidden rounded-[0.85rem] border border-line bg-surface shadow-lg"
+          className="absolute z-[60] mt-1.5 w-full origin-top overflow-hidden rounded-card border border-line bg-surface shadow-pop"
           style={{ animation: "dialog-in 160ms var(--ease-out) both" }}
         >
           <div className="flex items-center gap-2 border-b border-line px-3">
@@ -130,7 +130,7 @@ export function SearchSelect({
                 onPointerEnter={() => setActive(i)}
                 onClick={() => pick(o.value)}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-3 rounded-[0.6rem] px-3 py-2 text-sm",
+                  "flex cursor-pointer items-center justify-between gap-3 rounded-control px-3 py-2 text-sm",
                   i === active && "bg-sunken",
                 )}
               >

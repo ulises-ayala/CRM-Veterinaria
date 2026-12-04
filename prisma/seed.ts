@@ -15,6 +15,9 @@ function rand() {
 const pick = <T,>(arr: T[]) => arr[Math.floor(rand() * arr.length)];
 const jitter = (n: number) => Math.round((rand() * 2 - 1) * n);
 
+// Foto demo por mascota (public/images/pets/<slug>.webp)
+const petPhoto = (name: string) => `/images/pets/${name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()}.webp`;
+
 const TODAY = todayDate();
 const day = (offset: number) => addDays(TODAY, offset);
 
@@ -184,6 +187,7 @@ async function main() {
         birthDate: birth,
         neutered: spec.neutered,
         color: spec.color,
+        photoUrl: petPhoto(spec.name),
         microchip: spec.microchip ?? null,
         owners: { create: spec.owners.map((oi, i) => ({ ownerId: owners[oi].id, isPrimary: i === 0 })) },
       },

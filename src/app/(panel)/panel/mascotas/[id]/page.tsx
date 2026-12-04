@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, ChevronLeft, Cpu, History, Mars, Palette, Scale, ScrollText, Venus, Weight, BellRing, Users } from "lucide-react";
+import { BellRing, CalendarDays, ChevronLeft, History, MessageCircle, Mars, Scale, ScrollText, Venus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
 import { getPetDetail } from "@/server/services/pets";
-import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { SpeciesAvatar } from "@/components/ui/avatar";
-import { EmptyState } from "@/components/ui/empty-state";
-import { DeleteButton } from "@/components/ui/delete-button";
-import { EditPetButton } from "@/components/pets/pet-form-dialog";
+import { PetPhoto } from "@/components/ui/pet-photo";
+import { Section } from "@/components/ui/section";
+import { SPECIES_TONE } from "@/components/ui/species";
+import { buttonClass } from "@/components/ui/button";
+import { PetActionsMenu } from "@/components/pets/pet-form-dialog";
 import { PetOwnersCard } from "@/components/pets/pet-owners-card";
 import { WeightChart, WeightDelta } from "@/components/pets/weight-chart";
 import { EventTimeline, type TimelineItem } from "@/components/events/event-timeline";
@@ -26,13 +26,11 @@ import { APPT_TONE } from "@/lib/appointments";
 import { APPOINTMENT_STATUS_LABEL, SEX_LABEL, SPECIES_LABEL, type AppointmentStatus, type Sex, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
 import { formatDate, formatDateTime, relativeDays, todayDate, toDateInput } from "@/lib/dates";
-import { formatWeight, fullName } from "@/lib/format";
+import { formatWeight, fullName, whatsappLink, cn } from "@/lib/format";
 import { reminderUrgency } from "@/lib/reminders";
 import { reminderMessage } from "@/lib/messages";
-import { whatsappLink } from "@/lib/format";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { clinicId } = await requireStaff();
@@ -50,11 +48,9 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
   const today = todayDate(clinic.timezone);
   const todayInput = toDateInput(today);
 
-  const [staff, notifications] = await Promise.all([
+  const [staff, notifications, allTypes, allOwners] = await Promise.all([
     db.staffUser.findMany({ where: { clinicId, role: { in: ["ADMIN", "VET"] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     listPetNotifications(db, clinicId, pet.id),
-  ]);
-  const [allTypes, allOwners] = await Promise.all([
     db.eventType.findMany({ where: { clinicId, active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
     db.owner.findMany({ where: { clinicId }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
   ]);
@@ -66,8 +62,8 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
   const age = ageLabel(pet.birthDate, today);
   const lastWeight = pet.weights[pet.weights.length - 1];
   const prevWeight = pet.weights[pet.weights.length - 2];
+  const tone = SPECIES_TONE[pet.species] ?? SPECIES_TONE.OTHER;
 
-  // Línea de tiempo
   const timeline: TimelineItem[] = pet.events.map((e) => ({
     id: e.id,
     typeName: e.eventType.name,
@@ -84,25 +80,20 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
     staffName: e.staffUser?.name ?? null,
   }));
 
-  // Recordatorios
   const open = pet.reminders.filter((r) => r.status === "PENDING" || r.status === "NOTIFIED");
   const closed = pet.reminders.filter((r) => r.status === "DONE" || r.status === "CANCELLED");
-  // Preselect the event type of the most urgent open reminder (e.g. the overdue vaccine).
   const suggestedTypeId = [...open]
     .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())
     .find((r) => r.eventTypeId && types.some((t) => t.id === r.eventTypeId))?.eventTypeId ?? undefined;
   const rows: ReminderRowData[] = open.map((r) => {
     const urgency = reminderUrgency(r.dueDate, today, clinic.reminderLeadDays);
-    const msg = reminderMessage({
-      ownerFirstName: primary?.firstName, clinicName: clinic.name, petName: pet.name, title: r.title, dueDate: r.dueDate, overdue: urgency === "OVERDUE",
-    });
+    const msg = reminderMessage({ ownerFirstName: primary?.firstName, clinicName: clinic.name, petName: pet.name, title: r.title, dueDate: r.dueDate, overdue: urgency === "OVERDUE" });
     return {
       id: r.id, petId: pet.id, petName: pet.name, title: r.title, dueInput: toDateInput(r.dueDate), dueLabel: formatDate(r.dueDate),
       relative: relativeDays(r.dueDate, today), urgency, status: r.status as "PENDING" | "NOTIFIED", notes: r.notes,
       ownerId: primary?.id ?? null, ownerName: primary ? fullName(primary) : null, waHref: whatsappLink(primary?.phone, msg), message: msg,
     };
   });
-
   const urgentRows = rows.filter((r) => r.urgency !== "FUTURE");
   const scheduledRows = rows.filter((r) => r.urgency === "FUTURE");
   const reminderSummary = [
@@ -115,116 +106,124 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
   const past = pet.appointments.filter((a) => !upcoming.includes(a)).slice(0, 4);
   const appts = [...upcoming, ...past];
 
+  const generalMsg = `Hola${primary ? ` ${primary.firstName}` : ""}, te escribimos de ${clinic.name} por ${pet.name}.`;
+  const waGeneral = whatsappLink(primary?.phone, generalMsg);
+
   const facts = [
-    { icon: Weight, label: "Peso actual", value: lastWeight ? formatWeight(lastWeight.weightKg) : "—" },
-    { icon: CalendarDays, label: "Nacimiento", value: pet.birthDate ? formatDate(pet.birthDate) : "—" },
-    { icon: Palette, label: "Pelaje", value: pet.color || "—" },
-    { icon: Cpu, label: "Microchip", value: pet.microchip || "—" },
+    { label: "Edad", value: age ?? "—" },
+    { label: "Peso", value: lastWeight ? formatWeight(lastWeight.weightKg) : "—" },
+    { label: "Nació", value: pet.birthDate ? formatDate(pet.birthDate) : "—" },
+    { label: pet.microchip ? "Microchip" : "Pelaje", value: pet.microchip || pet.color || "—" },
   ];
 
   return (
     <>
-      <Link href="/panel/mascotas" className="mb-5 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
+      <Link href="/panel/mascotas" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
         <ChevronLeft className="size-4" aria-hidden /> Mascotas
       </Link>
 
-      {/* Encabezado */}
-      <section className="rise relative mb-8 overflow-hidden rounded-[1.5rem] border border-line bg-surface p-6 shadow-sm sm:p-8">
-        <svg aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-64 text-brand/[0.06]" viewBox="0 0 100 100" fill="currentColor">
-          <ellipse cx="50" cy="66" rx="24" ry="20" /><ellipse cx="22" cy="42" rx="9" ry="12" /><ellipse cx="42" cy="26" rx="9" ry="13" /><ellipse cx="62" cy="26" rx="9" ry="13" /><ellipse cx="80" cy="42" rx="9" ry="12" />
-        </svg>
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
-          <SpeciesAvatar species={pet.species} photoUrl={pet.photoUrl} size="xl" label={pet.name} />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h1 className="text-[40px] leading-none sm:text-[48px]">{pet.name}</h1>
-              {pet.deceased && <Badge>En el recuerdo</Badge>}
-            </div>
-            <p className="mt-2.5 text-[17px] text-ink-2">
-              {SPECIES_LABEL[pet.species as Species]}
-              {pet.breed && <> · {pet.breed}</>}
-            </p>
-            <div className="mt-3.5 flex flex-wrap gap-2">
-              {age && <Badge tone="brand">{age}</Badge>}
-              <Badge>
+      {/* Cabecera: foto grande sobre el tono de la especie */}
+      <header className={cn("rise mb-10 overflow-hidden rounded-[22px] p-5 sm:p-7", tone)}>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
+          <PetPhoto species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="hero" priority className="!bg-black/5 sm:!size-56" />
+          <div className="min-w-0 flex-1 text-ink">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="neutral" className="bg-white/55 text-ink">{SPECIES_LABEL[pet.species as Species]}{pet.breed && ` · ${pet.breed}`}</Badge>
+              <Badge tone="neutral" className="bg-white/55 text-ink">
                 {pet.sex === "FEMALE" ? <Venus className="size-3" aria-hidden /> : <Mars className="size-3" aria-hidden />}
                 {SEX_LABEL[pet.sex as Sex]}
+                {pet.neutered && (pet.sex === "FEMALE" ? " · Castrada" : " · Castrado")}
               </Badge>
-              {pet.neutered && <Badge>Castrado/a</Badge>}
-              {primary && (
-                <Link href={`/panel/duenos/${primary.id}`} className="inline-flex items-center rounded-full bg-sunken px-2.5 py-0.5 text-xs font-medium text-ink-2 transition-colors hover:bg-brand-100 hover:text-brand-800">
-                  {fullName(primary)}{pet.owners.length > 1 && ` +${pet.owners.length - 1}`}
+              {pet.deceased && <Badge tone="neutral" className="bg-white/55 text-ink">En el recuerdo</Badge>}
+            </div>
+            <h1 className="mt-3 break-words text-[48px] leading-[0.95] sm:text-[64px]">{pet.name}</h1>
+            {primary && (
+              <p className="mt-2.5 text-[15px] text-ink/80">
+                De{" "}
+                <Link href={`/panel/duenos/${primary.id}`} className="font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                  {fullName(primary)}
                 </Link>
-              )}
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-col sm:items-stretch">
-            {!pet.deceased && <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} />}
-            <div className="flex items-center gap-1.5">
-              <EditPetButton pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, color: pet.color, microchip: pet.microchip, notes: pet.notes }} />
-              {can(user.role, "delete") && (
-                <DeleteButton
-                  action={deletePetAction.bind(null, pet.id)}
-                  redirectTo="/panel/mascotas"
-                  title={`¿Eliminar a ${pet.name}?`}
-                  description="Se borra la ficha con todo su historial, pesos y recordatorios. No se puede deshacer."
-                  successMessage={`${pet.name} fue eliminado/a`}
-                />
-              )}
-            </div>
+                {pet.owners.length > 1 && ` y ${pet.owners.length - 1} más`}
+              </p>
+            )}
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink/10 pt-5 sm:grid-cols-4">
+              {facts.map((f) => (
+                <div key={f.label} className="min-w-0">
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/60">{f.label}</dt>
+                  <dd className="tnum mt-1 truncate font-display text-[26px] font-semibold leading-none tracking-[-0.02em]">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
-        <dl className="relative mt-7 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5 sm:grid-cols-4">
-          {facts.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="min-w-0">
-              <dt className="flex items-center gap-1.5 text-xs text-ink-3"><Icon className="size-3.5" aria-hidden />{label}</dt>
-              <dd className="tnum mt-1 truncate text-[17px] font-semibold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {pet.notes && (
-          <p className="relative mt-5 flex gap-2.5 rounded-control bg-warn-soft px-4 py-3 text-sm text-warn-ink">
-            <ScrollText className="mt-0.5 size-4 shrink-0" aria-hidden /> {pet.notes}
-          </p>
-        )}
-      </section>
+      </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        {/* Columna derecha primero en mobile, a la derecha en desktop */}
-        <div className="space-y-6 lg:col-start-2 lg:row-start-1">
-          <Card className="rise" style={{ ["--i" as string]: 1 }}>
-            <CardHeader
-              title="Recordatorios"
-              description={reminderSummary || undefined}
-              action={<NewReminderDialog petId={pet.id} petName={pet.name} today={todayInput} />}
-            />
+      {/* Acciones */}
+      <div className="rise -mt-4 mb-10 flex flex-wrap items-center gap-2.5" style={{ ["--i" as string]: 1 }}>
+        {!pet.deceased && (
+          <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery />
+        )}
+        {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} currentStaffId={user.id} today={todayInput} />}
+        {waGeneral && (
+          <a href={waGeneral} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
+            <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden /> Avisar por WhatsApp
+          </a>
+        )}
+        <PetActionsMenu
+          pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}
+          canDelete={can(user.role, "delete")}
+          deleteAction={deletePetAction.bind(null, pet.id)}
+        />
+      </div>
+
+      {pet.notes && (
+        <p className="mb-10 flex gap-2.5 rounded-control bg-warn-soft px-4 py-3 text-sm text-warn-ink">
+          <ScrollText className="mt-0.5 size-4 shrink-0" aria-hidden /> {pet.notes}
+        </p>
+      )}
+
+      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <Section
+          className="rise lg:col-start-1 lg:row-start-1"
+          title="Línea de tiempo"
+          description={`${timeline.length} ${timeline.length === 1 ? "evento" : "eventos"} en el historial`}
+        >
+          {timeline.length === 0 ? (
+            <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-5 text-sm text-ink-2">
+              <History className="size-5 shrink-0 text-ink-3" aria-hidden /> Registrá la primera vacuna o consulta de {pet.name} y arranca su historia.
+            </p>
+          ) : (
+            <EventTimeline items={timeline} />
+          )}
+        </Section>
+
+        <div className="space-y-10 lg:col-start-2 lg:row-start-1">
+          <Section className="rise" title="Recordatorios" description={reminderSummary || undefined} action={<NewReminderDialog petId={pet.id} petName={pet.name} today={todayInput} />}>
             {rows.length === 0 ? (
-              <EmptyState icon={<BellRing />} title="Todo al día" description={`${pet.name} no tiene recordatorios pendientes. Al registrar una vacuna, el próximo se agenda solo.`} className="py-10" />
+              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
+                <BellRing className="size-5 shrink-0 text-ink-3" aria-hidden /> Todo al día. Al registrar una vacuna, la próxima se agenda sola.
+              </p>
             ) : (
               <>
                 {urgentRows.length > 0 ? (
-                  <ul className="mt-2 divide-y divide-line">
-                    {urgentRows.map((r) => <ReminderRow key={r.id} r={r} today={todayInput} showPet={false} />)}
-                  </ul>
+                  <ul className="divide-y divide-line">{urgentRows.map((r) => <ReminderRow key={r.id} r={r} today={todayInput} showPet={false} />)}</ul>
                 ) : (
-                  <p className="mx-5 mt-3 rounded-control bg-ok-soft px-3.5 py-2.5 text-sm text-ok-ink">Nada urgente: lo próximo está programado más adelante.</p>
+                  <p className="rounded-control bg-ok-soft px-3.5 py-2.5 text-sm text-ok-ink">Nada urgente: lo próximo está programado más adelante.</p>
                 )}
                 {scheduledRows.length > 0 && (
                   <>
-                    <p className="mt-3 px-5 text-[13px] font-semibold text-ink-2">Programados <span className="tnum font-medium text-ink-3">{scheduledRows.length}</span></p>
-                    <ul className="divide-y divide-line">
-                      {scheduledRows.map((r) => <ReminderRow key={r.id} r={r} today={todayInput} showPet={false} />)}
-                    </ul>
+                    <p className="mb-1 mt-4 text-[13px] font-semibold text-ink-2">Programados <span className="tnum font-medium text-ink-3">{scheduledRows.length}</span></p>
+                    <ul className="divide-y divide-line">{scheduledRows.map((r) => <ReminderRow key={r.id} r={r} today={todayInput} showPet={false} />)}</ul>
                   </>
                 )}
               </>
             )}
             {closed.length > 0 && (
-              <details className="group border-t border-line">
-                <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3 text-[13px] font-medium text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+              <details className="group mt-3">
+                <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-[13px] font-medium text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
                   <History className="size-3.5" aria-hidden /> Historial de recordatorios ({closed.length})
                 </summary>
-                <ul className="space-y-1.5 px-5 pb-4">
+                <ul className="mt-2 space-y-1.5">
                   {closed.slice(-8).reverse().map((r) => (
                     <li key={r.id} className="flex items-center justify-between gap-3 text-[13px] text-ink-3">
                       <span className="truncate">{r.title} · <span className="tnum">{formatDate(r.dueDate)}</span></span>
@@ -234,46 +233,45 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
                 </ul>
               </details>
             )}
-          </Card>
+          </Section>
 
-          <Card className="rise" style={{ ["--i" as string]: 3 }}>
-            <CardHeader
-              title="Peso"
-              description={lastWeight ? undefined : undefined}
-              action={lastWeight ? (
-                <div className="text-right">
-                  <p className="tnum font-display text-[26px] font-semibold leading-none">{formatWeight(lastWeight.weightKg)}</p>
-                  {prevWeight && <WeightDelta className="mt-1" delta={lastWeight.weightKg - prevWeight.weightKg} since={formatDate(prevWeight.date)} />}
-                </div>
-              ) : undefined}
-            />
-            <div className="px-3 pb-4 pt-3">
-              {weightPoints.length === 0 ? (
-                <EmptyState icon={<Scale />} title="Sin pesos registrados" description="Al registrar un evento con peso, acá aparece la curva." className="py-8" />
-              ) : (
-                <WeightChart points={weightPoints} />
-              )}
-            </div>
-          </Card>
+          <Section
+            className="rise"
+            title="Peso"
+            action={lastWeight ? (
+              <div className="text-right">
+                <p className="tnum font-display text-[26px] font-semibold leading-none">{formatWeight(lastWeight.weightKg)}</p>
+                {prevWeight && <WeightDelta className="mt-1" delta={lastWeight.weightKg - prevWeight.weightKg} since={formatDate(prevWeight.date)} />}
+              </div>
+            ) : undefined}
+          >
+            {weightPoints.length === 0 ? (
+              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Scale className="size-5 shrink-0 text-ink-3" aria-hidden /> Al registrar un evento con peso, acá aparece la curva.
+              </p>
+            ) : (
+              <WeightChart points={weightPoints} />
+            )}
+          </Section>
 
-          <Card className="rise p-5" style={{ ["--i" as string]: 4 }}>
-            <h2 className="mb-3 flex items-center gap-2 text-lg"><Users className="size-4 text-ink-3" aria-hidden /> Dueños</h2>
+          <Section className="rise" title="Dueños">
             <PetOwnersCard
               petId={pet.id}
               petName={pet.name}
               owners={pet.owners.map((o) => ({ id: o.ownerId, name: fullName(o.owner), phone: o.owner.phone, isPrimary: o.isPrimary }))}
               candidates={candidates}
             />
-          </Card>
+          </Section>
 
-          <Card className="rise" style={{ ["--i" as string]: 5 }}>
-            <CardHeader title="Turnos" action={!pet.deceased ? <NewAppointmentButton pet={{ id: pet.id, name: pet.name }} staff={staff} currentStaffId={user.id} today={todayInput} /> : undefined} />
+          <Section className="rise" title="Turnos">
             {appts.length === 0 ? (
-              <EmptyState icon={<CalendarDays />} title="Sin turnos" description="Los turnos de esta mascota van a aparecer acá." className="py-8" />
+              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
+                <CalendarDays className="size-5 shrink-0 text-ink-3" aria-hidden /> Sin turnos. Los de {pet.name} van a aparecer acá.
+              </p>
             ) : (
-              <ul className="mt-2 divide-y divide-line pb-1">
+              <ul className="divide-y divide-line">
                 {appts.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <li key={a.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{a.reason}</p>
                       <p className="tnum text-[13px] text-ink-3">{formatDateTime(a.startsAt, clinic.timezone)} hs</p>
@@ -283,34 +281,24 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
                 ))}
               </ul>
             )}
-          </Card>
+          </Section>
 
-          <Card className="rise" style={{ ["--i" as string]: 6 }}>
-            <CardHeader title="Avisos enviados" description="Lo que ya se le comunicó a la familia." />
-            <NotificationHistory
-              emptyText={`Cuando avises por WhatsApp o email algo de ${pet.name}, queda registrado acá.`}
-              items={notifications.map((n) => ({
-                id: n.id,
-                channel: n.channel,
-                status: n.status,
-                body: n.body,
-                dateLabel: formatDateTime(n.sentAt, clinic.timezone),
-                context: n.reminder ? n.reminder.title : n.appointment ? `Turno: ${n.appointment.reason}` : null,
-              }))}
-            />
-          </Card>
+          <Section className="rise" title="Avisos enviados" description="Lo que ya se le comunicó a la familia.">
+            <div className="-mt-2">
+              <NotificationHistory
+                emptyText={`Cuando avises por WhatsApp o email algo de ${pet.name}, queda registrado acá.`}
+                items={notifications.map((n) => ({
+                  id: n.id,
+                  channel: n.channel,
+                  status: n.status,
+                  body: n.body,
+                  dateLabel: formatDateTime(n.sentAt, clinic.timezone),
+                  context: n.reminder ? n.reminder.title : n.appointment ? `Turno: ${n.appointment.reason}` : null,
+                }))}
+              />
+            </div>
+          </Section>
         </div>
-
-        <Card className="rise lg:col-start-1 lg:row-start-1" style={{ ["--i" as string]: 2 }}>
-          <CardHeader title="Línea de tiempo" description={`${timeline.length} ${timeline.length === 1 ? "evento" : "eventos"} en el historial`} />
-          <div className="p-5 pt-6">
-            {timeline.length === 0 ? (
-              <EmptyState icon={<History />} title="Historial vacío" description={`Registrá la primera vacuna o consulta de ${pet.name} y arranca su historia.`} className="py-10" />
-            ) : (
-              <EventTimeline items={timeline} />
-            )}
-          </div>
-        </Card>
       </div>
     </>
   );
