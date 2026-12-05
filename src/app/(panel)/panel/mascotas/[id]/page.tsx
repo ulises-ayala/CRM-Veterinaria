@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BellRing, CalendarDays, Wallet, ChevronLeft, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
+import { BellRing, CalendarDays, ShoppingCart, Wallet, ChevronLeft, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
@@ -26,6 +26,9 @@ import { NewReminderDialog } from "@/components/reminders/new-reminder-dialog";
 import { deletePetAction } from "@/server/actions/pets";
 import { listPetNotifications } from "@/server/services/notify";
 import { petPaymentsSummary } from "@/server/services/payments";
+import { posCatalog } from "@/server/services/catalog";
+import { petSales } from "@/server/services/sales";
+import { SalesLinkList } from "@/components/sales/sales-link-list";
 import { NewPaymentButton } from "@/components/finance/payment-dialog";
 import { PAYMENT_CATEGORY_LABEL, PAYMENT_METHOD_LABEL, type PaymentCategory, type PaymentMethod } from "@/lib/constants";
 import { formatARS } from "@/lib/money";
@@ -58,14 +61,18 @@ export default async function PetPage({ params, searchParams }: { params: Promis
   const today = todayDate(clinic.timezone);
   const todayInput = toDateInput(today);
 
-  const [staff, notifications, allTypes, allOwners, payments, transfers] = await Promise.all([
+  const [staff, notifications, allTypes, allOwners, payments, transfers, catalog, sales, orders] = await Promise.all([
     db.staffUser.findMany({ where: { clinicId, role: { in: ["ADMIN", "VET"] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     listPetNotifications(db, clinicId, pet.id),
     db.eventType.findMany({ where: { clinicId, active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
     db.owner.findMany({ where: { clinicId }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
     petPaymentsSummary(db, clinicId, pet.id, 5),
     listPetTransfers(db, clinicId, pet.id),
+    posCatalog(db, clinicId),
+    petSales(db, clinicId, pet.id, 5),
+    db.sale.findMany({ where: { clinicId, eventId: { in: pet.events.map((e) => e.id) }, status: { in: ["OPEN", "COMPLETED"] } }, orderBy: { createdAt: "asc" }, select: { id: true, eventId: true, number: true, status: true, totalCents: true } }),
   ]);
+  const orderByEvent = new Map(orders.map((o) => [o.eventId, { saleId: o.id, number: o.number, status: o.status, totalCents: o.totalCents }]));
   const types = allTypes.filter((t) => !t.species || t.species.split(",").includes(pet.species));
   const linked = new Set(pet.owners.map((o) => o.ownerId));
   const candidates = allOwners.filter((o) => !linked.has(o.id)).map((o) => ({ value: o.id, label: fullName(o), hint: o.dni ? `DNI ${o.dni}` : undefined }));
@@ -90,6 +97,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
     weightLabel: e.weightKg != null ? formatWeight(e.weightKg) : null,
     staffName: e.staffUser?.name ?? null,
     attachments: e.attachments.map((a) => ({ id: a.id, kind: a.kind, fileName: a.fileName, sizeLabel: formatBytes(a.sizeBytes) })),
+    order: orderByEvent.get(e.id) ?? null,
   }));
   const timeline = hq
     ? allTimeline.filter((e) => eventMatches({ typeName: e.typeName, notes: e.notes, batch: e.batch, staffName: e.staffName, attachmentNames: (e.attachments ?? []).map((a) => a.fileName) }, hq))
@@ -181,7 +189,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
       {/* Acciones */}
       <div className="rise -mt-4 mb-10 flex flex-wrap items-center gap-2.5" style={{ ["--i" as string]: 1 }}>
         {!pet.deceased && (
-          <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery />
+          <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery catalog={catalog} />
         )}
         {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} currentStaffId={user.id} today={todayInput} />}
         <NewPaymentButton
@@ -237,7 +245,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
               <SearchX className="size-5 shrink-0 text-ink-3" aria-hidden /> Ninguna atención de {pet.name} contiene “{hq}”. Probá con otra palabra o con menos letras.
             </p>
           ) : (
-            <EventTimeline items={timeline} staff={{ canDelete: can(user.role, "delete") }} highlight={hq || undefined} />
+            <EventTimeline items={timeline} staff={{ canDelete: can(user.role, "delete"), catalog }} highlight={hq || undefined} />
           )}
         </Section>
 
@@ -352,6 +360,14 @@ export default async function PetPage({ params, searchParams }: { params: Promis
                 ))}
               </ul>
             )}
+          </Section>
+
+          <Section
+            className="rise"
+            title="Ventas"
+            action={<Link href={`/panel/ventas/nueva?cliente=p:${pet.id}`} className={buttonClass("secondary", "sm")}><ShoppingCart className="size-3.5" aria-hidden /> Vender</Link>}
+          >
+            <SalesLinkList sales={sales} emptyText={`Sin ventas de ${pet.name}. Lo que se cobre en el mostrador o desde una atención aparece acá.`} />
           </Section>
 
           <Section className="rise" title="Avisos enviados" description="Lo que ya se le comunicó a la familia.">

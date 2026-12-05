@@ -136,3 +136,47 @@ export const ATTACHMENT_ACCEPT =
 
 // Segmentos de clientes: paleta cerrada (evita colores arbitrarios desde el cliente)
 export const SEGMENT_COLORS = ["#4aa8e8", "#16a34a", "#d97706", "#dc2626", "#7c3aed", "#db2777", "#0d9488", "#64748b"] as const;
+
+// ───────────────────────── Fase 11: catálogo, ventas, compras y stock ─────────────────────────
+export const PRODUCT_KINDS = ["PRODUCT", "SERVICE"] as const;
+export type ProductKind = (typeof PRODUCT_KINDS)[number];
+export const PRODUCT_KIND_LABEL: Record<ProductKind, string> = { PRODUCT: "Producto", SERVICE: "Servicio" };
+
+export const PRICE_MODES = ["FIXED", "OPEN"] as const;
+export type PriceMode = (typeof PRICE_MODES)[number];
+export const DESCRIPTION_MODES = ["FIXED", "OPEN"] as const;
+export type DescriptionMode = (typeof DESCRIPTION_MODES)[number];
+export const UNIT_MODES = ["UNIT", "FRACTIONAL"] as const;
+export type UnitMode = (typeof UNIT_MODES)[number];
+export const UNIT_LABELS = ["u", "kg", "g", "l", "ml", "m"] as const;
+
+export const SALE_STATUSES = ["OPEN", "COMPLETED", "VOIDED", "CANCELLED"] as const;
+export type SaleStatus = (typeof SALE_STATUSES)[number];
+export const SALE_STATUS_LABEL: Record<SaleStatus, string> = {
+  OPEN: "Por cobrar",
+  COMPLETED: "Cobrada",
+  VOIDED: "Anulada",
+  CANCELLED: "Descartada",
+};
+export const SALE_SOURCES = ["COUNTER", "ORDER", "PRESALE"] as const;
+export type SaleSource = (typeof SALE_SOURCES)[number];
+export const SALE_SOURCE_LABEL: Record<SaleSource, string> = { COUNTER: "Mostrador", ORDER: "Comanda", PRESALE: "Preventa" };
+
+export const STOCK_MOVEMENT_TYPES = ["INITIAL", "PURCHASE", "SALE", "VOID", "RETURN", "ADJUSTMENT", "LOSS"] as const;
+export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
+export const STOCK_MOVEMENT_LABEL: Record<StockMovementType, string> = {
+  INITIAL: "Stock inicial",
+  PURCHASE: "Compra",
+  SALE: "Venta",
+  VOID: "Venta anulada",
+  RETURN: "Devolución",
+  ADJUSTMENT: "Ajuste",
+  LOSS: "Pérdida o vencimiento",
+};
+
+/** Categoría de cobro por defecto según el tipo de ítem (el análisis de Cobros la usa). */
+export const DEFAULT_PAYMENT_CATEGORY: Record<ProductKind, PaymentCategory> = { PRODUCT: "PETSHOP", SERVICE: "CONSULTATION" };
+
+/** Topes de dinero y cantidad (evitan errores de tipeo y desbordes). */
+export const MAX_PRICE_CENTS = 10_000_000_00; // $ 10.000.000 por unidad
+export const MAX_QTY_MILLI = 100_000_000; // 100.000 unidades por renglón

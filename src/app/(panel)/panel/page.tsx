@@ -6,6 +6,8 @@ import { db } from "@/server/db";
 import { listOpenReminders } from "@/server/services/reminders";
 import { listAppointments } from "@/server/services/appointments";
 import { recentPatients } from "@/server/services/home";
+import { lowStockProducts } from "@/server/services/stock";
+import { pendingSalesCount } from "@/server/services/sales";
 import { totalInRange } from "@/server/services/payments";
 import { can } from "@/server/auth/permissions";
 import { formatARS } from "@/lib/money";
@@ -53,13 +55,16 @@ export default async function HomePage() {
   const { start, end } = dayRange(today, tz);
 
   const showFinance = can(user.role, "finance");
-  const [reminders, activePets, weekCount, appts, recent, collected] = await Promise.all([
+  const showStock = can(user.role, "inventory");
+  const [reminders, activePets, weekCount, appts, recent, collected, lowStock, pendingSales] = await Promise.all([
     listOpenReminders(db, clinicId),
     db.pet.count({ where: { clinicId, deceased: false } }),
     db.reminder.count({ where: { clinicId, status: { in: ["PENDING", "NOTIFIED"] }, dueDate: { gte: today, lte: addDays(today, 7) }, pet: { deceased: false } } }),
     listAppointments(db, clinicId, start, end),
     recentPatients(db, clinicId, 6),
     showFinance ? totalInRange(db, clinicId, { from: today, to: today }, tz) : null,
+    showStock ? lowStockProducts(db, clinicId) : [],
+    pendingSalesCount(db, clinicId),
   ]);
 
   const urgencyOf = (r: (typeof reminders)[number]) => reminderUrgency(r.dueDate, today, clinic.reminderLeadDays);
@@ -127,6 +132,20 @@ export default async function HomePage() {
                   Cobrado hoy: <span className="tnum font-semibold text-ink-2">{formatARS(collected.totalCents)}</span>
                   {collected.count > 0 && <> · {collected.count === 1 ? "1 cobro" : `${collected.count} cobros`}</>}
                 </Link>
+              </p>
+            )}
+            {(pendingSales > 0 || lowStock.length > 0) && (
+              <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-3">
+                {pendingSales > 0 && (
+                  <Link href="/panel/ventas?vista=pendientes" className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+                    <span className="tnum font-semibold text-ink-2">{pendingSales}</span> {pendingSales === 1 ? "pendiente de cobro" : "pendientes de cobro"}
+                  </Link>
+                )}
+                {lowStock.length > 0 && (
+                  <Link href="/panel/inventario/stock?filtro=bajo" className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+                    <span className="tnum font-semibold text-warn-ink">{lowStock.length}</span> {lowStock.length === 1 ? "producto con stock bajo" : "productos con stock bajo"}
+                  </Link>
+                )}
               </p>
             )}
           </div>

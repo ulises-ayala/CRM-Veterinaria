@@ -3,13 +3,14 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import * as RadixDialog from "@radix-ui/react-dialog";
-import { Bell, CalendarDays, CalendarPlus, ClipboardPlus, CornerDownLeft, LayoutDashboard, Loader2, PawPrint, Search, SearchX, UserPlus, Users, X } from "lucide-react";
+import { Bell, Boxes, CalendarDays, CalendarPlus, ClipboardPlus, CornerDownLeft, LayoutDashboard, Loader2, Package, PawPrint, Search, SearchX, ShoppingCart, Stethoscope, UserPlus, Users, X } from "lucide-react";
 import { PersonAvatar } from "@/components/ui/avatar";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { cn } from "@/lib/format";
 
 interface Hit {
-  type: "pet" | "owner";
+  type: "pet" | "owner" | "product";
+  kind?: string;
   id: string;
   title: string;
   subtitle: string;
@@ -44,6 +45,7 @@ const ACTIONS: Item[] = [
   { key: "a-pet", label: "Nueva mascota", href: "/panel/mascotas?nuevo=1", group: "Crear", icon: <PawPrint /> },
   { key: "a-appt", label: "Nuevo turno", href: "/panel/agenda?nuevo=1", group: "Crear", icon: <CalendarPlus /> },
   { key: "a-owner", label: "Nuevo dueño", href: "/panel/duenos?nuevo=1", group: "Crear", icon: <UserPlus /> },
+  { key: "a-sale", label: "Nueva venta", href: "/panel/ventas/nueva", group: "Crear", icon: <ShoppingCart /> },
 ];
 
 const PAGES: Item[] = [
@@ -52,6 +54,8 @@ const PAGES: Item[] = [
   { key: "p-pets", label: "Mascotas", href: "/panel/mascotas", group: "Ir a", icon: <PawPrint /> },
   { key: "p-owners", label: "Dueños", href: "/panel/duenos", group: "Ir a", icon: <Users /> },
   { key: "p-rem", label: "Recordatorios", href: "/panel/recordatorios", group: "Ir a", icon: <Bell /> },
+  { key: "p-sales", label: "Ventas", href: "/panel/ventas", group: "Ir a", icon: <ShoppingCart /> },
+  { key: "p-inv", label: "Inventario", href: "/panel/inventario", group: "Ir a", icon: <Boxes /> },
 ];
 
 /**
@@ -120,7 +124,16 @@ export function CommandPalette({
   const items: Item[] = React.useMemo(() => {
     const q = norm(query.trim());
     const hitItems: Item[] = hits.map((h) =>
-      h.type === "pet"
+      h.type === "product"
+        ? {
+            key: `product-${h.id}`,
+            label: h.title,
+            hint: h.subtitle,
+            href: h.href,
+            group: "Productos y servicios",
+            icon: <span className="grid size-10 place-items-center rounded-[10px] bg-sunken text-ink-2 [&>svg]:size-[18px]">{h.kind === "SERVICE" ? <Stethoscope /> : <Package />}</span>,
+          }
+        : h.type === "pet"
         ? {
             key: `pet-${h.id}`,
             label: h.title,
@@ -305,7 +318,7 @@ export function CommandPalette({
                 <Search className="size-5 shrink-0 text-ink-3" aria-hidden />
                 <input
                   {...comboProps}
-                  placeholder="Buscá una mascota o un dueño, o creá algo nuevo…"
+                  placeholder="Buscá mascotas, dueños o productos, o creá algo nuevo…"
                   style={{ outline: "none", borderRadius: 0 }}
                   className="h-14 min-w-0 flex-1 bg-transparent text-base placeholder:text-ink-3"
                 />

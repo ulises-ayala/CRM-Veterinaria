@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
+  Boxes,
   CalendarDays,
   CalendarPlus,
   ClipboardPlus,
@@ -15,6 +16,7 @@ import {
   Plus,
   Search,
   Settings,
+  ShoppingCart,
   UserPlus,
   Users,
   Wallet,
@@ -27,13 +29,14 @@ import { HuellaMark } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav";
 import { CommandPalette, type PaletteMode } from "./command-palette";
 
-const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings };
+const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings, cart: ShoppingCart, boxes: Boxes };
 
 /** Menú "+ Nuevo": cada opción navega a su página con ?nuevo=1 (los flujos los conecta cada pantalla). */
 const NEW_ITEMS = [
   { label: "Mascota", href: "/panel/mascotas?nuevo=1", icon: PawPrint },
   { label: "Dueño", href: "/panel/duenos?nuevo=1", icon: UserPlus },
   { label: "Turno", href: "/panel/agenda?nuevo=1", icon: CalendarPlus },
+  { label: "Venta", href: "/panel/ventas/nueva", icon: ShoppingCart },
   { label: "Cobro", href: "/panel/cobros?nuevo=1", icon: Wallet },
   /** Sin href: abre el buscador en modo "elegí la mascota" y navega a /panel/mascotas/<id>?evento=1. */
   { label: "Registrar evento", href: null, icon: ClipboardPlus },
@@ -45,17 +48,19 @@ interface ShellProps {
   userName: string;
   roleLabel: string;
   isAdmin: boolean;
+  canInventory: boolean;
   overdueCount: number;
+  pendingSalesCount: number;
   dateLabel: string;
   logoutAction: () => Promise<void>;
   children: React.ReactNode;
 }
 
-function NavList({ isAdmin, overdueCount, onNavigate }: { isAdmin: boolean; overdueCount: number; onNavigate?: () => void }) {
+function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; overdueCount: number; pendingSalesCount: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-0.5">
-      {NAV_ITEMS.filter((i) => !("adminOnly" in i && i.adminOnly) || isAdmin).map((item) => {
+      {NAV_ITEMS.filter((i) => (!("adminOnly" in i && i.adminOnly) || isAdmin) && (!("inventoryOnly" in i && i.inventoryOnly) || canInventory)).map((item) => {
         const Icon = ICONS[item.icon];
         const active = "exact" in item && item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
@@ -72,6 +77,14 @@ function NavList({ isAdmin, overdueCount, onNavigate }: { isAdmin: boolean; over
           >
             <Icon className="size-[18px]" aria-hidden />
             <span className="flex-1">{item.label}</span>
+            {item.icon === "cart" && pendingSalesCount > 0 && (
+              <span
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-ink"
+                aria-label={`${pendingSalesCount} pendientes de cobro`}
+              >
+                {pendingSalesCount}
+              </span>
+            )}
             {item.icon === "bell" && overdueCount > 0 && (
               <span
                 className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white"
@@ -104,7 +117,7 @@ function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { on
           <span className="mt-0.5 block text-xs text-night-fg-2">Panel de gestión</span>
         </span>
       </Link>
-      <NavList isAdmin={props.isAdmin} overdueCount={props.overdueCount} onNavigate={props.onNavigate} />
+      <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} onNavigate={props.onNavigate} />
       <div className="mt-auto">
         <div className="rounded-card bg-night-2 p-3">
           <div className="flex items-center gap-3">

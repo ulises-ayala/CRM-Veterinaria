@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import { ClipboardCheck, FileText, HeartPulse, Microscope, Scissors, Stethoscope, Syringe, Bug } from "lucide-react";
-import { EventStaffTools } from "@/components/events/event-staff-tools";
+import { EventStaffTools, type EventOrderInfo } from "@/components/events/event-staff-tools";
 import { Highlight } from "@/components/events/highlight";
 import type { AttachmentItem } from "@/components/attachments/attachment-gallery";
 import { Button } from "@/components/ui/button";
+import type { PosProduct } from "@/server/services/catalog";
 import { cn } from "@/lib/format";
 
 export interface TimelineItem {
@@ -24,6 +25,8 @@ export interface TimelineItem {
   staffName: string | null;
   /** Adjuntos (solo se muestran en el panel). */
   attachments?: AttachmentItem[];
+  /** Comanda de la atención (solo panel). */
+  order?: EventOrderInfo | null;
 }
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -49,7 +52,7 @@ export function EventTimeline({
   items: TimelineItem[];
   size?: "md" | "lg";
   /** Panel: habilita adjuntar, editar y (según rol) borrar adjuntos. */
-  staff?: { canDelete: boolean };
+  staff?: { canDelete: boolean; catalog?: PosProduct[] };
   /** Término buscado: marca coincidencias y muestra todo el historial. */
   highlight?: string;
 }) {
@@ -98,6 +101,8 @@ export function EventTimeline({
                       attachments={e.attachments ?? []}
                       canDelete={staff.canDelete}
                       highlight={highlight}
+                      catalog={staff.catalog}
+                      order={e.order}
                     >
                   <div className="flex flex-wrap items-baseline gap-x-2.5">
                     <p className={cn("font-semibold leading-snug", lg && "text-[18px]")}><Highlight text={e.typeName} term={highlight} /></p>

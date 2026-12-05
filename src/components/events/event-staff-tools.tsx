@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Paperclip, Pencil } from "lucide-react";
+import Link from "next/link";
+import { Paperclip, Pencil, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -12,12 +13,23 @@ import { AttachmentGallery, type AttachmentItem } from "@/components/attachments
 import { AttachmentDropzone } from "@/components/attachments/attachment-dropzone";
 import { useAttachmentQueue } from "@/components/attachments/use-attachment-queue";
 import { updateEventAction } from "@/server/actions/pets";
+import { EventOrderDialog } from "@/components/events/event-order-dialog";
+import type { PosProduct } from "@/server/services/catalog";
+import { formatARS } from "@/lib/money";
+import { formatSaleNumber } from "@/lib/sales-math";
 import { cn } from "@/lib/format";
 
 /**
  * Adjuntos y edición de UNA atención (solo panel). Envuelve el contenido de la fila: arrastrar archivos
  * sobre la atención los sube directo; "Adjuntar" abre el selector con zona de soltar.
  */
+export interface EventOrderInfo {
+  saleId: string;
+  number: number;
+  status: string;
+  totalCents: number;
+}
+
 export function EventStaffTools({
   eventId,
   typeName,
@@ -27,6 +39,8 @@ export function EventStaffTools({
   attachments,
   canDelete,
   highlight,
+  catalog,
+  order,
   children,
 }: {
   eventId: string;
@@ -37,6 +51,9 @@ export function EventStaffTools({
   attachments: AttachmentItem[];
   canDelete: boolean;
   highlight?: string;
+  /** Catálogo para la comanda; sin él no aparece "Productos". */
+  catalog?: PosProduct[];
+  order?: EventOrderInfo | null;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -44,6 +61,7 @@ export function EventStaffTools({
   const [panel, setPanel] = React.useState(false);
   const [over, setOver] = React.useState(false);
   const [edit, setEdit] = React.useState(false);
+  const [orderOpen, setOrderOpen] = React.useState(false);
   const depth = React.useRef(0);
 
   const addAndUpload = React.useCallback(
@@ -86,6 +104,22 @@ export function EventStaffTools({
       }}
     >
       {children}
+      {order && (
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-3">
+          <ShoppingCart className="size-3.5" aria-hidden />
+          {order.status === "OPEN" ? (
+            <>
+              <span className="tnum font-medium text-apricot-ink">{formatARS(order.totalCents)} pendientes de cobro</span>
+              <Link href={`/panel/ventas/nueva?cobrar=${order.saleId}`} className="font-medium text-brand-700 underline-offset-2 hover:underline">Cobrar</Link>
+            </>
+          ) : (
+            <>
+              <span className="tnum">Cobrado {formatARS(order.totalCents)}</span>
+              <Link href={`/panel/ventas/${order.saleId}`} className="font-medium text-brand-700 underline-offset-2 hover:underline">Venta {formatSaleNumber(order.number)}</Link>
+            </>
+          )}
+        </p>
+      )}
       <AttachmentGallery items={attachments} canDelete={canDelete} highlight={highlight} />
 
       {(panel || queue.items.length > 0) && (
@@ -111,11 +145,17 @@ export function EventStaffTools({
         <Button variant="ghost" size="sm" className="-ml-2 text-ink-3" onClick={() => setPanel((v) => !v)} aria-expanded={panel}>
           <Paperclip className="size-3.5" aria-hidden /> Adjuntar
         </Button>
+        {catalog && (
+          <Button variant="ghost" size="sm" className="text-ink-3" onClick={() => setOrderOpen(true)}>
+            <ShoppingCart className="size-3.5" aria-hidden /> Productos
+          </Button>
+        )}
         <Button variant="ghost" size="sm" className="text-ink-3" onClick={() => setEdit(true)}>
           <Pencil className="size-3.5" aria-hidden /> Editar notas
         </Button>
       </div>
 
+      {catalog && <EventOrderDialog open={orderOpen} onOpenChange={setOrderOpen} eventId={eventId} typeName={typeName} catalog={catalog} />}
       <EditEventDialog open={edit} onOpenChange={setEdit} eventId={eventId} typeName={typeName} notes={notes} batch={batch} showBatch={showBatch} />
     </div>
   );

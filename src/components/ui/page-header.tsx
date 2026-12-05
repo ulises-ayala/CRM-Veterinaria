@@ -18,7 +18,7 @@ export function PageHeader({
         <h1 className="text-[36px] leading-[1] sm:text-5xl">{title}</h1>
         {description && <p className="mt-3 max-w-xl text-[15px] text-ink-2">{description}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2.5">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </header>
   );
 }

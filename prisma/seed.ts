@@ -6,6 +6,7 @@ import path from "node:path";
 import { addDays, todayDate, zonedInstant } from "../src/lib/dates";
 import { reminderMessage } from "../src/lib/messages";
 import { applyClinicalDemo } from "./clinical-demo";
+import { applyCatalogDemo } from "./catalog-demo";
 
 const db = new PrismaClient();
 
@@ -32,7 +33,13 @@ async function wipe(slug: string) {
   rmSync(path.join(process.cwd(), "storage", "attachments", clinic.id), { recursive: true, force: true });
   await db.petTransfer.deleteMany({ where });
   await db.clientSegment.deleteMany({ where });
+  await db.stockMovement.deleteMany({ where });
   await db.payment.deleteMany({ where });
+  await db.sale.deleteMany({ where });
+  await db.purchase.deleteMany({ where });
+  await db.product.deleteMany({ where });
+  await db.supplier.deleteMany({ where });
+  await db.productCategory.deleteMany({ where });
   await db.notification.deleteMany({ where });
   await db.reminder.deleteMany({ where });
   await db.appointment.deleteMany({ where });
@@ -390,8 +397,9 @@ async function main() {
     db.reminder.count({ where: { clinicId } }),
   ]);
   await applyClinicalDemo(db, clinicId, { staffId: vet.id });
+  const catalog = await applyCatalogDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
 
-  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros.`);
+  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas.`);
 }
 
 // ───────────────────────── Cobros (últimos ~6 meses) ─────────────────────────

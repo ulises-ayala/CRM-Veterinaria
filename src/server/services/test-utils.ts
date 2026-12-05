@@ -28,3 +28,11 @@ export async function seedClinic(db: PrismaClient) {
   });
   return { clinic, owner, pet, vaccine, consult };
 }
+
+let staffCounter = 0;
+
+/** Staff de prueba en una clínica. */
+export async function seedStaff(db: PrismaClient, clinicId: string, role = "ADMIN") {
+  const n = ++staffCounter;
+  return db.staffUser.create({ data: { clinicId, name: `Staff ${n}`, email: `staff${n}-${Date.now()}@test.vet`, passwordHash: "x", role } });
+}

@@ -11,6 +11,10 @@ import { DictationTextarea } from "@/components/ui/dictation-textarea";
 import { AttachmentDropzone } from "@/components/attachments/attachment-dropzone";
 import { useAttachmentQueue } from "@/components/attachments/use-attachment-queue";
 import { createEventAction } from "@/server/actions/pets";
+import { saveEventOrderAction } from "@/server/actions/sales";
+import { OrderPicker, orderError, orderPayload } from "@/components/sales/order-picker";
+import type { CartLine } from "@/components/sales/cart";
+import type { PosProduct } from "@/server/services/catalog";
 import { EVENT_CATEGORIES, EVENT_CATEGORY_LABEL } from "@/lib/constants";
 import type { FieldErrors } from "@/lib/schemas";
 
@@ -43,6 +47,7 @@ export function RegisterEventDialog({
   onRegistered,
   defaultNotes,
   openFromQuery,
+  catalog,
 }: {
   petId: string;
   petName: string;
@@ -59,6 +64,8 @@ export function RegisterEventDialog({
   defaultNotes?: string;
   /** Se abre solo si la URL trae ?evento=1 (menú "+ Nuevo" → Registrar evento) y limpia el parámetro al cerrar. */
   openFromQuery?: boolean;
+  /** Catálogo para cargar productos y servicios aplicados (comanda). Sin catálogo, la sección no aparece. */
+  catalog?: PosProduct[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -83,6 +90,7 @@ export function RegisterEventDialog({
   const [typeId, setTypeId] = React.useState(defaultTypeId ?? types[0]?.id ?? "");
   const [date, setDate] = React.useState(today);
   const queue = useAttachmentQueue();
+  const [orderLines, setOrderLines] = React.useState<CartLine[]>([]);
   const type = types.find((t) => t.id === typeId);
   const next = type?.repeatEveryDays ? addDaysLabel(date, type.repeatEveryDays) : null;
 
@@ -90,11 +98,19 @@ export function RegisterEventDialog({
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     fd.set("petId", petId);
+    const orderErr = orderError(orderLines);
+    if (orderErr) return void toast.error(orderErr);
     startTransition(async () => {
       const res = await createEventAction(fd);
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         return void toast.error(res.error);
+      }
+      // Comanda: lo aplicado en la atención queda pendiente de cobro en Ventas.
+      if (orderLines.length > 0) {
+        const o = await saveEventOrderAction({ eventId: res.eventId, lines: orderPayload(orderLines) });
+        if (o.ok) toast.success("Comanda enviada a cobrar", { description: "Está en Ventas → Pendientes de cobro." });
+        else toast.error(`La atención quedó registrada, pero no se pudo guardar la comanda: ${o.error}`, { duration: 8000 });
       }
       // Adjuntos: la atención ya existe, así que se suben ahora (con progreso) y recién después se cierra.
       if (queue.items.length > 0) {
@@ -120,6 +136,7 @@ export function RegisterEventDialog({
         toast.success(`${res.typeName} registrada`, { description: [`Quedó en el historial de ${petName}.`, ...extra].join(" ") });
       }
       queue.clear();
+      setOrderLines([]);
       setOpen(false);
       setErrors({});
       setDate(today);
@@ -130,7 +147,7 @@ export function RegisterEventDialog({
   const grouped = EVENT_CATEGORIES.map((c) => ({ c, items: types.filter((t) => t.category === c) })).filter((g) => g.items.length);
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setErrors({}); queue.clear(); } }}>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setErrors({}); queue.clear(); setOrderLines([]); } }}>
       {!hideTrigger && (
         <DialogTrigger asChild>
           <Button size={size}>
@@ -184,6 +201,12 @@ export function RegisterEventDialog({
             <Field label="Notas" htmlFor="ev-notes" error={errors.notes?.[0]}>
               <DictationTextarea id="ev-notes" name="notes" defaultValue={defaultNotes} rows={4} placeholder="Observaciones, dosis, reacciones…" aria-invalid={!!errors.notes} />
             </Field>
+            {catalog && catalog.length > 0 && (
+              <div>
+                <p className="mb-1.5 text-[13px] font-medium text-ink-2">Productos y servicios aplicados <span className="font-normal text-ink-3">(opcional · se cobran en el mostrador)</span></p>
+                <OrderPicker catalog={catalog} lines={orderLines} onChange={setOrderLines} disabled={pending} />
+              </div>
+            )}
             <div>
               <p className="mb-1.5 text-[13px] font-medium text-ink-2">Adjuntos <span className="font-normal text-ink-3">(opcional)</span></p>
               <AttachmentDropzone compact items={queue.items} onAdd={queue.add} onRemove={queue.remove} disabled={pending} />

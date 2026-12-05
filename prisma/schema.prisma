@@ -35,6 +35,12 @@ model Clinic {
   attachments   EventAttachment[]
   segments      ClientSegment[]
   petTransfers  PetTransfer[]
+  suppliers     Supplier[]
+  categories    ProductCategory[]
+  products      Product[]
+  sales         Sale[]
+  purchases     Purchase[]
+  stockMoves    StockMovement[]
 }
 
 model StaffUser {
@@ -53,6 +59,11 @@ model StaffUser {
   payments     Payment[]
   attachments  EventAttachment[]
   transfers    PetTransfer[]
+  salesMade    Sale[]            @relation("SaleSeller")
+  salesCreated Sale[]            @relation("SaleCreatedBy")
+  salesVoided  Sale[]            @relation("SaleVoidedBy")
+  purchases    Purchase[]
+  stockMoves   StockMovement[]
 
   @@unique([clinicId, email])
 }
@@ -83,6 +94,7 @@ model Owner {
   notifications Notification[]
   loginTokens   OwnerLoginToken[]
   payments      Payment[]
+  sales         Sale[]
 
   @@unique([clinicId, email])
   @@index([clinicId, lastName])
@@ -116,6 +128,7 @@ model Pet {
   payments     Payment[]
   attachments  EventAttachment[]
   transfers    PetTransfer[]
+  sales        Sale[]
 
   @@index([clinicId, name])
   @@index([clinicId, species])
@@ -187,6 +200,7 @@ model Event {
   generated   Reminder[]        @relation("ReminderSource")
   resolved    Reminder[]        @relation("ReminderResolvedBy")
   attachments EventAttachment[]
+  sales       Sale[]
 
   @@index([clinicId, petId, date])
 }
@@ -280,6 +294,8 @@ model Payment {
   ownerId     String?
   petId       String?
   createdById String?
+  /// Cobro que nace de una venta (Fase 11). Los cobros sueltos de "Registrar cobro" no tienen venta.
+  saleId      String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -287,10 +303,12 @@ model Payment {
   owner     Owner?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   pet       Pet?       @relation(fields: [petId], references: [id], onDelete: SetNull)
   createdBy StaffUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  sale      Sale?      @relation(fields: [saleId], references: [id], onDelete: SetNull)
 
   @@index([clinicId, paidAt])
   @@index([ownerId])
   @@index([petId])
+  @@index([saleId])
 }
 
 /// Archivo adjunto a una atención (foto, informe, video, audio). El binario vive en storage/attachments/<clinicId>/<storageKey>.
@@ -360,4 +378,223 @@ model PetTransfer {
   createdBy StaffUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([petId, createdAt])
+}
+
+// ───────────────────────── Fase 11: catálogo, ventas, compras y stock ─────────────────────────
+// Cantidades en milésimas de unidad (Int): 1 kg = 1000. Evita errores de punto flotante en stock y totales.
+// Dinero siempre en centavos (Int).
+
+model Supplier {
+  id        String   @id @default(cuid())
+  clinicId  String
+  name      String
+  taxId     String? // CUIT
+  contact   String?
+  phone     String?
+  email     String?
+  address   String?
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  products  Product[]
+  purchases Purchase[]
+
+  @@unique([clinicId, name])
+}
+
+/// Rubro: agrupa productos y servicios.
+model ProductCategory {
+  id        String   @id @default(cuid())
+  clinicId  String
+  name      String
+  createdAt DateTime @default(now())
+
+  clinic   Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@unique([clinicId, name])
+}
+
+model Product {
+  id               String   @id @default(cuid())
+  clinicId         String
+  kind             String   @default("PRODUCT") // PRODUCT | SERVICE
+  code             String
+  barcode          String?
+  name             String
+  description      String?
+  categoryId       String?
+  supplierId       String?
+  priceCents       Int      @default(0) // por unidad (o por kg/litro si es fraccionable)
+  costCents        Int      @default(0)
+  promoDiscountPct Int      @default(0) // 0..100, descuento promocional vigente
+  priceMode        String   @default("FIXED") // FIXED | OPEN (el precio se escribe al vender)
+  descriptionMode  String   @default("FIXED") // FIXED | OPEN (servicios: la descripción se escribe al vender)
+  unitMode         String   @default("UNIT") // UNIT | FRACTIONAL
+  unitLabel        String   @default("u")
+  trackStock       Boolean  @default(true)
+  stockMilli       Int      @default(0)
+  minStockMilli    Int      @default(0)
+  maxStockMilli    Int?
+  paymentCategory  String   @default("PETSHOP") // una de PAYMENT_CATEGORIES: alimenta el análisis de Cobros
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  clinic        Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  category      ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  supplier      Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  saleItems     SaleItem[]
+  purchaseItems PurchaseItem[]
+  movements     StockMovement[]
+
+  @@unique([clinicId, code])
+  @@unique([clinicId, barcode])
+  @@index([clinicId, name])
+  @@index([clinicId, categoryId])
+}
+
+/// Venta o comprobante. Con status OPEN es una comanda (source ORDER, desde la consulta) o una preventa (PRESALE) por cobrar.
+model Sale {
+  id             String    @id @default(cuid())
+  clinicId       String
+  number         Int // correlativo por clínica
+  status         String    @default("COMPLETED") // OPEN | COMPLETED | VOIDED | CANCELLED
+  source         String    @default("COUNTER") // COUNTER | ORDER | PRESALE
+  ownerId        String? // null = consumidor final
+  petId          String?
+  sellerId       String?
+  createdById    String?
+  eventId        String?
+  subtotalCents  Int       @default(0) // suma de renglones (con su descuento)
+  discountCents  Int       @default(0) // descuento global
+  discountPct    Int? // si el descuento global se cargó en %
+  totalCents     Int       @default(0)
+  paidCents      Int       @default(0)
+  balanceCents   Int       @default(0) // lo que queda a cuenta (base de la cuenta corriente, Fase 12)
+  note           String?
+  completedAt    DateTime?
+  voidedAt       DateTime?
+  voidedById     String?
+  voidReason     String?
+  /// JSON con los cobros que se devolvieron al anular (auditoría): [{method, category, amountCents}]
+  voidedPayments String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  clinic    Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  owner     Owner?          @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  pet       Pet?            @relation(fields: [petId], references: [id], onDelete: SetNull)
+  seller    StaffUser?      @relation("SaleSeller", fields: [sellerId], references: [id], onDelete: SetNull)
+  createdBy StaffUser?      @relation("SaleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  voidedBy  StaffUser?      @relation("SaleVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+  event     Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  items     SaleItem[]
+  payments  Payment[]
+  movements StockMovement[]
+
+  @@unique([clinicId, number])
+  @@index([clinicId, status, createdAt])
+  @@index([ownerId])
+  @@index([petId])
+  @@index([eventId])
+}
+
+model SaleItem {
+  id              String   @id @default(cuid())
+  saleId          String
+  productId       String?
+  kind            String   @default("PRODUCT")
+  code            String?
+  description     String
+  qtyMilli        Int
+  unitLabel       String   @default("u")
+  listPriceCents  Int // precio de lista al momento de vender (antes de la promo)
+  unitPriceCents  Int // precio unitario efectivo (con promo, o el abierto que se escribió)
+  discountPct     Int      @default(0) // descuento del renglón
+  lineTotalCents  Int
+  costCents       Int      @default(0) // costo unitario al vender (para margen)
+  paymentCategory String   @default("PETSHOP")
+  createdAt       DateTime @default(now())
+
+  sale    Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model Purchase {
+  id              String   @id @default(cuid())
+  clinicId        String
+  number          Int
+  supplierId      String
+  invoiceNumber   String?
+  invoiceDate     DateTime
+  itemsTotalCents Int // suma de cantidad × costo de los renglones
+  totalCents      Int // total de la factura
+  bonusCents      Int      @default(0) // itemsTotal - total (bonificaciones); puede ser negativo (recargos)
+  paidCents       Int      @default(0)
+  balanceCents    Int      @default(0) // deuda con el proveedor (Fase 12)
+  paymentMethod   String? // medio con el que se pagó lo abonado (CASH, TRANSFER…)
+  appliedBonus    Boolean  @default(false) // la bonificación se prorrateó en los costos
+  note            String?
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  clinic    Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  supplier  Supplier        @relation(fields: [supplierId], references: [id])
+  createdBy StaffUser?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  items     PurchaseItem[]
+  movements StockMovement[]
+
+  @@unique([clinicId, number])
+  @@index([clinicId, invoiceDate])
+  @@index([supplierId])
+}
+
+model PurchaseItem {
+  id                 String @id @default(cuid())
+  purchaseId         String
+  productId          String
+  qtyMilli           Int
+  unitCostCents      Int // costo ingresado
+  effectiveCostCents Int // costo que quedó en el producto (con bonificación prorrateada si se aplicó)
+  lineTotalCents     Int
+  newPriceCents      Int? // precio de venta aplicado en esta compra (si se actualizó)
+
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id])
+
+  @@index([purchaseId])
+  @@index([productId])
+}
+
+/// Kardex: cada cambio de stock deja un movimiento con el saldo resultante.
+model StockMovement {
+  id              String   @id @default(cuid())
+  clinicId        String
+  productId       String
+  type            String // INITIAL | PURCHASE | SALE | VOID | RETURN | ADJUSTMENT | LOSS
+  qtyMilli        Int // con signo: + entra, - sale
+  stockAfterMilli Int
+  unitCostCents   Int?
+  saleId          String?
+  purchaseId      String?
+  note            String?
+  createdById     String?
+  createdAt       DateTime @default(now())
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sale      Sale?      @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  purchase  Purchase?  @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  createdBy StaffUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt])
+  @@index([clinicId, createdAt])
 }

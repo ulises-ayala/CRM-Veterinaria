@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, ChevronLeft, FileText, Wallet, IdCard, Mail, MapPin, MessageCircle, Phone, Stethoscope } from "lucide-react";
+import { Building2, ShoppingCart, ChevronLeft, FileText, Wallet, IdCard, Mail, MapPin, MessageCircle, Phone, Stethoscope } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
@@ -19,6 +19,8 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { deleteOwnerAction } from "@/server/actions/owners";
 import { listOwnerNotifications } from "@/server/services/notify";
 import { ownerPaymentsTotal } from "@/server/services/payments";
+import { ownerSales } from "@/server/services/sales";
+import { SalesLinkList } from "@/components/sales/sales-link-list";
 import { NewPaymentButton } from "@/components/finance/payment-dialog";
 import { formatARS } from "@/lib/money";
 import { NotificationHistory } from "@/components/notifications/notification-history";
@@ -42,7 +44,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   if (!owner) notFound();
   const today = todayDate(clinic.timezone);
   const name = fullName(owner);
-  const [notifications, plan, spent, segments] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id), listSegments(db, clinicId)]);
+  const [notifications, plan, spent, segments, sales] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id), listSegments(db, clinicId), ownerSales(db, clinicId, owner.id, 5)]);
   const wa = whatsappLink(owner.phone, `Hola ${owner.firstName}, te escribimos de ${clinic.name}.`);
 
   const contact = [
@@ -191,6 +193,14 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
                 </Link>
               </>
             )}
+          </Section>
+
+          <Section
+            className="rise"
+            title="Ventas"
+            action={<Link href={`/panel/ventas/nueva?cliente=o:${owner.id}`} className={buttonClass("secondary", "sm")}><ShoppingCart className="size-3.5" aria-hidden /> Vender</Link>}
+          >
+            <SalesLinkList sales={sales} emptyText={`Todavía no hay ventas a nombre de ${owner.firstName}.`} />
           </Section>
 
           <Section className="rise" title="Acceso al portal">

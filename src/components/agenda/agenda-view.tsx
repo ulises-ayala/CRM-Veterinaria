@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Segmented } from "@/components/ui/segmented";
 import { ILLUSTRATIONS } from "@/lib/assets";
 import type { PetOption } from "./pet-picker";
+import type { PosProduct } from "@/server/services/catalog";
 import { RegisterEventDialog } from "@/components/events/register-event-dialog";
 import { AppointmentFormDialog, type AppointmentDraft } from "./appointment-form";
 import { AppointmentSheet, changeStatus } from "./appointment-sheet";
@@ -34,6 +35,8 @@ interface Props {
   canDelete: boolean;
   /** La URL trae ?nuevo=1: abrir el alta de turno al entrar. */
   initialNew?: boolean;
+  /** Catálogo para la comanda al registrar la atención. */
+  catalog?: PosProduct[];
 }
 
 export function AgendaView(p: Props) {
@@ -194,6 +197,7 @@ export function AgendaView(p: Props) {
           types={regTypes}
           today={p.today}
           defaultNotes={registering.reason}
+          catalog={p.catalog}
           onRegistered={() => {
             const a = registering;
             setRegistering(null);

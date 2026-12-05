@@ -4,6 +4,8 @@ export const NAV_ITEMS = [
   { href: "/panel/mascotas", label: "Mascotas", icon: "paw" },
   { href: "/panel/agenda", label: "Agenda", icon: "calendar" },
   { href: "/panel/recordatorios", label: "Recordatorios", icon: "bell" },
+  { href: "/panel/ventas", label: "Ventas", icon: "cart" },
+  { href: "/panel/inventario", label: "Inventario", icon: "boxes", inventoryOnly: true },
   { href: "/panel/cobros", label: "Cobros", icon: "wallet" },
   { href: "/panel/configuracion", label: "Configuración", icon: "settings", adminOnly: true },
 ] as const;

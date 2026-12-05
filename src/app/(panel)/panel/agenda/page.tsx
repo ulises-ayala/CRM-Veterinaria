@@ -3,6 +3,7 @@ import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
 import { listAppointments } from "@/server/services/appointments";
+import { posCatalog } from "@/server/services/catalog";
 import { AgendaView } from "@/components/agenda/agenda-view";
 import type { AgendaDay, AgendaEventType, ApptData } from "@/components/agenda/types";
 import type { AppointmentStatus } from "@/lib/constants";
@@ -87,6 +88,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
 
   const eventTypes: AgendaEventType[] = types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays, species: t.species }));
   const nowMin = minutesOfDay(new Date(), tz);
+  const catalog = await posCatalog(db, clinicId);
 
   return (
     <AgendaView
@@ -105,6 +107,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       nowMin={nowMin}
       canDelete={can(user.role, "delete")}
       initialNew={sp.nuevo === "1"}
+      catalog={catalog}
       petSpecies={Object.fromEntries(pets.map((p) => [p.id, p.species]))}
     />
   );
