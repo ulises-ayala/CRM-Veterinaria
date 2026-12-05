@@ -21,6 +21,11 @@ export function formatARS(cents: number): string {
   return (exact ? arsExact : ars).format(cents / 100).replace(/ /g, " ");
 }
 
+/** Pesos redondeados, para totales y tableros donde los centavos solo agregan ruido: "$ 5.474.983". */
+export function formatARSWhole(cents: number): string {
+  return formatARS(Math.round(cents / 100) * 100);
+}
+
 /** Versión compacta para ejes: "$ 1,2 M", "$ 25 mil". */
 export function formatARSCompact(cents: number): string {
   const v = Math.abs(cents / 100);

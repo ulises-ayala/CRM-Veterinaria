@@ -20,6 +20,8 @@ import { deleteOwnerAction } from "@/server/actions/owners";
 import { listOwnerNotifications } from "@/server/services/notify";
 import { ownerPaymentsTotal } from "@/server/services/payments";
 import { ownerSales } from "@/server/services/sales";
+import { ownerBalance } from "@/server/services/accounts";
+import { PayAccountButton } from "@/components/caja/pay-account-button";
 import { SalesLinkList } from "@/components/sales/sales-link-list";
 import { NewPaymentButton } from "@/components/finance/payment-dialog";
 import { formatARS } from "@/lib/money";
@@ -44,7 +46,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   if (!owner) notFound();
   const today = todayDate(clinic.timezone);
   const name = fullName(owner);
-  const [notifications, plan, spent, segments, sales] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id), listSegments(db, clinicId), ownerSales(db, clinicId, owner.id, 5)]);
+  const [notifications, plan, spent, segments, sales, debt] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id), listSegments(db, clinicId), ownerSales(db, clinicId, owner.id, 5), ownerBalance(db, clinicId, owner.id)]);
   const wa = whatsappLink(owner.phone, `Hola ${owner.firstName}, te escribimos de ${clinic.name}.`);
 
   const contact = [
@@ -114,8 +116,8 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         </div>
       </header>
 
-      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Section className="rise" title="Mascotas" description={owner.pets.length ? `${owner.pets.length} en la familia` : undefined} action={owner.pets.length > 0 ? addPet : undefined}>
+      <div className="grid items-start gap-x-12 gap-y-10 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Section className="rise min-w-0" title="Mascotas" description={owner.pets.length ? `${owner.pets.length} en la familia` : undefined} action={owner.pets.length > 0 ? addPet : undefined}>
           {owner.pets.length === 0 ? (
             <EmptyState
               illustration={ILLUSTRATIONS.emptyPets}
@@ -178,6 +180,24 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
               </dl>
             </Section>
           )}
+
+          <Section className="rise" title="Cuenta corriente">
+            {debt > 0 ? (
+              <>
+                <p className="tnum font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-danger-ink">{formatARS(debt)}</p>
+                <p className="mt-1.5 text-[13px] text-ink-3">Es lo que {owner.firstName} debe de ventas a cuenta.</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <PayAccountButton kind="owner" targetId={owner.id} balanceCents={debt} name={name} size="sm" variant="soft" />
+                  <Link href={`/panel/caja/cuentas/clientes/${owner.id}`} className="text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">Ver cuenta corriente</Link>
+                </div>
+              </>
+            ) : (
+              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Wallet className="size-5 shrink-0 text-ink-3" aria-hidden /> Está al día: no debe nada.{" "}
+                <Link href={`/panel/caja/cuentas/clientes/${owner.id}`} className="font-medium underline decoration-line-strong underline-offset-4 hover:text-ink">Ver historial</Link>
+              </p>
+            )}
+          </Section>
 
           <Section className="rise" title="Cobros">
             {spent.count === 0 ? (

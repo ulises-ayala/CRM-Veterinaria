@@ -38,6 +38,11 @@ export function effectiveUnitCost(unitCostCents: number, itemsTotalCents: number
   return Math.round((unitCostCents * invoiceTotalCents) / itemsTotalCents);
 }
 
+/** Texto del egreso que nace de una compra ("Compra N° 12 · Factura A-0001-123"). */
+export function purchaseExpenseDescription(number: number, invoiceNumber: string | null): string {
+  return `Compra N° ${number}${invoiceNumber ? ` · Factura ${invoiceNumber}` : ""}`;
+}
+
 async function nextNumber(tx: Prisma.TransactionClient, clinicId: string): Promise<number> {
   const last = await tx.purchase.findFirst({ where: { clinicId }, orderBy: { number: "desc" }, select: { number: true } });
   return (last?.number ?? 0) + 1;
@@ -96,6 +101,23 @@ export async function createPurchase(db: PrismaClient, input: PurchaseInput): Pr
             createdAt: at,
           },
         });
+
+        // Lo que se pagó en el acto es un egreso (concepto "proveedores") atado a la compra: la caja y la cuenta del proveedor lo ven.
+        if (paidCents > 0) {
+          await tx.expense.create({
+            data: {
+              clinicId: input.clinicId,
+              amountCents: paidCents,
+              category: "SUPPLIER",
+              method: input.paymentMethod!,
+              description: purchaseExpenseDescription(number, invoiceNumber),
+              paidAt: at,
+              supplierId: supplier.id,
+              purchaseId: purchase.id,
+              createdById: input.createdById ?? null,
+            },
+          });
+        }
 
         for (const it of input.items) {
           const p = byId.get(it.productId);

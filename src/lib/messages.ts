@@ -23,3 +23,10 @@ export function appointmentMessage(p: {
   const hello = p.ownerFirstName ? `Hola ${p.ownerFirstName}!` : "Hola!";
   return `${hello} Te recordamos el turno de ${p.petName} ${p.dayLabel} a las ${p.time} hs en ${p.clinicName}. ¿Nos confirmás que vienen?`;
 }
+
+/** Aviso de saldo pendiente (WhatsApp). Tono amable, voseo. */
+export function debtMessage(p: { ownerFirstName?: string | null; clinicName: string; amountLabel: string; oldestDays?: number | null }) {
+  const hello = p.ownerFirstName ? `Hola ${p.ownerFirstName}!` : "Hola!";
+  const since = p.oldestDays && p.oldestDays > 30 ? ` de hace ${p.oldestDays} días` : "";
+  return `${hello} Te escribimos de ${p.clinicName}. Te recordamos que tenés un saldo pendiente${since} de ${p.amountLabel}. Cuando puedas pasar o hacernos una transferencia, nos avisás y lo dejamos al día. ¡Gracias!`;
+}

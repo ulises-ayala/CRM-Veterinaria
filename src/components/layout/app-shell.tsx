@@ -17,6 +17,7 @@ import {
   Search,
   Settings,
   ShoppingCart,
+  TrendingDown,
   UserPlus,
   Users,
   Wallet,
@@ -38,6 +39,7 @@ const NEW_ITEMS = [
   { label: "Turno", href: "/panel/agenda?nuevo=1", icon: CalendarPlus },
   { label: "Venta", href: "/panel/ventas/nueva", icon: ShoppingCart },
   { label: "Cobro", href: "/panel/cobros?nuevo=1", icon: Wallet },
+  { label: "Egreso", href: "/panel/caja/egresos?nuevo=1", icon: TrendingDown },
   /** Sin href: abre el buscador en modo "elegí la mascota" y navega a /panel/mascotas/<id>?evento=1. */
   { label: "Registrar evento", href: null, icon: ClipboardPlus },
 ] as const;
@@ -62,7 +64,7 @@ function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, onNav
     <nav aria-label="Principal" className="flex flex-col gap-0.5">
       {NAV_ITEMS.filter((i) => (!("adminOnly" in i && i.adminOnly) || isAdmin) && (!("inventoryOnly" in i && i.inventoryOnly) || canInventory)).map((item) => {
         const Icon = ICONS[item.icon];
-        const active = "exact" in item && item.exact ? pathname === item.href : pathname.startsWith(item.href);
+        const active = "exact" in item && item.exact ? pathname === item.href : [item.href, ...("also" in item ? item.also : [])].some((h) => pathname.startsWith(h));
         return (
           <Link
             key={item.href}

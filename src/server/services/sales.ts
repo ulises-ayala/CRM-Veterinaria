@@ -349,20 +349,26 @@ export async function paySaleBalance(
   db: PrismaClient,
   input: { clinicId: string; saleId: string; payments: PaymentLineInput[]; createdById?: string | null; at?: Date },
 ): Promise<Sale> {
-  return db.$transaction(async (tx) => {
-    const sale = await tx.sale.findFirst({ where: { id: input.saleId, clinicId: input.clinicId }, include: { items: true } });
-    if (!sale) throw new DomainError("La venta no existe.");
-    if (sale.status !== "COMPLETED") throw new DomainError("Solo se cobra el saldo de ventas vigentes.");
-    if (sale.balanceCents <= 0) throw new DomainError("Esta venta no tiene saldo pendiente.");
-    const { lines, paid } = validatePayments(input.payments, sale.balanceCents);
-    if (paid <= 0) throw new DomainError("Ingresá cuánto se cobra.");
-    const already = await tx.payment.groupBy({ by: ["category"], where: { saleId: sale.id }, _sum: { amountCents: true } });
-    const paidBy = new Map(already.map((a) => [a.category, a._sum.amountCents ?? 0]));
-    const remaining: Record<string, number> = {};
-    for (const [cat, total] of Object.entries(netByCategory(sale.items, sale.discountCents))) remaining[cat] = Math.max(total - (paidBy.get(cat) ?? 0), 0);
-    await createSalePayments(tx, sale, lines, remaining, input.createdById ?? null, input.at ?? new Date());
-    return tx.sale.update({ where: { id: sale.id }, data: { paidCents: { increment: paid }, balanceCents: { decrement: paid } } });
-  });
+  return db.$transaction((tx) => paySaleBalanceTx(tx, input));
+}
+
+/** Cuerpo de `paySaleBalance` dentro de una transacción ya abierta (lo reutiliza el pago a cuenta del cliente, que reparte entre varias ventas). */
+export async function paySaleBalanceTx(
+  tx: Tx,
+  input: { clinicId: string; saleId: string; payments: PaymentLineInput[]; createdById?: string | null; at?: Date },
+): Promise<Sale> {
+  const sale = await tx.sale.findFirst({ where: { id: input.saleId, clinicId: input.clinicId }, include: { items: true } });
+  if (!sale) throw new DomainError("La venta no existe.");
+  if (sale.status !== "COMPLETED") throw new DomainError("Solo se cobra el saldo de ventas vigentes.");
+  if (sale.balanceCents <= 0) throw new DomainError("Esta venta no tiene saldo pendiente.");
+  const { lines, paid } = validatePayments(input.payments, sale.balanceCents);
+  if (paid <= 0) throw new DomainError("Ingresá cuánto se cobra.");
+  const already = await tx.payment.groupBy({ by: ["category"], where: { saleId: sale.id }, _sum: { amountCents: true } });
+  const paidBy = new Map(already.map((a) => [a.category, a._sum.amountCents ?? 0]));
+  const remaining: Record<string, number> = {};
+  for (const [cat, total] of Object.entries(netByCategory(sale.items, sale.discountCents))) remaining[cat] = Math.max(total - (paidBy.get(cat) ?? 0), 0);
+  await createSalePayments(tx, sale, lines, remaining, input.createdById ?? null, input.at ?? new Date());
+  return tx.sale.update({ where: { id: sale.id }, data: { paidCents: { increment: paid }, balanceCents: { decrement: paid } } });
 }
 
 // ───────────────────────── Anular ─────────────────────────

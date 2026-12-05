@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centsToInput, formatARS, formatARSCompact, parseAmountToCents, percentChange } from "./money";
+import { centsToInput, formatARS, formatARSCompact, formatARSWhole, parseAmountToCents, percentChange } from "./money";
 import { enumerateBuckets, granularityFor, previousPeriod, rangeDays, resolvePeriod } from "./periods";
 import { parseDateInput, toDateInput } from "./dates";
 
@@ -108,5 +108,13 @@ describe("granularidad y buckets", () => {
   it("buckets mensuales", () => {
     const b = enumerateBuckets({ from: d("2026-01-15"), to: d("2026-03-10") }, "month");
     expect(b.map((x) => toDateInput(x.end))).toEqual(["2026-01-31", "2026-02-28", "2026-03-10"]);
+  });
+});
+
+describe("formatARSWhole", () => {
+  it("redondea a pesos enteros", () => {
+    expect(formatARSWhole(547_498_312)).toBe(formatARS(547_498_300));
+    expect(formatARSWhole(150)).toBe(formatARS(200));
+    expect(formatARSWhole(2_500_000)).toBe("$ 25.000");
   });
 });

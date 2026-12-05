@@ -180,3 +180,27 @@ export const DEFAULT_PAYMENT_CATEGORY: Record<ProductKind, PaymentCategory> = { 
 /** Topes de dinero y cantidad (evitan errores de tipeo y desbordes). */
 export const MAX_PRICE_CENTS = 10_000_000_00; // $ 10.000.000 por unidad
 export const MAX_QTY_MILLI = 100_000_000; // 100.000 unidades por renglón
+
+// ───────────────────────── Caja y cuentas corrientes (Fase 12) ─────────────────────────
+
+/** Concepto de un egreso. SUPPLIER = pagos a proveedores (nacen de una compra o de la cuenta del proveedor). */
+export const EXPENSE_CATEGORIES = ["SUPPLIER", "RENT", "SALARIES", "UTILITIES", "TAXES", "SUPPLIES", "MAINTENANCE", "MARKETING", "OTHER"] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export const EXPENSE_CATEGORY_LABEL: Record<ExpenseCategory, string> = {
+  SUPPLIER: "Mercadería y proveedores",
+  RENT: "Alquiler",
+  SALARIES: "Sueldos y cargas",
+  UTILITIES: "Servicios (luz, gas, internet)",
+  TAXES: "Impuestos y tasas",
+  SUPPLIES: "Insumos",
+  MAINTENANCE: "Mantenimiento",
+  MARKETING: "Publicidad",
+  OTHER: "Otros gastos",
+};
+/** Conceptos que se cargan a mano (SUPPLIER se carga desde Compras o desde la cuenta del proveedor). */
+export const MANUAL_EXPENSE_CATEGORIES = EXPENSE_CATEGORIES.filter((c) => c !== "SUPPLIER");
+/** Conceptos que puede cargar quien no administra (recepción y veterinaria): gastos chicos del día a día. */
+export const FRONTDESK_EXPENSE_CATEGORIES: readonly ExpenseCategory[] = ["SUPPLIES", "MAINTENANCE", "UTILITIES", "MARKETING", "OTHER"];
+
+/** Tope por egreso: $ 100.000.000. */
+export const MAX_EXPENSE_CENTS = 100_000_000 * 100;

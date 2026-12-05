@@ -6,6 +6,7 @@ import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
 import { financeSummary, listPaymentClients, listPayments } from "@/server/services/payments";
 import { PageHeader } from "@/components/ui/page-header";
+import { CajaTabs } from "@/components/caja/caja-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/format";
 import { FinanceFilters } from "@/components/finance/finance-filters";
@@ -54,11 +55,14 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const options = toClientOptions(clients);
 
   const header = (description: string) => (
+    <>
+    <CajaTabs canFinance={canAnalyze} />
     <PageHeader
       title="Cobros"
       description={description}
       actions={<NewPaymentButton options={options} today={todayInput} openFromQuery />}
     />
+    </>
   );
 
   const tabs = canAnalyze && (

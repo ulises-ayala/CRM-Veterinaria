@@ -40,6 +40,8 @@ model Clinic {
   products      Product[]
   sales         Sale[]
   purchases     Purchase[]
+  expenses      Expense[]
+  cashClosures  CashClosure[]
   stockMoves    StockMovement[]
 }
 
@@ -64,6 +66,8 @@ model StaffUser {
   salesVoided  Sale[]            @relation("SaleVoidedBy")
   purchases    Purchase[]
   stockMoves   StockMovement[]
+  expenses     Expense[]
+  cashClosures CashClosure[]
 
   @@unique([clinicId, email])
 }
@@ -401,6 +405,7 @@ model Supplier {
   clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   products  Product[]
   purchases Purchase[]
+  expenses  Expense[]
 
   @@unique([clinicId, name])
 }
@@ -551,6 +556,7 @@ model Purchase {
   createdBy StaffUser?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
   items     PurchaseItem[]
   movements StockMovement[]
+  expenses  Expense[]
 
   @@unique([clinicId, number])
   @@index([clinicId, invoiceDate])
@@ -597,4 +603,54 @@ model StockMovement {
 
   @@index([productId, createdAt])
   @@index([clinicId, createdAt])
+}
+
+/// Egreso de caja (Fase 12). Los pagos a proveedores son egresos con `supplierId` (y `purchaseId` si saldan una compra).
+model Expense {
+  id          String   @id @default(cuid())
+  clinicId    String
+  amountCents Int
+  category    String // SUPPLIER | RENT | SALARIES | UTILITIES | TAXES | SUPPLIES | MAINTENANCE | MARKETING | OTHER
+  method      String // CASH | TRANSFER | DEBIT | CREDIT | MERCADOPAGO | OTHER
+  description String?
+  paidAt      DateTime @default(now())
+  supplierId  String?
+  purchaseId  String?
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  supplier  Supplier?  @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  purchase  Purchase?  @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  createdBy StaffUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, paidAt])
+  @@index([supplierId])
+  @@index([purchaseId])
+}
+
+/// Cierre de caja (arqueo). Efectivo esperado = fondo inicial + cobros en efectivo - egresos en efectivo desde el cierre anterior.
+model CashClosure {
+  id               String    @id @default(cuid())
+  clinicId         String
+  closedAt         DateTime  @default(now())
+  /// Cierre anterior (null si es el primero): los movimientos cuentan desde ahí.
+  periodStart      DateTime?
+  openingCents     Int // fondo con el que se abrió
+  cashIncomeCents  Int
+  cashExpenseCents Int
+  expectedCents    Int
+  countedCents     Int
+  differenceCents  Int // contado - esperado (negativo = faltante)
+  /// Resumen del turno por medio de pago (JSON).
+  summary          String?
+  note             String?
+  closedById       String?
+  createdAt        DateTime  @default(now())
+
+  clinic   Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  closedBy StaffUser? @relation(fields: [closedById], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, closedAt])
 }
