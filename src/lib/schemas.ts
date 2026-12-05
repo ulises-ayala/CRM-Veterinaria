@@ -66,6 +66,10 @@ export const ownerSchema = z.object({
   phone: optionalText(30),
   address: optionalText(150),
   notes: optionalText(1000),
+  referredByName: optionalText(80),
+  referredByClinic: optionalText(80),
+  referredByPhone: optionalText(30),
+  referredByEmail: optionalEmail,
 });
 
 export const petSchema = z.object({
@@ -76,10 +80,12 @@ export const petSchema = z.object({
   birthDate: optionalDateInput,
   neutered: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
   deceased: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
+  adopted: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
+  adoptedAt: optionalDateInput,
   color: optionalText(40),
   microchip: optionalText(30),
   notes: optionalText(1000),
-});
+}).transform((p) => ({ ...p, adoptedAt: p.adopted ? p.adoptedAt : null }));
 
 export const eventSchema = z.object({
   petId: z.string().min(1),

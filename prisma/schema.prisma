@@ -32,6 +32,9 @@ model Clinic {
   appointments  Appointment[]
   notifications Notification[]
   payments      Payment[]
+  attachments   EventAttachment[]
+  segments      ClientSegment[]
+  petTransfers  PetTransfer[]
 }
 
 model StaffUser {
@@ -44,28 +47,38 @@ model StaffUser {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinic       Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   events       Event[]
   appointments Appointment[]
   payments     Payment[]
+  attachments  EventAttachment[]
+  transfers    PetTransfer[]
 
   @@unique([clinicId, email])
 }
 
 model Owner {
-  id        String   @id @default(cuid())
-  clinicId  String
-  firstName String
-  lastName  String
-  dni       String?
-  email     String?
-  phone     String?
-  address   String?
-  notes     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String   @id @default(cuid())
+  clinicId         String
+  firstName        String
+  lastName         String
+  dni              String?
+  email            String?
+  phone            String?
+  address          String?
+  notes            String?
+  // "Derivado por": colega que derivó al cliente (va en el dueño: la derivación es de la relación con la clínica).
+  referredByName   String?
+  referredByClinic String?
+  referredByPhone  String?
+  referredByEmail  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  clinic        Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinic        Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  segments      OwnerSegment[]
+  transfersFrom PetTransfer[]     @relation("TransferFrom")
+  transfersTo   PetTransfer[]     @relation("TransferTo")
   pets          PetOwner[]
   notifications Notification[]
   loginTokens   OwnerLoginToken[]
@@ -88,19 +101,24 @@ model Pet {
   microchip String?
   photoUrl  String?
   deceased  Boolean   @default(false)
+  adopted   Boolean   @default(false)
+  adoptedAt DateTime?
   notes     String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  clinic       Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinic       Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   owners       PetOwner[]
   weights      WeightRecord[]
   events       Event[]
   reminders    Reminder[]
   appointments Appointment[]
   payments     Payment[]
+  attachments  EventAttachment[]
+  transfers    PetTransfer[]
 
   @@index([clinicId, name])
+  @@index([clinicId, species])
 }
 
 model PetOwner {
@@ -131,16 +149,16 @@ model WeightRecord {
 }
 
 model EventType {
-  id               String   @id @default(cuid())
-  clinicId         String
-  name             String
-  category         String // VACCINE | DEWORMING | CONSULT | SURGERY | GROOMING | CHECKUP | OTHER
-  species          String? // CSV de especies; null = todas
-  repeatEveryDays  Int?
-  color            String?
-  active           Boolean  @default(true)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id              String   @id @default(cuid())
+  clinicId        String
+  name            String
+  category        String // VACCINE | DEWORMING | CONSULT | SURGERY | GROOMING | CHECKUP | OTHER
+  species         String? // CSV de especies; null = todas
+  repeatEveryDays Int?
+  color           String?
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   events    Event[]
@@ -162,12 +180,13 @@ model Event {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  pet       Pet        @relation(fields: [petId], references: [id], onDelete: Cascade)
-  eventType EventType  @relation(fields: [eventTypeId], references: [id])
-  staffUser StaffUser? @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
-  generated Reminder[] @relation("ReminderSource")
-  resolved  Reminder[] @relation("ReminderResolvedBy")
+  clinic      Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet         Pet               @relation(fields: [petId], references: [id], onDelete: Cascade)
+  eventType   EventType         @relation(fields: [eventTypeId], references: [id])
+  staffUser   StaffUser?        @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  generated   Reminder[]        @relation("ReminderSource")
+  resolved    Reminder[]        @relation("ReminderResolvedBy")
+  attachments EventAttachment[]
 
   @@index([clinicId, petId, date])
 }
@@ -272,4 +291,73 @@ model Payment {
   @@index([clinicId, paidAt])
   @@index([ownerId])
   @@index([petId])
+}
+
+/// Archivo adjunto a una atención (foto, informe, video, audio). El binario vive en storage/attachments/<clinicId>/<storageKey>.
+model EventAttachment {
+  id          String   @id @default(cuid())
+  clinicId    String
+  eventId     String
+  petId       String
+  kind        String // IMAGE | DOCUMENT | VIDEO | AUDIO
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  storageKey  String
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  pet       Pet        @relation(fields: [petId], references: [id], onDelete: Cascade)
+  createdBy StaffUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([eventId])
+  @@index([clinicId, petId])
+}
+
+/// Segmento de clientes (etiqueta con color) propio de cada clínica.
+model ClientSegment {
+  id        String   @id @default(cuid())
+  clinicId  String
+  name      String
+  color     String   @default("#4aa8e8")
+  createdAt DateTime @default(now())
+
+  clinic Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  owners OwnerSegment[]
+
+  @@unique([clinicId, name])
+}
+
+model OwnerSegment {
+  ownerId   String
+  segmentId String
+
+  owner   Owner         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  segment ClientSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+
+  @@id([ownerId, segmentId])
+  @@index([segmentId])
+}
+
+/// Historial de transferencias de una mascota entre dueños.
+model PetTransfer {
+  id           String   @id @default(cuid())
+  clinicId     String
+  petId        String
+  fromOwnerId  String?
+  toOwnerId    String
+  keptPrevious Boolean  @default(false)
+  note         String?
+  createdById  String?
+  createdAt    DateTime @default(now())
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet       Pet        @relation(fields: [petId], references: [id], onDelete: Cascade)
+  fromOwner Owner?     @relation("TransferFrom", fields: [fromOwnerId], references: [id], onDelete: SetNull)
+  toOwner   Owner      @relation("TransferTo", fields: [toOwnerId], references: [id], onDelete: Cascade)
+  createdBy StaffUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([petId, createdAt])
 }

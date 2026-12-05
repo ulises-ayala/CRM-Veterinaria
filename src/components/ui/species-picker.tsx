@@ -1,27 +1,21 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { PawPrint } from "lucide-react";
 import { cn } from "@/lib/format";
 import { SPECIES, SPECIES_LABEL, type Species } from "@/lib/constants";
 import { SPECIES_ICON, speciesTone } from "./species";
 
-/**
- * Tiles grandes por especie (radiogroup accesible, flechas + Tab). Imagen opcional por especie
- * (`imageFor`, p. ej. de src/lib/assets.ts); sin imagen → ícono sobre el tono de la especie.
- */
+/** Tiles grandes por especie (radiogroup accesible, flechas + Tab): ícono sobre el tono de la especie. */
 export function SpeciesPicker({
   value,
   onChange,
-  imageFor,
   name,
   label = "Especie",
   className,
 }: {
   value: string | null | undefined;
   onChange: (v: Species) => void;
-  imageFor?: (species: Species) => string | null | undefined;
   name?: string;
   label?: string;
   className?: string;
@@ -46,7 +40,6 @@ export function SpeciesPicker({
       {SPECIES.map((s, i) => {
         const on = s === value;
         const Icon = SPECIES_ICON[s] ?? PawPrint;
-        const img = imageFor?.(s);
         return (
           <button
             key={s}
@@ -65,11 +58,7 @@ export function SpeciesPicker({
             )}
           >
             <span className={cn("relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[10px]", speciesTone(s))}>
-              {img ? (
-                <Image src={img} alt="" fill sizes="140px" className="object-cover" />
-              ) : (
-                <Icon className="size-9" aria-hidden />
-              )}
+              <Icon className="size-9 transition-transform duration-200 ease-snap group-hover:scale-110" aria-hidden />
             </span>
             <span className={cn("pb-0.5 text-[13px] font-semibold", on ? "text-ink" : "text-ink-2")}>{SPECIES_LABEL[s]}</span>
           </button>

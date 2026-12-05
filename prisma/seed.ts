@@ -1,8 +1,11 @@
 /* Seed de demo: Veterinaria San Roque. Todas las fechas son relativas a HOY. */
 import { PrismaClient, type Owner } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { rmSync } from "node:fs";
+import path from "node:path";
 import { addDays, todayDate, zonedInstant } from "../src/lib/dates";
 import { reminderMessage } from "../src/lib/messages";
+import { applyClinicalDemo } from "./clinical-demo";
 
 const db = new PrismaClient();
 
@@ -25,6 +28,10 @@ async function wipe(slug: string) {
   const clinic = await db.clinic.findUnique({ where: { slug } });
   if (!clinic) return;
   const where = { clinicId: clinic.id };
+  await db.eventAttachment.deleteMany({ where });
+  rmSync(path.join(process.cwd(), "storage", "attachments", clinic.id), { recursive: true, force: true });
+  await db.petTransfer.deleteMany({ where });
+  await db.clientSegment.deleteMany({ where });
   await db.payment.deleteMany({ where });
   await db.notification.deleteMany({ where });
   await db.reminder.deleteMany({ where });
@@ -382,6 +389,8 @@ async function main() {
     db.event.count({ where: { clinicId } }),
     db.reminder.count({ where: { clinicId } }),
   ]);
+  await applyClinicalDemo(db, clinicId, { staffId: vet.id });
+
   console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros.`);
 }
 

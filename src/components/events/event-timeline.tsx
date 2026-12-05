@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardCheck, FileText, HeartPulse, Scissors, Stethoscope, Syringe, Bug } from "lucide-react";
+import { ClipboardCheck, FileText, HeartPulse, Microscope, Scissors, Stethoscope, Syringe, Bug } from "lucide-react";
+import { EventStaffTools } from "@/components/events/event-staff-tools";
+import { Highlight } from "@/components/events/highlight";
+import type { AttachmentItem } from "@/components/attachments/attachment-gallery";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/format";
 
@@ -19,6 +22,8 @@ export interface TimelineItem {
   batch: string | null;
   weightLabel: string | null;
   staffName: string | null;
+  /** Adjuntos (solo se muestran en el panel). */
+  attachments?: AttachmentItem[];
 }
 
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -28,16 +33,29 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   SURGERY: HeartPulse,
   GROOMING: Scissors,
   CHECKUP: ClipboardCheck,
+  STUDY: Microscope,
   OTHER: FileText,
 };
 
 const INITIAL = 8;
 
 /** `lg` agranda títulos, metadatos y notas (portal del dueño). `md` es el render del panel. */
-export function EventTimeline({ items, size = "md" }: { items: TimelineItem[]; size?: "md" | "lg" }) {
+export function EventTimeline({
+  items,
+  size = "md",
+  staff,
+  highlight,
+}: {
+  items: TimelineItem[];
+  size?: "md" | "lg";
+  /** Panel: habilita adjuntar, editar y (según rol) borrar adjuntos. */
+  staff?: { canDelete: boolean };
+  /** Término buscado: marca coincidencias y muestra todo el historial. */
+  highlight?: string;
+}) {
   const lg = size === "lg";
   const [all, setAll] = React.useState(false);
-  const shown = all ? items : items.slice(0, INITIAL);
+  const shown = all || highlight ? items : items.slice(0, INITIAL);
   let lastYear: number | null = null;
 
   return (
@@ -70,16 +88,42 @@ export function EventTimeline({ items, size = "md" }: { items: TimelineItem[]; s
                   {i < shown.length - 1 && <span aria-hidden className="absolute top-9 -bottom-6 w-px bg-line" />}
                 </div>
                 <div className="min-w-0 flex-1 pb-1">
+                  {staff ? (
+                    <EventStaffTools
+                      eventId={e.id}
+                      typeName={e.typeName}
+                      notes={e.notes}
+                      batch={e.batch}
+                      showBatch={e.category === "VACCINE"}
+                      attachments={e.attachments ?? []}
+                      canDelete={staff.canDelete}
+                      highlight={highlight}
+                    >
                   <div className="flex flex-wrap items-baseline gap-x-2.5">
-                    <p className={cn("font-semibold leading-snug", lg && "text-[18px]")}>{e.typeName}</p>
+                    <p className={cn("font-semibold leading-snug", lg && "text-[18px]")}><Highlight text={e.typeName} term={highlight} /></p>
                     {e.weightLabel && <span className={cn("tnum rounded-full bg-sunken px-2 py-0.5 font-medium text-ink-2", lg ? "text-[14px]" : "text-xs")}>{e.weightLabel}</span>}
                   </div>
                   <p className={cn("mt-0.5 text-ink-3", lg ? "text-[15px]" : "text-[13px]")}>
                     <span className="tnum">{e.dateLabel}</span> · {e.relative}
-                    {e.staffName && <> · {e.staffName}</>}
-                    {e.batch && <> · Lote <span className="tnum">{e.batch}</span></>}
+                    {e.staffName && <> · <Highlight text={e.staffName} term={highlight} /></>}
+                    {e.batch && <> · Lote <span className="tnum"><Highlight text={e.batch} term={highlight} /></span></>}
                   </p>
-                  {e.notes && <p className={cn("mt-1.5 max-w-prose leading-relaxed text-ink-2", lg ? "text-[16px]" : "text-sm")}>{e.notes}</p>}
+                  {e.notes && <p className={cn("mt-1.5 max-w-prose whitespace-pre-line leading-relaxed text-ink-2", lg ? "text-[16px]" : "text-sm")}><Highlight text={e.notes} term={highlight} /></p>}
+                    </EventStaffTools>
+                  ) : (
+                    <>
+                  <div className="flex flex-wrap items-baseline gap-x-2.5">
+                    <p className={cn("font-semibold leading-snug", lg && "text-[18px]")}><Highlight text={e.typeName} term={highlight} /></p>
+                    {e.weightLabel && <span className={cn("tnum rounded-full bg-sunken px-2 py-0.5 font-medium text-ink-2", lg ? "text-[14px]" : "text-xs")}>{e.weightLabel}</span>}
+                  </div>
+                  <p className={cn("mt-0.5 text-ink-3", lg ? "text-[15px]" : "text-[13px]")}>
+                    <span className="tnum">{e.dateLabel}</span> · {e.relative}
+                    {e.staffName && <> · <Highlight text={e.staffName} term={highlight} /></>}
+                    {e.batch && <> · Lote <span className="tnum"><Highlight text={e.batch} term={highlight} /></span></>}
+                  </p>
+                  {e.notes && <p className={cn("mt-1.5 max-w-prose whitespace-pre-line leading-relaxed text-ink-2", lg ? "text-[16px]" : "text-sm")}><Highlight text={e.notes} term={highlight} /></p>}
+                    </>
+                  )}
                 </div>
               </li>
             </React.Fragment>

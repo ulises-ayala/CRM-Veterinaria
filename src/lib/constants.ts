@@ -38,6 +38,7 @@ export const EVENT_CATEGORIES = [
   "SURGERY",
   "GROOMING",
   "CHECKUP",
+  "STUDY",
   "OTHER",
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
@@ -48,6 +49,7 @@ export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = {
   SURGERY: "Cirugías",
   GROOMING: "Estética",
   CHECKUP: "Controles",
+  STUDY: "Estudios",
   OTHER: "Otros",
 };
 
@@ -110,3 +112,27 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
   MERCADOPAGO: "Mercado Pago",
   OTHER: "Otro",
 };
+
+// Adjuntos de la historia clínica
+export const ATTACHMENT_KINDS = ["IMAGE", "DOCUMENT", "VIDEO", "AUDIO"] as const;
+export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];
+export const ATTACHMENT_KIND_LABEL: Record<AttachmentKind, string> = {
+  IMAGE: "Imagen",
+  DOCUMENT: "Documento",
+  VIDEO: "Video",
+  AUDIO: "Audio",
+};
+const MB = 1024 * 1024;
+export const ATTACHMENT_MAX_BYTES: Record<AttachmentKind, number> = {
+  IMAGE: 15 * MB,
+  DOCUMENT: 20 * MB,
+  AUDIO: 20 * MB,
+  VIDEO: 100 * MB,
+};
+export const ATTACHMENTS_PER_EVENT_MAX = 20;
+/** Valor de `accept` para los selectores de archivos. */
+export const ATTACHMENT_ACCEPT =
+  "image/jpeg,image/png,image/webp,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.csv,video/mp4,video/quicktime,video/webm,audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm,.mp3,.m4a,.wav,.ogg";
+
+// Segmentos de clientes: paleta cerrada (evita colores arbitrarios desde el cliente)
+export const SEGMENT_COLORS = ["#4aa8e8", "#16a34a", "#d97706", "#dc2626", "#7c3aed", "#db2777", "#0d9488", "#64748b"] as const;

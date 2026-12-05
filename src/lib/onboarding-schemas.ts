@@ -81,6 +81,19 @@ export const petDraftSchema = z.object({
       return n;
     }),
   neutered: z.boolean(),
+  adopted: z.boolean().default(false),
+  adoptedAt: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const d = parseDateInput(v);
+      if (!d) {
+        ctx.addIssue({ code: "custom", message: "Fecha de adopción inválida" });
+        return z.NEVER;
+      }
+      return d;
+    }),
   photoUrl: optional(300).refine((v) => v === null || /^(https?:\/\/|\/)/.test(v), "Usá un enlace que empiece con https://"),
 });
 

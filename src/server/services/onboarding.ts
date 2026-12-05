@@ -135,6 +135,8 @@ export async function registerPetWithHealth(
         breed: petInput.breed,
         birthDate: petInput.birthDate,
         neutered: petInput.neutered,
+        adopted: petInput.adopted,
+        adoptedAt: petInput.adopted ? petInput.adoptedAt : null,
         photoUrl: petInput.photoUrl,
         owners: { create: { ownerId, isPrimary: true } },
       },

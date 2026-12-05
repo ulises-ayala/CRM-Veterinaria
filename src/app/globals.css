@@ -260,9 +260,15 @@ input, textarea, select {
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(4px); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Gráficos: el trazo se dibuja; con movimiento reducido solo aparece (opacidad). */
+.draw-in { stroke-dasharray: 1; animation: draw 900ms var(--ease-out) 120ms both; }
+.area-in { animation: fade-in 700ms var(--ease-out) 350ms both; }
 
 @media (prefers-reduced-motion: reduce) {
   .rise, .dialog-content, .dialog-overlay, .step-in, .step-in-back { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+  .draw-in { stroke-dasharray: none; animation: fade-in 500ms ease both; }
   .skeleton { animation: none; }
   * { scroll-behavior: auto !important; }
 }

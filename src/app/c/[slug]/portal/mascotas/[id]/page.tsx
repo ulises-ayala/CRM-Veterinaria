@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { CalendarClock, MessageCircle } from "lucide-react";
+import { CalendarClock, FileCheck2, MessageCircle } from "lucide-react";
 import { db } from "@/server/db";
 import { requireOwner } from "@/server/auth/owner-session";
 import { getOwnerPet } from "@/server/services/portal";
@@ -16,7 +16,7 @@ import { PetHero } from "@/components/portal/pet-hero";
 import { PetFacts } from "@/components/portal/pet-facts";
 import { PetNextCard } from "@/components/portal/pet-next-card";
 import { PetTabs } from "@/components/portal/pet-tabs";
-import { WeightChart, WeightDelta } from "@/components/pets/weight-chart";
+import { WeightChart } from "@/components/pets/weight-chart";
 import { EventTimeline, type TimelineItem } from "@/components/events/event-timeline";
 import { SEX_LABEL, SPECIES_LABEL, type Sex, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
@@ -64,7 +64,6 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
   }));
 
   const weightPoints = pet.weights.map((w) => ({ date: w.date.toISOString(), label: formatDate(w.date), kg: w.weightKg, note: w.note }));
-  const first = pet.weights[0];
   const last = pet.weights[pet.weights.length - 1];
   const prev = pet.weights.length > 1 ? pet.weights[pet.weights.length - 2] : undefined;
   const weightDeltaKg = last && prev ? Math.round((last.weightKg - prev.weightKg) * 100) / 100 : null;
@@ -173,9 +172,6 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
       {weightPoints.length > 0 && (last?.weightKg ?? 0) >= 0.1 && (
         <Section title="Peso" description={<span className="text-[15px]">{weightPoints.length > 1 ? "Cómo fue cambiando con el tiempo." : "Último pesaje."}</span>}>
           <WeightChart points={weightPoints} />
-          {first && last && first !== last && (
-            <WeightDelta className="mt-2" delta={last.weightKg - first.weightKg} since={formatDate(first.date)} />
-          )}
         </Section>
       )}
     </>
@@ -207,6 +203,19 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
       {status && <PetStatusPanel status={status} className="rise mt-3" />}
 
       {next}
+
+      <a
+        href={`/imprimir/portal/${slug}/mascotas/${pet.id}/vacunacion`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonClass("secondary", "lg", "rise mt-4 w-full !h-auto justify-start gap-3 !whitespace-normal !py-3.5 text-left")}
+      >
+        <FileCheck2 className="size-5 shrink-0 text-brand-700" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold">Certificado de vacunación</span>
+          <span className="block text-[13px] font-normal text-ink-3">Para viajes, guarderías y hoteles. Lo imprimís o lo guardás en PDF.</span>
+        </span>
+      </a>
 
       <div className="rise mt-6" style={{ ["--i" as string]: 2 }}>
         <PetTabs history={history} upcoming={upcoming} upcomingCount={pet.deceased ? 0 : upcomingCount} />

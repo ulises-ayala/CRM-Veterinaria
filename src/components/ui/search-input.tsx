@@ -6,11 +6,11 @@ import { Loader2, Search, X } from "lucide-react";
 import { cn } from "@/lib/format";
 
 /** Búsqueda instantánea: actualiza ?q= con debounce corto y deja que el server filtre. */
-export function SearchInput({ placeholder, className }: { placeholder: string; className?: string }) {
+export function SearchInput({ placeholder, className, param = "q", size = "md" }: { placeholder: string; className?: string; param?: string; size?: "md" | "sm" }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [value, setValue] = React.useState(params.get("q") ?? "");
+  const [value, setValue] = React.useState(params.get(param) ?? "");
   const [pending, startTransition] = React.useTransition();
   const first = React.useRef(true);
 
@@ -21,8 +21,8 @@ export function SearchInput({ placeholder, className }: { placeholder: string; c
     }
     const t = setTimeout(() => {
       const next = new URLSearchParams(params.toString());
-      if (value.trim()) next.set("q", value.trim());
-      else next.delete("q");
+      if (value.trim()) next.set(param, value.trim());
+      else next.delete(param);
       startTransition(() => router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false }));
     }, 180);
     return () => clearTimeout(t);
@@ -38,7 +38,7 @@ export function SearchInput({ placeholder, className }: { placeholder: string; c
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-11 w-full rounded-control border border-line-strong bg-surface pl-11 pr-10 text-[15px] transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3/60 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30 [&::-webkit-search-cancel-button]:hidden"
+        className={cn("w-full rounded-control border border-line-strong bg-surface pl-11 pr-10 text-[15px] transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3/60 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30 [&::-webkit-search-cancel-button]:hidden", size === "sm" ? "h-10" : "h-11")}
       />
       <div className="absolute right-3 top-1/2 -translate-y-1/2">
         {pending ? (

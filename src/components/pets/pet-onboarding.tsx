@@ -24,7 +24,6 @@ import { uploadPetPhotoAction } from "@/server/actions/pet-photos";
 import { recentOwnersAction, registerPetAction, searchOwnersAction } from "@/server/actions/onboarding";
 import type { OwnerHit, PlanItem } from "@/server/services/onboarding";
 import { suggestBreeds } from "./breeds";
-import { speciesImage } from "./species-images";
 
 const STEPS = ["Dueño", "Mascota", "Salud"];
 
@@ -106,6 +105,8 @@ function Wizard({
   const [name, setName] = React.useState("");
   const [sex, setSex] = React.useState<SexValue>("");
   const [neutered, setNeutered] = React.useState(false);
+  const [adopted, setAdopted] = React.useState(false);
+  const [adoptedAt, setAdoptedAt] = React.useState("");
   const [ageMode, setAgeMode] = React.useState<"approx" | "exact">("approx");
   const [years, setYears] = React.useState("");
   const [months, setMonths] = React.useState("");
@@ -202,6 +203,8 @@ function Wizard({
         breed,
         weightKg: weight,
         neutered,
+        adopted,
+        adoptedAt: adopted ? adoptedAt || undefined : undefined,
       });
       const e: Errors = r.success ? {} : issuesToErrors(r.error.issues);
       if (ageMode === "approx" && (Number(years) > 40 || Number(months) > 11)) e.birthDate = "Revisá la edad: hasta 40 años y 11 meses.";
@@ -240,6 +243,8 @@ function Wizard({
         breed,
         weightKg: weight,
         neutered,
+        adopted,
+        adoptedAt: adopted ? adoptedAt || undefined : undefined,
       },
       health: items.map((p) => ({ eventTypeId: p.id, date: health[p.id].date })),
     };
@@ -477,7 +482,7 @@ function Wizard({
 
               <div>
                 <p className="mb-2 text-[13px] font-medium text-ink-2">¿Qué especie es?</p>
-                <SpeciesPicker value={species} onChange={pickSpecies} imageFor={speciesImage} />
+                <SpeciesPicker value={species} onChange={pickSpecies} />
                 {errors.species && (
                   <p role="alert" className="mt-1.5 text-[13px] text-danger-ink">
                     {errors.species}
@@ -508,6 +513,16 @@ function Wizard({
                     <input type="checkbox" checked={neutered} onChange={(e) => setNeutered(e.target.checked)} className="size-5 rounded accent-brand-700" />
                     {sex === "FEMALE" ? "Castrada" : sex === "MALE" ? "Castrado" : "Castrado/a"}
                   </label>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+                    <input type="checkbox" checked={adopted} onChange={(e) => setAdopted(e.target.checked)} className="size-5 rounded accent-brand-700" />
+                    {sex === "FEMALE" ? "Adoptada" : sex === "MALE" ? "Adoptado" : "Adoptado/a"}
+                  </label>
+                  {adopted && (
+                    <label className="flex items-center gap-2 text-[13px] text-ink-2">
+                      <span>Desde</span>
+                      <Input type="date" value={adoptedAt} max={today} onChange={(e) => setAdoptedAt(e.target.value)} aria-label="Fecha de adopción (opcional)" className="tnum h-9 w-[9.5rem]" />
+                    </label>
+                  )}
                 </div>
                 {errors.sex && (
                   <p role="alert" className="mt-1.5 text-[13px] text-danger-ink">

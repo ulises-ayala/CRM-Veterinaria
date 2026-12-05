@@ -175,3 +175,64 @@ Cada fase termina con `npm run build` y `npm run lint` sin errores.
 
 ## 9. Futuro (no ahora)
 Postgres + deploy (Vercel/Railway), WhatsApp Business API, email real (Resend), subida de fotos a storage, facturación, historia clínica completa, alta self-service de nuevas clínicas, app móvil.
+
+## 10. Paridad con MyVete (diciembre 2026)
+
+Referencia: la propuesta pública de MyVete al Colegio de Veterinarios de la Provincia de Buenos Aires (mayo 2022) y su ficha en ComparaSoftware. El sitio myvete.com bloquea el acceso automatizado. Huella tiene que cubrir todo lo de MyVete y conservar lo propio (portal del dueño, avisos por WhatsApp, marca por clínica, análisis de cobros).
+
+### Ya cubierto
+Registro y búsqueda de clientes y pacientes · historia clínica en línea de tiempo · vacunas y desparasitaciones aplicadas y programadas con aviso automático · agenda de turnos con profesional · próximos controles desde la ficha · cobros con medios de pago y análisis · usuarios con roles · foto de la mascota · multi-dispositivo y nube.
+
+### Falta (por fase)
+- **Fase 10 — Historia clínica completa**
+  - adjuntos multimedia (imágenes, video, audio y documentos) en cada atención y estudios con informes adjuntos;
+  - búsqueda de palabras en el historial;
+  - fichas imprimibles: ficha clínica, certificado de vacunación y certificado de desparasitación;
+  - dictado por voz;
+  - datos del paciente (adoptado) y del cliente (segmentos, derivado por colega con contacto);
+  - transferir mascota a otro dueño;
+  - búsqueda avanzada de pacientes.
+- **Fase 11 — Catálogo, ventas, compras y stock**
+  - productos y servicios con código, código de barras, precio, costo, descuento, stock mínimo y máximo, proveedor, precio fraccionable o abierto, y rubros;
+  - ventas a cliente o consumidor final, con descuentos, varios medios de pago por comprobante, descuento automático de stock, historial de comprobantes y vendedor/comisiones;
+  - comanda desde la consulta, que el mostrador cobra;
+  - preventa;
+  - compras por proveedor, que actualizan costo, margen, precio y stock;
+  - movimientos de stock, kardex y stock valorizado;
+  - lector de código de barras;
+  - alertas de stock bajo.
+- **Fase 12 — Caja y cuentas corrientes**
+  - ingresos y egresos por concepto;
+  - cuenta corriente de clientes (deuda y pagos) y de proveedores;
+  - posición económica (caja + deuda de clientes − deuda con proveedores);
+  - ranking de deudores.
+- **Fase 13 — Turnos y sala de espera**
+  - tipos de servicio;
+  - agenda por profesional y vista global;
+  - aviso automático antes del turno;
+  - cola de espera por servicio (consulta, baño, peluquería, radiología…), con comunicación entre mostrador y profesional.
+- **Fase 14 — Internación y guardería**
+  - estadías con período y evolución clínica;
+  - productos y servicios aplicados, con cargo a la cuenta del cliente;
+  - epicrisis o informe de alta, imprimible y enviable por email.
+- **Fase 15 — Estadísticas, reportes y BI**
+  - **Indicadores:**
+    - clientes, pacientes y visitas (totales, por zona y evolución anual);
+    - vacunas y desparasitaciones (aplicadas, vencidas y ranking de vencidos);
+    - ventas y productos más vendidos.
+  - **Reportes:**
+    - bitácora de visitas;
+    - clientes sin actividad;
+    - deuda de clientes;
+    - ventas por rubro;
+    - vencidos.
+  - **Cubos de análisis** (tabla dinámica simple).
+- **Fase 16 — Extras**
+  - asistente de voz que lee la agenda y la historia;
+  - ayuda en la app;
+  - canal SMS (además de WhatsApp y email);
+  - sucursales;
+  - backups automáticos;
+  - cuota de almacenamiento.
+
+MyVete aclara que sus ventas no emiten ticket fiscal. La factura electrónica AFIP/ARCA queda como mejora posible, no como paridad.

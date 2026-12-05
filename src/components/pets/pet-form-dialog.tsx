@@ -23,6 +23,8 @@ export interface PetFormValues {
   birthDate: string | null; // yyyy-MM-dd
   neutered: boolean;
   deceased: boolean;
+  adopted: boolean;
+  adoptedAt: string | null; // yyyy-MM-dd
   color: string | null;
   microchip: string | null;
   notes: string | null;
@@ -49,6 +51,7 @@ export function PetFormDialog({
   };
   const [pending, startTransition] = React.useTransition();
   const [errors, setErrors] = React.useState<FieldErrors>({});
+  const [adopted, setAdopted] = React.useState(pet.adopted);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -109,9 +112,17 @@ export function PetFormDialog({
                 <input type="checkbox" name="neutered" defaultChecked={pet.neutered} className="size-5 rounded accent-brand-700" /> Castrado/a
               </label>
               <label className="flex items-center gap-2.5 text-sm font-medium">
+                <input type="checkbox" name="adopted" checked={adopted} onChange={(e) => setAdopted(e.target.checked)} className="size-5 rounded accent-brand-700" /> Adoptado/a
+              </label>
+              <label className="flex items-center gap-2.5 text-sm font-medium">
                 <input type="checkbox" name="deceased" defaultChecked={pet.deceased} className="size-5 rounded accent-brand-700" /> Fallecido/a
               </label>
             </div>
+            {adopted && (
+              <Field label="Fecha de adopción" htmlFor="p-adopted-at" error={errors.adoptedAt?.[0]} hint="Opcional.">
+                <Input id="p-adopted-at" name="adoptedAt" type="date" defaultValue={pet.adoptedAt ?? ""} className="tnum" />
+              </Field>
+            )}
             <Field label="Notas" htmlFor="p-notes" error={errors.notes?.[0]}>
               <Textarea id="p-notes" name="notes" placeholder="Alergias, carácter, alimentación…" defaultValue={pet.notes ?? ""} />
             </Field>

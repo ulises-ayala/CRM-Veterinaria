@@ -112,3 +112,15 @@ export async function applyEvent(tx: Prisma.TransactionClient, input: CreateEven
     return { event, nextReminder, closedReminders, weightRecord };
   }
 }
+
+export interface UpdateEventInput {
+  notes: string | null;
+  batch: string | null;
+}
+
+/** Edita las notas y el lote de una atención (la fecha y el tipo no se tocan: ya generaron recordatorios y peso). */
+export async function updateEventDetails(db: PrismaClient, clinicId: string, id: string, input: UpdateEventInput) {
+  const ev = await db.event.findFirst({ where: { id, clinicId } });
+  if (!ev) throw new DomainError("La atención no existe.");
+  return db.event.update({ where: { id }, data: { notes: input.notes || null, batch: input.batch || null } });
+}

@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BellRing, CalendarDays, Wallet, ChevronLeft, History, MessageCircle, Mars, Scale, ScrollText, Venus } from "lucide-react";
+import { BellRing, CalendarDays, Wallet, ChevronLeft, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
 import { getPetDetail } from "@/server/services/pets";
 import { Badge } from "@/components/ui/badge";
+import { SearchInput } from "@/components/ui/search-input";
+import { PetDocumentsMenu } from "@/components/pets/pet-documents-menu";
+import { eventMatches } from "@/lib/history-search";
+import { listPetTransfers } from "@/server/services/transfers";
+import { formatBytes } from "@/lib/file-type";
 import { PetPhotoMenu } from "@/components/pets/pet-photo-picker";
 import { Section } from "@/components/ui/section";
 import { SPECIES_TONE } from "@/components/ui/species";
 import { buttonClass } from "@/components/ui/button";
 import { PetActionsMenu } from "@/components/pets/pet-form-dialog";
 import { PetOwnersCard } from "@/components/pets/pet-owners-card";
-import { WeightChart, WeightDelta } from "@/components/pets/weight-chart";
+import { WeightChart } from "@/components/pets/weight-chart";
 import { EventTimeline, type TimelineItem } from "@/components/events/event-timeline";
 import { RegisterEventDialog } from "@/components/events/register-event-dialog";
 import { ReminderRow, type ReminderRowData } from "@/components/reminders/reminder-row";
@@ -29,7 +34,7 @@ import { NewAppointmentButton } from "@/components/agenda/appointment-form";
 import { APPT_TONE } from "@/lib/appointments";
 import { APPOINTMENT_STATUS_LABEL, SEX_LABEL, SPECIES_LABEL, type AppointmentStatus, type Sex, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
-import { formatDate, formatDateTime, relativeDays, todayDate, toDateInput } from "@/lib/dates";
+import { formatDate, formatDateTime, relativeDays, toDateOnly, todayDate, toDateInput } from "@/lib/dates";
 import { formatWeight, fullName, whatsappLink, cn } from "@/lib/format";
 import { reminderUrgency } from "@/lib/reminders";
 import { reminderMessage } from "@/lib/messages";
@@ -43,21 +48,23 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: pet?.name ?? "Mascota" };
 }
 
-export default async function PetPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PetPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ hq?: string }> }) {
   const { clinicId, clinic, user } = await requireStaff();
   const { id } = await params;
+  const hq = ((await searchParams).hq ?? "").trim().slice(0, 80);
   const pet = await getPetDetail(db, clinicId, id);
   if (!pet) notFound();
 
   const today = todayDate(clinic.timezone);
   const todayInput = toDateInput(today);
 
-  const [staff, notifications, allTypes, allOwners, payments] = await Promise.all([
+  const [staff, notifications, allTypes, allOwners, payments, transfers] = await Promise.all([
     db.staffUser.findMany({ where: { clinicId, role: { in: ["ADMIN", "VET"] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     listPetNotifications(db, clinicId, pet.id),
     db.eventType.findMany({ where: { clinicId, active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
     db.owner.findMany({ where: { clinicId }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }] }),
     petPaymentsSummary(db, clinicId, pet.id, 5),
+    listPetTransfers(db, clinicId, pet.id),
   ]);
   const types = allTypes.filter((t) => !t.species || t.species.split(",").includes(pet.species));
   const linked = new Set(pet.owners.map((o) => o.ownerId));
@@ -66,10 +73,9 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
   const primary = pet.owners[0]?.owner;
   const age = ageLabel(pet.birthDate, today);
   const lastWeight = pet.weights[pet.weights.length - 1];
-  const prevWeight = pet.weights[pet.weights.length - 2];
   const tone = SPECIES_TONE[pet.species] ?? SPECIES_TONE.OTHER;
 
-  const timeline: TimelineItem[] = pet.events.map((e) => ({
+  const allTimeline: TimelineItem[] = pet.events.map((e) => ({
     id: e.id,
     typeName: e.eventType.name,
     category: e.eventType.category,
@@ -83,7 +89,11 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
     batch: e.batch,
     weightLabel: e.weightKg != null ? formatWeight(e.weightKg) : null,
     staffName: e.staffUser?.name ?? null,
+    attachments: e.attachments.map((a) => ({ id: a.id, kind: a.kind, fileName: a.fileName, sizeLabel: formatBytes(a.sizeBytes) })),
   }));
+  const timeline = hq
+    ? allTimeline.filter((e) => eventMatches({ typeName: e.typeName, notes: e.notes, batch: e.batch, staffName: e.staffName, attachmentNames: (e.attachments ?? []).map((a) => a.fileName) }, hq))
+    : allTimeline;
 
   const open = pet.reminders.filter((r) => r.status === "PENDING" || r.status === "NOTIFIED");
   const closed = pet.reminders.filter((r) => r.status === "DONE" || r.status === "CANCELLED");
@@ -139,6 +149,11 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
                 {SEX_LABEL[pet.sex as Sex]}
                 {pet.neutered && (pet.sex === "FEMALE" ? " · Castrada" : " · Castrado")}
               </Badge>
+              {pet.adopted && (
+                <Badge tone="neutral" className="bg-white/55 text-ink">
+                  <HeartHandshake className="size-3" aria-hidden /> {pet.sex === "FEMALE" ? "Adoptada" : "Adoptado"}{pet.adoptedAt && ` el ${formatDate(pet.adoptedAt)}`}
+                </Badge>
+              )}
               {pet.deceased && <Badge tone="neutral" className="bg-white/55 text-ink">En el recuerdo</Badge>}
             </div>
             <h1 className="mt-3 break-words text-[48px] leading-[0.95] sm:text-[64px]">{pet.name}</h1>
@@ -183,8 +198,9 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
             <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden /> Avisar por WhatsApp
           </a>
         )}
+        <PetDocumentsMenu petId={pet.id} />
         <PetActionsMenu
-          pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}
+          pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, adopted: pet.adopted, adoptedAt: pet.adoptedAt ? toDateInput(pet.adoptedAt) : null, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}
           canDelete={can(user.role, "delete")}
           deleteAction={deletePetAction.bind(null, pet.id)}
         />
@@ -200,14 +216,28 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
         <Section
           className="rise lg:col-start-1 lg:row-start-1"
           title="Línea de tiempo"
-          description={`${timeline.length} ${timeline.length === 1 ? "evento" : "eventos"} en el historial`}
+          description={`${allTimeline.length} ${allTimeline.length === 1 ? "evento" : "eventos"} en el historial`}
         >
-          {timeline.length === 0 ? (
+          {allTimeline.length > 0 && (
+            <div className="mb-6">
+              <SearchInput param="hq" size="sm" placeholder="Buscar en la historia clínica: notas, estudios, adjuntos…" />
+              {hq && (
+                <p role="status" className="mt-2.5 text-[13px] text-ink-2">
+                  <span className="tnum font-semibold">{timeline.length}</span> {timeline.length === 1 ? "atención contiene" : "atenciones contienen"} <span className="font-semibold">“{hq}”</span>
+                </p>
+              )}
+            </div>
+          )}
+          {allTimeline.length === 0 ? (
             <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-5 text-sm text-ink-2">
               <History className="size-5 shrink-0 text-ink-3" aria-hidden /> Registrá la primera vacuna o consulta de {pet.name} y arranca su historia.
             </p>
+          ) : timeline.length === 0 ? (
+            <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-5 text-sm text-ink-2">
+              <SearchX className="size-5 shrink-0 text-ink-3" aria-hidden /> Ninguna atención de {pet.name} contiene “{hq}”. Probá con otra palabra o con menos letras.
+            </p>
           ) : (
-            <EventTimeline items={timeline} />
+            <EventTimeline items={timeline} staff={{ canDelete: can(user.role, "delete") }} highlight={hq || undefined} />
           )}
         </Section>
 
@@ -252,12 +282,6 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
           <Section
             className="rise"
             title="Peso"
-            action={lastWeight ? (
-              <div className="text-right">
-                <p className="tnum font-display text-[26px] font-semibold leading-none">{formatWeight(lastWeight.weightKg)}</p>
-                {prevWeight && <WeightDelta className="mt-1" delta={lastWeight.weightKg - prevWeight.weightKg} since={formatDate(prevWeight.date)} />}
-              </div>
-            ) : undefined}
           >
             {weightPoints.length === 0 ? (
               <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
@@ -274,6 +298,15 @@ export default async function PetPage({ params }: { params: Promise<{ id: string
               petName={pet.name}
               owners={pet.owners.map((o) => ({ id: o.ownerId, name: fullName(o.owner), phone: o.owner.phone, isPrimary: o.isPrimary }))}
               candidates={candidates}
+              transferCandidates={allOwners.filter((o) => o.id !== primary?.id).map((o) => ({ value: o.id, label: fullName(o), hint: o.dni ? `DNI ${o.dni}` : undefined }))}
+              transfers={transfers.map((t) => ({
+                id: t.id,
+                dateLabel: formatDate(toDateOnly(t.createdAt, clinic.timezone)),
+                from: t.fromOwner ? fullName(t.fromOwner) : null,
+                to: fullName(t.toOwner),
+                kept: t.keptPrevious,
+                note: t.note,
+              }))}
             />
           </Section>
 

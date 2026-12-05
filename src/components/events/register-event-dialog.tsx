@@ -6,7 +6,10 @@ import { CalendarCheck2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
+import { DictationTextarea } from "@/components/ui/dictation-textarea";
+import { AttachmentDropzone } from "@/components/attachments/attachment-dropzone";
+import { useAttachmentQueue } from "@/components/attachments/use-attachment-queue";
 import { createEventAction } from "@/server/actions/pets";
 import { EVENT_CATEGORIES, EVENT_CATEGORY_LABEL } from "@/lib/constants";
 import type { FieldErrors } from "@/lib/schemas";
@@ -79,6 +82,7 @@ export function RegisterEventDialog({
   const [errors, setErrors] = React.useState<FieldErrors>({});
   const [typeId, setTypeId] = React.useState(defaultTypeId ?? types[0]?.id ?? "");
   const [date, setDate] = React.useState(today);
+  const queue = useAttachmentQueue();
   const type = types.find((t) => t.id === typeId);
   const next = type?.repeatEveryDays ? addDaysLabel(date, type.repeatEveryDays) : null;
 
@@ -91,6 +95,16 @@ export function RegisterEventDialog({
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         return void toast.error(res.error);
+      }
+      // Adjuntos: la atención ya existe, así que se suben ahora (con progreso) y recién después se cierra.
+      if (queue.items.length > 0) {
+        const up = await queue.upload(res.eventId);
+        if (up.failed) {
+          toast.error(`${res.typeName} quedó registrada, pero ${up.failed === 1 ? "un archivo no se pudo subir" : `${up.failed} archivos no se pudieron subir`}.`, {
+            description: "Podés adjuntarlos de nuevo desde la atención en la línea de tiempo.",
+            duration: 8000,
+          });
+        }
       }
       const extra = [
         res.closedCount > 0 ? "Se cerró el recordatorio anterior." : null,
@@ -105,6 +119,7 @@ export function RegisterEventDialog({
       } else {
         toast.success(`${res.typeName} registrada`, { description: [`Quedó en el historial de ${petName}.`, ...extra].join(" ") });
       }
+      queue.clear();
       setOpen(false);
       setErrors({});
       setDate(today);
@@ -115,7 +130,7 @@ export function RegisterEventDialog({
   const grouped = EVENT_CATEGORIES.map((c) => ({ c, items: types.filter((t) => t.category === c) })).filter((g) => g.items.length);
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setErrors({}); }}>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setErrors({}); queue.clear(); } }}>
       {!hideTrigger && (
         <DialogTrigger asChild>
           <Button size={size}>
@@ -167,8 +182,12 @@ export function RegisterEventDialog({
               </Field>
             )}
             <Field label="Notas" htmlFor="ev-notes" error={errors.notes?.[0]}>
-              <Textarea id="ev-notes" name="notes" defaultValue={defaultNotes} placeholder="Observaciones, dosis, reacciones…" />
+              <DictationTextarea id="ev-notes" name="notes" defaultValue={defaultNotes} rows={4} placeholder="Observaciones, dosis, reacciones…" aria-invalid={!!errors.notes} />
             </Field>
+            <div>
+              <p className="mb-1.5 text-[13px] font-medium text-ink-2">Adjuntos <span className="font-normal text-ink-3">(opcional)</span></p>
+              <AttachmentDropzone compact items={queue.items} onAdd={queue.add} onRemove={queue.remove} disabled={pending} />
+            </div>
           </DialogBody>
           <DialogFooter>
             <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>

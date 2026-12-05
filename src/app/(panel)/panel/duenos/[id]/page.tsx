@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileText, Wallet, IdCard, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Building2, ChevronLeft, FileText, Wallet, IdCard, Mail, MapPin, MessageCircle, Phone, Stethoscope } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
-import { getOwner } from "@/server/services/owners";
+import { getOwner, listSegments } from "@/server/services/owners";
+import { SegmentTag } from "@/components/owners/segment-tag";
 import { getHealthPlan } from "@/server/services/onboarding";
 import { PersonAvatar } from "@/components/ui/avatar";
 import { Section } from "@/components/ui/section";
@@ -41,7 +42,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   if (!owner) notFound();
   const today = todayDate(clinic.timezone);
   const name = fullName(owner);
-  const [notifications, plan, spent] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id)]);
+  const [notifications, plan, spent, segments] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id), listSegments(db, clinicId)]);
   const wa = whatsappLink(owner.phone, `Hola ${owner.firstName}, te escribimos de ${clinic.name}.`);
 
   const contact = [
@@ -50,6 +51,14 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
     { icon: IdCard, label: "DNI", value: owner.dni },
     { icon: MapPin, label: "Dirección", value: owner.address },
   ];
+
+  const referral = [
+    { icon: Stethoscope, label: "Profesional", value: owner.referredByName },
+    { icon: Building2, label: "Clínica", value: owner.referredByClinic },
+    { icon: Phone, label: "Teléfono", value: owner.referredByPhone },
+    { icon: Mail, label: "Email", value: owner.referredByEmail },
+  ];
+  const hasReferral = referral.some((r) => r.value);
 
   const addPet = (
     <NewPetLauncher
@@ -72,6 +81,11 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
           <div className="min-w-0">
             <h1 className="break-words text-[40px] leading-[0.95] sm:text-[52px]">{name}</h1>
             <p className="mt-2 text-sm text-ink-3">Cliente de {clinic.name}</p>
+            {owner.segments.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Segmentos">
+                {owner.segments.map(({ segment }) => <li key={segment.id}><SegmentTag name={segment.name} color={segment.color} /></li>)}
+              </ul>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
@@ -85,7 +99,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             today={toDateInput(today)}
             defaults={{ client: { key: `o:${owner.id}`, kind: "owner", petId: null, ownerId: owner.id, label: name } }}
           />
-          <EditOwnerButton owner={{ id: owner.id, firstName: owner.firstName, lastName: owner.lastName, dni: owner.dni, email: owner.email, phone: owner.phone, address: owner.address, notes: owner.notes }} />
+          <EditOwnerButton owner={{ id: owner.id, firstName: owner.firstName, lastName: owner.lastName, dni: owner.dni, email: owner.email, phone: owner.phone, address: owner.address, notes: owner.notes, referredByName: owner.referredByName, referredByClinic: owner.referredByClinic, referredByPhone: owner.referredByPhone, referredByEmail: owner.referredByEmail, segmentIds: owner.segments.map((s) => s.segmentId) }} segments={segments} />
           {can(user.role, "delete") && (
             <DeleteButton
               action={deleteOwnerAction.bind(null, owner.id)}
@@ -146,6 +160,22 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
               </div>
             )}
           </Section>
+
+          {hasReferral && (
+            <Section className="rise" title="Derivado por">
+              <dl className="space-y-3.5">
+                {referral.map(({ icon: Icon, label, value }) => value && (
+                  <div key={label} className="flex items-start gap-3">
+                    <Icon className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
+                    <div className="min-w-0">
+                      <dt className="text-xs text-ink-3">{label}</dt>
+                      <dd className="tnum break-words text-[15px]">{value}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+          )}
 
           <Section className="rise" title="Cobros">
             {spent.count === 0 ? (

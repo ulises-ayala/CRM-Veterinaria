@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Plus, Star, X } from "lucide-react";
+import { ArrowRightLeft, History, Plus, Star, X } from "lucide-react";
+import { TransferPetDialog } from "@/components/pets/transfer-pet-dialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/components/ui/avatar";
@@ -18,8 +19,34 @@ export interface PetOwnerRow {
   isPrimary: boolean;
 }
 
-export function PetOwnersCard({ petId, petName, owners, candidates }: { petId: string; petName: string; owners: PetOwnerRow[]; candidates: SearchOption[] }) {
+export interface TransferRow {
+  id: string;
+  dateLabel: string;
+  from: string | null;
+  to: string;
+  kept: boolean;
+  note: string | null;
+}
+
+export function PetOwnersCard({
+  petId,
+  petName,
+  owners,
+  candidates,
+  transferCandidates,
+  transfers = [],
+}: {
+  petId: string;
+  petName: string;
+  owners: PetOwnerRow[];
+  candidates: SearchOption[];
+  /** Todos los dueños salvo el principal actual (un co-dueño se puede ascender). */
+  transferCandidates: SearchOption[];
+  transfers?: TransferRow[];
+}) {
   const [open, setOpen] = React.useState(false);
+  const [transfer, setTransfer] = React.useState(false);
+  const primary = owners.find((o) => o.isPrimary) ?? owners[0];
   const [pending, startTransition] = React.useTransition();
 
   function add(e: React.FormEvent<HTMLFormElement>) {
@@ -78,9 +105,40 @@ export function PetOwnersCard({ petId, petName, owners, candidates }: { petId: s
           </li>
         ))}
       </ul>
-      <Button variant="ghost" size="sm" className="mt-2 -ml-2" onClick={() => setOpen(true)}>
-        <Plus className="size-3.5" aria-hidden /> Agregar dueño
-      </Button>
+      <div className="mt-2 -ml-2 flex flex-wrap items-center gap-1">
+        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+          <Plus className="size-3.5" aria-hidden /> Agregar dueño
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setTransfer(true)}>
+          <ArrowRightLeft className="size-3.5" aria-hidden /> Transferir mascota
+        </Button>
+      </div>
+
+      {transfers.length > 0 && (
+        <details className="group mt-2">
+          <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-[13px] font-medium text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+            <History className="size-3.5" aria-hidden /> Historial de transferencias ({transfers.length})
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {transfers.map((t) => (
+              <li key={t.id} className="text-[13px] leading-snug text-ink-2">
+                <span className="tnum font-medium text-ink">{t.dateLabel}</span> · {t.from ? <>de {t.from} a {t.to}</> : <>a {t.to}</>}
+                {t.kept && <span className="text-ink-3"> (el anterior siguió como co-dueño)</span>}
+                {t.note && <span className="block text-ink-3">{t.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <TransferPetDialog
+        petId={petId}
+        petName={petName}
+        currentOwnerName={primary?.name ?? null}
+        candidates={transferCandidates}
+        open={transfer}
+        onOpenChange={setTransfer}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="Agregar otro dueño" description={`Para ${petName}. Pueden ser varias personas de la misma familia.`} className="max-w-[440px]">

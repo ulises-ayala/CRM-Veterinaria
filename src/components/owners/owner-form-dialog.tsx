@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { createOwnerAction, updateOwnerAction } from "@/server/actions/owners";
+import { SegmentPicker, type SegmentOption } from "@/components/owners/segment-picker";
 import type { FieldErrors } from "@/lib/schemas";
 
 export interface OwnerFormValues {
@@ -19,9 +20,14 @@ export interface OwnerFormValues {
   phone: string | null;
   address: string | null;
   notes: string | null;
+  referredByName: string | null;
+  referredByClinic: string | null;
+  referredByPhone: string | null;
+  referredByEmail: string | null;
+  segmentIds: string[];
 }
 
-export function OwnerFormDialog({ owner, trigger }: { owner?: OwnerFormValues; trigger?: React.ReactNode }) {
+export function OwnerFormDialog({ owner, trigger, segments = [] }: { owner?: OwnerFormValues; trigger?: React.ReactNode; segments?: SegmentOption[] }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
@@ -88,6 +94,27 @@ export function OwnerFormDialog({ owner, trigger }: { owner?: OwnerFormValues; t
             <Field label="Notas" htmlFor="o-notes" error={errors.notes?.[0]}>
               <Textarea id="o-notes" name="notes" placeholder="Ej: prefiere que le escriban por la tarde" defaultValue={owner?.notes ?? ""} />
             </Field>
+            <div>
+              <p className="mb-1.5 text-[13px] font-medium text-ink-2">Segmentos</p>
+              <SegmentPicker segments={segments} defaultSelected={owner?.segmentIds ?? []} />
+            </div>
+            <fieldset className="space-y-3 rounded-card border border-line p-4">
+              <legend className="px-1.5 text-[13px] font-semibold text-ink-2">Derivado por <span className="font-normal text-ink-3">(colega que lo recomendó)</span></legend>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Profesional" htmlFor="o-ref-name" error={errors.referredByName?.[0]}>
+                  <Input id="o-ref-name" name="referredByName" placeholder="Dra. Gómez" defaultValue={owner?.referredByName ?? ""} />
+                </Field>
+                <Field label="Clínica" htmlFor="o-ref-clinic" error={errors.referredByClinic?.[0]}>
+                  <Input id="o-ref-clinic" name="referredByClinic" placeholder="Vet del Sur" defaultValue={owner?.referredByClinic ?? ""} />
+                </Field>
+                <Field label="Teléfono" htmlFor="o-ref-phone" error={errors.referredByPhone?.[0]}>
+                  <Input id="o-ref-phone" name="referredByPhone" type="tel" inputMode="tel" defaultValue={owner?.referredByPhone ?? ""} />
+                </Field>
+                <Field label="Email" htmlFor="o-ref-email" error={errors.referredByEmail?.[0]}>
+                  <Input id="o-ref-email" name="referredByEmail" type="email" defaultValue={owner?.referredByEmail ?? ""} aria-invalid={!!errors.referredByEmail} />
+                </Field>
+              </div>
+            </fieldset>
           </DialogBody>
           <DialogFooter>
             <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
@@ -99,10 +126,11 @@ export function OwnerFormDialog({ owner, trigger }: { owner?: OwnerFormValues; t
   );
 }
 
-export function EditOwnerButton({ owner }: { owner: OwnerFormValues }) {
+export function EditOwnerButton({ owner, segments }: { owner: OwnerFormValues; segments: SegmentOption[] }) {
   return (
     <OwnerFormDialog
       owner={owner}
+      segments={segments}
       trigger={
         <Button variant="secondary" size="sm">
           <Pencil className="size-3.5" aria-hidden /> Editar

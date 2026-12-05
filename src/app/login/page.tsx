@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { STAFF_COOKIE, readSession } from "@/server/auth/session";
+import { db } from "@/server/db";
 import { LoginForm } from "./login-form";
 import { HuellaWordmark } from "@/components/ui/logo";
 import { PetPhoto } from "@/components/ui/pet-photo";
@@ -13,7 +14,12 @@ export const metadata: Metadata = { title: "Ingresar" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const session = await readSession(STAFF_COOKIE);
-  if (session?.typ === "staff") redirect("/panel");
+  // Solo saltea el login si el usuario de la sesión sigue existiendo (p. ej. tras regenerar la base
+  // queda una cookie válida de un usuario borrado y el panel la rechaza: sin esto, entra en un bucle).
+  if (session?.typ === "staff") {
+    const user = await db.staffUser.findFirst({ where: { id: session.sub, clinicId: session.clinicId }, select: { id: true } });
+    if (user) redirect("/panel");
+  }
   const { next } = await searchParams;
   const demo = process.env.DEMO_MODE === "true";
 
