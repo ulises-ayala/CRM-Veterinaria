@@ -3,12 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
 import {
   Bell,
   Boxes,
   CalendarDays,
   CalendarPlus,
   ClipboardPlus,
+  DoorOpen,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,7 +32,7 @@ import { HuellaMark } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav";
 import { CommandPalette, type PaletteMode } from "./command-palette";
 
-const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings, cart: ShoppingCart, boxes: Boxes };
+const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings, cart: ShoppingCart, boxes: Boxes, door: DoorOpen };
 
 /** Menú "+ Nuevo": cada opción navega a su página con ?nuevo=1 (los flujos los conecta cada pantalla). */
 const NEW_ITEMS = [
@@ -53,12 +55,13 @@ interface ShellProps {
   canInventory: boolean;
   overdueCount: number;
   pendingSalesCount: number;
+  waitingCount: number;
   dateLabel: string;
   logoutAction: () => Promise<void>;
   children: React.ReactNode;
 }
 
-function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; overdueCount: number; pendingSalesCount: number; onNavigate?: () => void }) {
+function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, waitingCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; overdueCount: number; pendingSalesCount: number; waitingCount: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-0.5">
@@ -85,6 +88,14 @@ function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, onNav
                 aria-label={`${pendingSalesCount} pendientes de cobro`}
               >
                 {pendingSalesCount}
+              </span>
+            )}
+            {item.icon === "door" && waitingCount > 0 && (
+              <span
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-ink"
+                aria-label={`${waitingCount} en espera`}
+              >
+                {waitingCount}
               </span>
             )}
             {item.icon === "bell" && overdueCount > 0 && (
@@ -119,7 +130,7 @@ function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { on
           <span className="mt-0.5 block text-xs text-night-fg-2">Panel de gestión</span>
         </span>
       </Link>
-      <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} onNavigate={props.onNavigate} />
+      <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} waitingCount={props.waitingCount} onNavigate={props.onNavigate} />
       <div className="mt-auto">
         <div className="rounded-card bg-night-2 p-3">
           <div className="flex items-center gap-3">
@@ -154,8 +165,62 @@ function isTyping(t: EventTarget | null) {
   return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.getAttribute?.("role") === "combobox";
 }
 
+interface SalaSummary {
+  waiting: number;
+  unread: { ticketId: string; count: number; petName: string; author: string; body: string; mine: boolean }[];
+}
+
+/**
+ * Sala de espera "en vivo": cada ~10 s (solo con la pestaña visible) trae cuántos esperan y los mensajes
+ * sin leer. Actualiza la insignia del menú y avisa con un toast cuando llega un mensaje nuevo para vos.
+ */
+function useSalaWatcher(initialWaiting: number) {
+  const router = useRouter();
+  const [waiting, setWaiting] = React.useState(initialWaiting);
+  const seen = React.useRef<Map<string, number> | null>(null);
+  React.useEffect(() => setWaiting(initialWaiting), [initialWaiting]);
+  React.useEffect(() => {
+    let alive = true;
+    async function poll() {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const r = await fetch("/api/sala/summary", { cache: "no-store" });
+        if (!r.ok || !alive) return;
+        const d = (await r.json()) as SalaSummary;
+        setWaiting(d.waiting);
+        const prev = seen.current;
+        const next = new Map(d.unread.map((u) => [u.ticketId, u.count]));
+        seen.current = next;
+        if (!prev) return;
+        // Si ya está abierta la conversación en pantalla, no hace falta el aviso.
+        if (document.querySelector('[aria-label="Conversación"]')) return;
+        for (const u of d.unread) {
+          if (!u.mine || u.count <= (prev.get(u.ticketId) ?? 0)) continue;
+          toast(`${u.author.replace(/^Dra?\.\s*/, "")} te escribió por ${u.petName}`, {
+            description: u.body.length > 90 ? `${u.body.slice(0, 90)}…` : u.body,
+            action: { label: "Abrir", onClick: () => router.push(`/panel/sala?ticket=${u.ticketId}`) },
+          });
+        }
+      } catch {
+        /* sin conexión: se reintenta en el próximo ciclo */
+      }
+    }
+    void poll();
+    const t = setInterval(poll, 10_000);
+    const onVis = () => document.visibilityState === "visible" && void poll();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      alive = false;
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [router]);
+  return waiting;
+}
+
 export function AppShell({ children, dateLabel, ...props }: ShellProps) {
   const router = useRouter();
+  const waitingCount = useSalaWatcher(props.waitingCount);
   const [open, setOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [newOpen, setNewOpen] = React.useState(false);
@@ -200,7 +265,7 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
       {/* El fondo night va en la columna entera; el contenido del sidebar queda fijo arriba. */}
       <div className="hidden bg-night lg:block">
         <aside className="sticky top-0 h-dvh">
-          <SidebarContent {...props} />
+          <SidebarContent {...props} waitingCount={waitingCount} />
         </aside>
       </div>
 
@@ -260,7 +325,7 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="Menú" side="left" hideTitle className="w-[272px] border-night-2 bg-night" closeClassName="text-night-fg-2 hover:bg-night-2 hover:text-night-fg">
-          <SidebarContent {...props} onNavigate={() => setOpen(false)} />
+          <SidebarContent {...props} waitingCount={waitingCount} onNavigate={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} mode={paletteMode} onModeChange={setPaletteMode} />

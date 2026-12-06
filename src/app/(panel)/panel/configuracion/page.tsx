@@ -8,6 +8,10 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { ClinicForm } from "@/components/settings/clinic-form";
 import { EventTypesManager } from "@/components/settings/event-types-manager";
+import { ServiceTypesManager } from "@/components/settings/service-types-manager";
+import { AgendaSettingsForm } from "@/components/settings/agenda-settings-form";
+import { listServiceTypes } from "@/server/services/service-types";
+import { parseBusinessHours } from "@/lib/business-hours";
 import { StaffManager } from "@/components/settings/staff-manager";
 
 export const metadata: Metadata = { title: "Configuración" };
@@ -21,11 +25,16 @@ export default async function ConfigPage() {
     throw e;
   }
   const { clinic, clinicId, user } = ctx;
-  const [types, staff] = await Promise.all([listEventTypes(db, clinicId), listStaff(db, clinicId)]);
+  const [types, staff, serviceTypes, serviceProducts] = await Promise.all([
+    listEventTypes(db, clinicId),
+    listStaff(db, clinicId),
+    listServiceTypes(db, clinicId),
+    db.product.findMany({ where: { clinicId, kind: "SERVICE", active: true }, orderBy: { name: "asc" }, select: { id: true, name: true, priceCents: true } }),
+  ]);
 
   return (
     <>
-      <PageHeader title="Configuración" description="La marca de tu clínica, el plan sanitario y el equipo." />
+      <PageHeader title="Configuración" description="La marca de tu clínica, el plan sanitario, los turnos y el equipo." />
       <SettingsTabs
         clinica={
           <ClinicForm
@@ -52,6 +61,26 @@ export default async function ConfigPage() {
               eventCount: t._count.events,
             }))}
           />
+        }
+        agenda={
+          <div className="space-y-12">
+            <AgendaSettingsForm hours={parseBusinessHours(clinic.businessHours)} noticeLeadHours={clinic.noticeLeadHours} />
+            <ServiceTypesManager
+              types={serviceTypes.map((t) => ({
+                id: t.id,
+                name: t.name,
+                area: t.area,
+                defaultDurationMin: t.defaultDurationMin,
+                color: t.color,
+                productId: t.productId,
+                productName: t.product?.name ?? null,
+                priceCents: t.product?.priceCents ?? null,
+                active: t.active,
+                usage: t._count.appointments,
+              }))}
+              products={serviceProducts}
+            />
+          </div>
         }
         equipo={<StaffManager staff={staff} currentUserId={user.id} />}
       />

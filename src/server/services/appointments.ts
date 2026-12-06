@@ -24,6 +24,7 @@ export interface AppointmentInput {
   durationMin: number;
   reason: string;
   staffUserId?: string | null;
+  serviceTypeId?: string | null;
   /** true = ignorar solapamientos (el usuario ya vio el aviso). */
   allowOverlap?: boolean;
 }
@@ -58,13 +59,15 @@ async function validate(db: PrismaClient, input: AppointmentInput, excludeId?: s
     throw new DomainError("La duración tiene que estar entre 5 minutos y 8 horas.");
   }
   if (!input.reason.trim()) throw new DomainError("Contá brevemente el motivo del turno.");
-  const [pet, staff] = await Promise.all([
+  const [pet, staff, serviceType] = await Promise.all([
     db.pet.findFirst({ where: { id: input.petId, clinicId: input.clinicId } }),
     input.staffUserId ? db.staffUser.findFirst({ where: { id: input.staffUserId, clinicId: input.clinicId } }) : null,
+    input.serviceTypeId ? db.serviceType.findFirst({ where: { id: input.serviceTypeId, clinicId: input.clinicId } }) : null,
   ]);
   if (!pet) throw new DomainError("La mascota no existe.");
   if (pet.deceased) throw new DomainError(`${pet.name} figura en el recuerdo: no se pueden agendar turnos.`);
   if (input.staffUserId && !staff) throw new DomainError("El profesional no existe.");
+  if (input.serviceTypeId && !serviceType) throw new DomainError("El tipo de servicio no existe.");
   if (!input.allowOverlap) {
     const conflicts = await findConflicts(db, { ...input, excludeId });
     if (conflicts.length) throw new AppointmentConflictError(conflicts);
@@ -82,6 +85,7 @@ export async function createAppointment(db: PrismaClient, input: AppointmentInpu
       durationMin: input.durationMin,
       reason: input.reason.trim(),
       staffUserId: input.staffUserId ?? null,
+      serviceTypeId: input.serviceTypeId ?? null,
     },
   });
 }
@@ -93,8 +97,10 @@ async function findOwned(db: PrismaClient, clinicId: string, id: string) {
 }
 
 export async function updateAppointment(db: PrismaClient, id: string, input: AppointmentInput): Promise<Appointment> {
-  await findOwned(db, input.clinicId, id);
+  const current = await findOwned(db, input.clinicId, id);
   const pet = await validate(db, input, id);
+  // Si se mueve el turno, la confirmación del dueño ya no vale para el nuevo horario.
+  const moved = current.startsAt.getTime() !== input.startsAt.getTime();
   return db.appointment.update({
     where: { id },
     data: {
@@ -103,6 +109,8 @@ export async function updateAppointment(db: PrismaClient, id: string, input: App
       durationMin: input.durationMin,
       reason: input.reason.trim(),
       staffUserId: input.staffUserId ?? null,
+      serviceTypeId: input.serviceTypeId ?? null,
+      ...(moved ? { ownerResponse: null, ownerRespondedAt: null } : {}),
     },
   });
 }
@@ -128,6 +136,7 @@ export async function deleteAppointment(db: PrismaClient, clinicId: string, id: 
 const appointmentInclude = {
   pet: { include: { owners: { include: { owner: true }, orderBy: { isPrimary: "desc" } } } },
   staffUser: { select: { id: true, name: true } },
+  serviceType: { select: { id: true, name: true, area: true, color: true } },
 } satisfies Prisma.AppointmentInclude;
 
 export type AppointmentWithRelations = Prisma.AppointmentGetPayload<{ include: typeof appointmentInclude }>;

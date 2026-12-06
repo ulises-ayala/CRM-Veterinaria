@@ -20,6 +20,10 @@ model Clinic {
   address          String?
   timezone         String   @default("America/Argentina/Buenos_Aires")
   reminderLeadDays Int      @default(7)
+  /// Horas de anticipación del aviso automático de turnos (email con links de confirmar/cancelar).
+  noticeLeadHours  Int      @default(24)
+  /// Horario de atención por día (JSON, ver src/lib/business-hours.ts). Null = el horario por defecto.
+  businessHours    String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -43,6 +47,8 @@ model Clinic {
   expenses      Expense[]
   cashClosures  CashClosure[]
   stockMoves    StockMovement[]
+  serviceTypes  ServiceType[]
+  tickets       WaitingTicket[]
 }
 
 model StaffUser {
@@ -55,19 +61,23 @@ model StaffUser {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  clinic       Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  events       Event[]
-  appointments Appointment[]
-  payments     Payment[]
-  attachments  EventAttachment[]
-  transfers    PetTransfer[]
-  salesMade    Sale[]            @relation("SaleSeller")
-  salesCreated Sale[]            @relation("SaleCreatedBy")
-  salesVoided  Sale[]            @relation("SaleVoidedBy")
-  purchases    Purchase[]
-  stockMoves   StockMovement[]
-  expenses     Expense[]
-  cashClosures CashClosure[]
+  clinic          Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  events          Event[]
+  appointments    Appointment[]
+  payments        Payment[]
+  attachments     EventAttachment[]
+  transfers       PetTransfer[]
+  salesMade       Sale[]            @relation("SaleSeller")
+  salesCreated    Sale[]            @relation("SaleCreatedBy")
+  salesVoided     Sale[]            @relation("SaleVoidedBy")
+  purchases       Purchase[]
+  stockMoves      StockMovement[]
+  expenses        Expense[]
+  cashClosures    CashClosure[]
+  ticketsAttended WaitingTicket[]   @relation("TicketAttendant")
+  ticketsCreated  WaitingTicket[]   @relation("TicketCreator")
+  waitingMessages WaitingMessage[]
+  waitingReads    WaitingRead[]
 
   @@unique([clinicId, email])
 }
@@ -96,6 +106,7 @@ model Owner {
   transfersTo   PetTransfer[]     @relation("TransferTo")
   pets          PetOwner[]
   notifications Notification[]
+  tickets       WaitingTicket[]
   loginTokens   OwnerLoginToken[]
   payments      Payment[]
   sales         Sale[]
@@ -129,6 +140,7 @@ model Pet {
   events       Event[]
   reminders    Reminder[]
   appointments Appointment[]
+  tickets      WaitingTicket[]
   payments     Payment[]
   attachments  EventAttachment[]
   transfers    PetTransfer[]
@@ -235,23 +247,131 @@ model Reminder {
 }
 
 model Appointment {
-  id          String   @id @default(cuid())
-  clinicId    String
-  petId       String
-  startsAt    DateTime
-  durationMin Int      @default(30)
-  reason      String
-  status      String   @default("SCHEDULED") // SCHEDULED | CONFIRMED | DONE | NO_SHOW | CANCELLED
-  staffUserId String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String    @id @default(cuid())
+  clinicId         String
+  petId            String
+  startsAt         DateTime
+  durationMin      Int       @default(30)
+  reason           String
+  status           String    @default("SCHEDULED") // SCHEDULED | CONFIRMED | DONE | NO_SHOW | CANCELLED
+  staffUserId      String?
+  serviceTypeId    String?
+  /// Respuesta del dueño desde el link del aviso: CONFIRMED | CANCELLED (null = no respondió).
+  ownerResponse    String?
+  ownerRespondedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
-  clinic        Clinic         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  pet           Pet            @relation(fields: [petId], references: [id], onDelete: Cascade)
-  staffUser     StaffUser?     @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  clinic        Clinic             @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet           Pet                @relation(fields: [petId], references: [id], onDelete: Cascade)
+  staffUser     StaffUser?         @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  serviceType   ServiceType?       @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
   notifications Notification[]
+  tokens        AppointmentToken[]
+  tickets       WaitingTicket[]
 
   @@index([clinicId, startsAt])
+}
+
+/// Link de confirmar/cancelar que va en el email del aviso. Un token = un propósito, de un solo uso y con vencimiento. Se guarda el hash.
+model AppointmentToken {
+  id            String    @id @default(cuid())
+  appointmentId String
+  purpose       String // CONFIRM | CANCEL
+  tokenHash     String    @unique
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+}
+
+/// Tipo de servicio de la agenda (consulta, baño, radiografía…). Puede apuntar a un servicio del catálogo para su precio.
+model ServiceType {
+  id                 String   @id @default(cuid())
+  clinicId           String
+  name               String
+  area               String   @default("CONSULT") // una de SERVICE_AREAS
+  defaultDurationMin Int      @default(30)
+  color              String   @default("brand") // una de SERVICE_COLORS
+  productId          String?
+  sortOrder          Int      @default(0)
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  clinic       Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  product      Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  tickets      WaitingTicket[]
+
+  @@unique([clinicId, name])
+  @@index([clinicId, sortOrder])
+}
+
+/// Un paciente en la sala de espera (check-in desde un turno o sin turno).
+model WaitingTicket {
+  id            String    @id @default(cuid())
+  clinicId      String
+  petId         String
+  ownerId       String?
+  appointmentId String?
+  serviceTypeId String?
+  area          String    @default("CONSULT") // una de SERVICE_AREAS
+  status        String    @default("WAITING") // WAITING | CALLED | IN_PROGRESS | READY_TO_PAY | DONE | LEFT
+  priority      String    @default("NORMAL") // NORMAL | URGENT
+  arrivedAt     DateTime  @default(now())
+  calledAt      DateTime?
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  staffUserId   String? // quién atiende
+  createdById   String? // quién dio el ingreso
+  note          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  clinic      Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet         Pet              @relation(fields: [petId], references: [id], onDelete: Cascade)
+  owner       Owner?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  appointment Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  serviceType ServiceType?     @relation(fields: [serviceTypeId], references: [id], onDelete: SetNull)
+  staffUser   StaffUser?       @relation("TicketAttendant", fields: [staffUserId], references: [id], onDelete: SetNull)
+  createdBy   StaffUser?       @relation("TicketCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  messages    WaitingMessage[]
+  reads       WaitingRead[]
+
+  @@index([clinicId, status, arrivedAt])
+  @@index([petId])
+  @@index([appointmentId])
+}
+
+/// Mensaje entre mostrador y profesional, dentro de un turno de la sala.
+model WaitingMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  ticket WaitingTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author StaffUser     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+/// Hasta qué momento leyó cada usuario la conversación de un turno (para el indicador de no leídos).
+model WaitingRead {
+  id          String   @id @default(cuid())
+  ticketId    String
+  staffUserId String
+  lastReadAt  DateTime
+
+  ticket WaitingTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  staff  StaffUser     @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+
+  @@unique([ticketId, staffUserId])
 }
 
 model Notification {
@@ -453,6 +573,7 @@ model Product {
   category      ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   supplier      Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   saleItems     SaleItem[]
+  serviceTypes  ServiceType[]
   purchaseItems PurchaseItem[]
   movements     StockMovement[]
 

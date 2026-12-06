@@ -26,8 +26,11 @@ test("registrar un cobro lo muestra en Movimientos y suma en Análisis", async (
   await expect(page.getByRole("heading", { level: 1, name: "Cobros" })).toBeVisible();
 
   // Ingresos antes de registrar
-  await page.getByRole("link", { name: "Análisis" }).click();
-  await expect(page).toHaveURL(/vista=analisis/);
+  // Un clic justo mientras la página hidrata puede perder la navegación del router: se reintenta hasta que llega.
+  await expect(async () => {
+    await page.getByRole("link", { name: "Análisis" }).click();
+    await expect(page).toHaveURL(/vista=analisis/, { timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
   const kpi = page.getByText("Ingresos del período").locator("xpath=following-sibling::p[1]");
   await expect(kpi).toBeVisible();
   const toCents = (t: string) => Number(t.replace(/[^\d,]/g, "").replace(",", ".")) * 100;

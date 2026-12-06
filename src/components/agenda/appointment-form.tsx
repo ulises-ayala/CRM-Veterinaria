@@ -13,14 +13,13 @@ import { Segmented } from "@/components/ui/segmented";
 import { createAppointmentAction, updateAppointmentAction } from "@/server/actions/appointments";
 import type { FieldErrors } from "@/lib/schemas";
 import { PetPicker, type PetOption } from "./pet-picker";
-import type { StaffOption } from "./types";
+import { suggestSlots, type DayHours } from "@/lib/business-hours";
+import { cn } from "@/lib/format";
+import { serviceDot } from "./service-colors";
+import type { ServiceTypeOption, StaffOption } from "./types";
 
 const REASONS = ["Consulta general", "Vacunación", "Control", "Desparasitación", "Baño y corte", "Cirugía"];
 const DURATIONS = [15, 30, 45, 60];
-/** Horarios que se sugieren: de 9:00 a 19:30 cada 30 minutos. */
-const SLOT_FROM = 9 * 60;
-const SLOT_TO = 19 * 60 + 30;
-const SLOT_STEP = 30;
 const FIRST_VISIBLE = 10;
 
 export interface AppointmentDraft {
@@ -32,6 +31,7 @@ export interface AppointmentDraft {
   durationMin?: number;
   reason?: string;
   staffId?: string | null;
+  serviceTypeId?: string | null;
 }
 
 interface Busy {
@@ -51,14 +51,14 @@ function durationLabel(n: number) {
 
 /** Turnos del día (intervalos) para sugerir horarios libres. Se vuelve a pedir al cambiar el día. */
 function useDayBusy(date: string, open: boolean, excludeId?: string) {
-  const [state, setState] = React.useState<{ date: string; busy: Busy[]; nowMin: number | null } | null>(null);
+  const [state, setState] = React.useState<{ date: string; busy: Busy[]; nowMin: number | null; hours: DayHours | null } | null>(null);
   React.useEffect(() => {
     if (!open || !date) return;
     const ctrl = new AbortController();
     const qs = new URLSearchParams({ date, ...(excludeId ? { exclude: excludeId } : {}) });
     fetch(`/api/agenda/day?${qs}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { busy: Busy[]; nowMin: number | null } | null) => d && setState({ date, busy: d.busy, nowMin: d.nowMin }))
+      .then((d: { busy: Busy[]; nowMin: number | null; hours: DayHours | null } | null) => d && setState({ date, busy: d.busy, nowMin: d.nowMin, hours: d.hours }))
       .catch(() => {});
     return () => ctrl.abort();
   }, [date, open, excludeId]);
@@ -73,6 +73,7 @@ export function AppointmentFormDialog({
   pets,
   fixedPet,
   staff,
+  serviceTypes = [],
   currentStaffId,
   today,
 }: {
@@ -82,6 +83,7 @@ export function AppointmentFormDialog({
   pets?: PetOption[];
   fixedPet?: { id: string; name: string; species?: string; photoUrl?: string | null };
   staff: StaffOption[];
+  serviceTypes?: ServiceTypeOption[];
   currentStaffId?: string;
   today: string;
 }) {
@@ -99,6 +101,9 @@ export function AppointmentFormDialog({
   const [duration, setDuration] = React.useState(draft.durationMin ?? 30);
   const [staffId, setStaffId] = React.useState(defaultStaff);
   const [reason, setReason] = React.useState(draft.reason ?? "");
+  const [serviceTypeId, setServiceTypeId] = React.useState(draft.serviceTypeId ?? "");
+  /** El motivo lo completó el tipo de servicio (se reemplaza al cambiar de tipo); al escribir uno propio deja de ser automático. */
+  const [reasonAuto, setReasonAuto] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
 
   // Reinicia el formulario cada vez que se abre (o cambia el borrador).
@@ -112,9 +117,11 @@ export function AppointmentFormDialog({
     setDuration(draft.durationMin ?? 30);
     setStaffId(defaultStaff);
     setReason(draft.reason ?? "");
+    setServiceTypeId(draft.serviceTypeId ?? "");
+    setReasonAuto(false);
     setShowAll(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, draft.id, draft.date, draft.time, draft.reason, draft.durationMin, draft.staffId]);
+  }, [open, draft.id, draft.date, draft.time, draft.reason, draft.durationMin, draft.staffId, draft.serviceTypeId]);
 
   const day = useDayBusy(date, open, draft.id);
 
@@ -122,20 +129,26 @@ export function AppointmentFormDialog({
     if (!day) return null;
     // Con profesional elegido cuenta solo su agenda; sin profesional, la de toda la clínica.
     const mine = day.busy.filter((b) => !staffId || b.staffId === staffId);
-    const out: number[] = [];
-    for (let t = SLOT_FROM; t <= SLOT_TO; t += SLOT_STEP) {
-      if (day.nowMin != null && t < day.nowMin) continue;
-      if (mine.some((b) => t < b.end && b.start < t + duration)) continue;
-      out.push(t);
-    }
-    return out;
+    return suggestSlots(day.hours, { durationMin: duration, busy: mine, nowMin: day.nowMin });
   }, [day, staffId, duration]);
+
+  function pickService(id: string) {
+    const next = id === serviceTypeId ? "" : id;
+    setServiceTypeId(next);
+    const st = serviceTypes.find((t) => t.id === next);
+    if (!st) return;
+    setDuration(st.durationMin);
+    if (!reason.trim() || reasonAuto) {
+      setReason(st.name);
+      setReasonAuto(true);
+    }
+  }
 
   // Sin hora elegida: propone el primer horario libre.
   React.useEffect(() => {
     if (open && !editing && !timeTouched && slots && slots.length > 0) setTime(hhmm(slots[0]));
-    else if (open && !editing && !timeTouched && slots && slots.length === 0 && !time) setTime("10:00");
-  }, [open, editing, timeTouched, slots, time]);
+    else if (open && !editing && !timeTouched && slots && slots.length === 0 && !time) setTime(day?.hours?.open ?? "10:00");
+  }, [open, editing, timeTouched, slots, time, day]);
 
   function submit(allowOverlap: boolean) {
     const form = formRef.current;
@@ -220,7 +233,9 @@ export function AppointmentFormDialog({
               {slots === null ? (
                 <p className="text-[13px] text-ink-3" aria-live="polite">Buscando horarios…</p>
               ) : slots.length === 0 ? (
-                <p className="text-[13px] text-ink-3" aria-live="polite">No quedan horarios libres ese día. Probá otra fecha o agendalo como sobreturno.</p>
+                <p className="text-[13px] text-ink-3" aria-live="polite">
+                  {day && !day.hours ? "La clínica no atiende ese día. Podés agendarlo igual si es un sobreturno." : "No quedan horarios libres ese día. Probá otra fecha o agendalo como sobreturno."}
+                </p>
               ) : (
                 <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="ap-slots-label">
                   {visibleSlots.map((m) => (
@@ -270,12 +285,29 @@ export function AppointmentFormDialog({
               </Field>
             </div>
 
-            <Field label="Motivo" htmlFor="ap-reason" error={errors.reason?.[0]}>
-              <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Motivos frecuentes">
-                {REASONS.map((r) => (
-                  <Chip key={r} selected={reason === r} onClick={() => setReason(r)}>{r}</Chip>
-                ))}
+            {serviceTypes.length > 0 && (
+              <div>
+                <p className="mb-2 text-[13px] font-medium text-ink-2" id="ap-service-label">Tipo de servicio</p>
+                <input type="hidden" name="serviceTypeId" value={serviceTypeId} />
+                <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="ap-service-label">
+                  {serviceTypes.map((t) => (
+                    <Chip key={t.id} selected={serviceTypeId === t.id} onClick={() => pickService(t.id)} className="gap-1.5">
+                      <span className={cn("size-2 rounded-full", serviceDot(t.color))} aria-hidden />
+                      {t.name}
+                    </Chip>
+                  ))}
+                </div>
               </div>
+            )}
+
+            <Field label="Motivo" htmlFor="ap-reason" error={errors.reason?.[0]}>
+              {serviceTypes.length === 0 && (
+                <div className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label="Motivos frecuentes">
+                  {REASONS.map((r) => (
+                    <Chip key={r} selected={reason === r} onClick={() => setReason(r)}>{r}</Chip>
+                  ))}
+                </div>
+              )}
               <Input
                 id="ap-reason"
                 autoComplete="off"
@@ -283,8 +315,11 @@ export function AppointmentFormDialog({
                 required
                 maxLength={120}
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="O escribí otro motivo, ej: control de peso"
+                onChange={(e) => {
+                  setReason(e.target.value);
+                  setReasonAuto(false);
+                }}
+                placeholder={serviceTypes.length ? "Ej: control de peso" : "O escribí otro motivo, ej: control de peso"}
                 aria-invalid={!!errors.reason}
               />
             </Field>
@@ -316,12 +351,14 @@ export function AppointmentFormDialog({
 export function NewAppointmentButton({
   pet,
   staff,
+  serviceTypes,
   currentStaffId,
   today,
   size = "sm",
 }: {
   pet: { id: string; name: string; species?: string; photoUrl?: string | null };
   staff: StaffOption[];
+  serviceTypes?: ServiceTypeOption[];
   currentStaffId?: string;
   today: string;
   size?: "sm" | "md";
@@ -332,7 +369,7 @@ export function NewAppointmentButton({
       <Button variant="secondary" size={size} onClick={() => setOpen(true)}>
         <CalendarPlus className="size-3.5" aria-hidden /> Nuevo turno
       </Button>
-      <AppointmentFormDialog open={open} onOpenChange={setOpen} draft={{ date: today, time: "" }} fixedPet={pet} staff={staff} currentStaffId={currentStaffId} today={today} />
+      <AppointmentFormDialog open={open} onOpenChange={setOpen} draft={{ date: today, time: "" }} fixedPet={pet} staff={staff} serviceTypes={serviceTypes} currentStaffId={currentStaffId} today={today} />
     </>
   );
 }

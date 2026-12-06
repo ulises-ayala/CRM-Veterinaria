@@ -24,6 +24,16 @@ export function appointmentMessage(p: {
   return `${hello} Te recordamos el turno de ${p.petName} ${p.dayLabel} a las ${p.time} hs en ${p.clinicName}. ¿Nos confirmás que vienen?`;
 }
 
+/** Email del aviso automático: el recordatorio del turno + links para confirmar o cancelar. */
+export function appointmentNoticeMessage(p: Parameters<typeof appointmentMessage>[0] & { confirmUrl: string; cancelUrl: string }) {
+  const hello = p.ownerFirstName ? `Hola ${p.ownerFirstName}!` : "Hola!";
+  return [
+    `${hello} Te recordamos el turno de ${p.petName} ${p.dayLabel} a las ${p.time} hs en ${p.clinicName}.`,
+    `Confirmá que vienen: ${p.confirmUrl}`,
+    `Si no pueden venir, cancelalo acá así liberamos el horario: ${p.cancelUrl}`,
+  ].join("\n\n");
+}
+
 /** Aviso de saldo pendiente (WhatsApp). Tono amable, voseo. */
 export function debtMessage(p: { ownerFirstName?: string | null; clinicName: string; amountLabel: string; oldestDays?: number | null }) {
   const hello = p.ownerFirstName ? `Hola ${p.ownerFirstName}!` : "Hola!";

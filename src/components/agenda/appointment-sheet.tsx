@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarClock, ClipboardPlus, Clock, MessageCircle, Pencil, Trash2, User } from "lucide-react";
+import { CalendarClock, ClipboardPlus, Clock, DoorOpen, MessageCircle, Pencil, Tag, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,9 @@ import { PetPhoto } from "@/components/ui/pet-photo";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogBody, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { deleteAppointmentAction, noticeAppointmentAction, setAppointmentStatusAction } from "@/server/actions/appointments";
+import { checkInAction } from "@/server/actions/waiting";
+import { NoticeBadges } from "./notice-badges";
+import { serviceDot } from "./service-colors";
 import { APPOINTMENT_STATUSES, APPOINTMENT_STATUS_LABEL, type AppointmentStatus } from "@/lib/constants";
 import { APPT_TONE } from "@/lib/appointments";
 import { cn, plural } from "@/lib/format";
@@ -26,6 +29,18 @@ export async function changeStatus(appt: ApptData, status: AppointmentStatus, re
     return false;
   }
   toast.success(`${appt.petName}: ${APPOINTMENT_STATUS_LABEL[status].toLowerCase()}`, { description: `Turno de las ${appt.time} hs` });
+  refresh();
+  return true;
+}
+
+/** Da ingreso a la sala desde un turno. No toca el turno: solo al terminar la atención pasa a "Atendido". */
+export async function checkInAppointment(appt: ApptData, refresh: () => void) {
+  const res = await checkInAction({ appointmentId: appt.id });
+  if (!res.ok) {
+    toast.error(res.error);
+    return false;
+  }
+  toast.success(`${appt.petName} está en la sala de espera`, { description: "Ya figura en la cola. Podés verla en Sala de espera." });
   refresh();
   return true;
 }
@@ -133,9 +148,27 @@ export function AppointmentSheet({
                   <dt className="flex items-center gap-1.5 text-xs text-ink-3"><CalendarClock className="size-3" aria-hidden /> Profesional</dt>
                   <dd className="mt-0.5 font-medium">{a.staffName ?? <span className="font-normal text-ink-3">Sin asignar</span>}</dd>
                 </div>
-                {a.notices > 0 && (
-                  <p className="col-span-2 text-xs text-ink-3">{plural(a.notices, "aviso enviado", "avisos enviados")} a la familia.</p>
+                {a.serviceName && (
+                  <div>
+                    <dt className="flex items-center gap-1.5 text-xs text-ink-3"><Tag className="size-3" aria-hidden /> Servicio</dt>
+                    <dd className="mt-0.5 flex items-center gap-1.5 font-medium">
+                      <span className={cn("size-2 rounded-full", serviceDot(a.serviceColor))} aria-hidden />{a.serviceName}
+                    </dd>
+                  </div>
                 )}
+                <div className="col-span-2">
+                  <dt className="text-xs text-ink-3">Aviso al dueño</dt>
+                  <dd className="mt-1 text-[13px]">
+                    {a.notices > 0 || a.ownerResponse ? (
+                      <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                        <NoticeBadges appt={a} />
+                        {a.notices > 0 && <span className="text-ink-3">{plural(a.notices, "aviso enviado", "avisos enviados")}</span>}
+                      </span>
+                    ) : (
+                      <span className="text-ink-3">Todavía no se avisó.</span>
+                    )}
+                  </dd>
+                </div>
               </dl>
 
               <fieldset>
@@ -175,6 +208,15 @@ export function AppointmentSheet({
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                {a.ticketStatus ? (
+                  <Link href="/panel/sala" className={buttonClass("secondary", "md")}><DoorOpen className="size-4" aria-hidden /> En sala</Link>
+                ) : (
+                  a.isToday && (a.status === "SCHEDULED" || a.status === "CONFIRMED") && (
+                    <Button variant="secondary" loading={pending} onClick={() => startTransition(async () => void (await checkInAppointment(a, () => router.refresh())))}>
+                      <DoorOpen className="size-4" aria-hidden /> Dar ingreso
+                    </Button>
+                  )
+                )}
                 <WhatsAppNotice appt={a} size="md" />
                 <Button onClick={() => onRegister(a)}><ClipboardPlus className="size-4" aria-hidden /> Registrar evento</Button>
               </div>

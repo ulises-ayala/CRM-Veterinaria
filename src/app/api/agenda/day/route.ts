@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/server/db";
 import { STAFF_COOKIE, readSession } from "@/server/auth/session";
 import { BLOCKING_STATUSES } from "@/lib/appointments";
+import { hoursForDate, parseBusinessHours } from "@/lib/business-hours";
 import { dayRange, minutesOfDay, parseDateInput, toLocalDateInput } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
   if (!session || session.typ !== "staff") return NextResponse.json({ busy: [] }, { status: 401 });
   const user = await db.staffUser.findFirst({
     where: { id: session.sub, clinicId: session.clinicId },
-    select: { clinicId: true, clinic: { select: { timezone: true } } },
+    select: { clinicId: true, clinic: { select: { timezone: true, businessHours: true } } },
   });
   if (!user) return NextResponse.json({ busy: [] }, { status: 401 });
 
@@ -35,7 +36,10 @@ export async function GET(req: NextRequest) {
     select: { startsAt: true, durationMin: true, staffUserId: true },
   });
   const now = new Date();
+  const dateKey = req.nextUrl.searchParams.get("date") ?? "";
   return NextResponse.json({
+    // Horario de atención de ese día (null = cerrado): las horas sugeridas salen de acá.
+    hours: hoursForDate(parseBusinessHours(user.clinic.businessHours), dateKey),
     busy: appts.map((a) => {
       const s = minutesOfDay(a.startsAt, tz);
       return { start: s, end: s + a.durationMin, staffId: a.staffUserId };

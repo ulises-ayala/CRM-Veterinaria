@@ -114,3 +114,29 @@ describe("listAppointments", () => {
     expect(list.map((x) => x.reason)).toEqual(["mañana", "tarde"]);
   });
 });
+
+describe("respuesta del dueño y tipo de servicio", () => {
+  it("al mover el turno se borra la confirmación del dueño; si solo cambia el motivo, se conserva", async () => {
+    const { clinic, pet } = await setup();
+    const st = await db.serviceType.create({ data: { clinicId: clinic.id, name: "Consulta", area: "CONSULT" } });
+    const base = { clinicId: clinic.id, petId: pet.id, durationMin: 30, reason: "Control", serviceTypeId: st.id };
+    const a = await createAppointment(db, { ...base, startsAt: at("2026-12-10", "10:00") });
+    expect(a.serviceTypeId).toBe(st.id);
+    await db.appointment.update({ where: { id: a.id }, data: { ownerResponse: "CONFIRMED", ownerRespondedAt: new Date() } });
+
+    await updateAppointment(db, a.id, { ...base, reason: "Control de peso", startsAt: at("2026-12-10", "10:00") });
+    expect((await db.appointment.findUniqueOrThrow({ where: { id: a.id } })).ownerResponse).toBe("CONFIRMED");
+
+    const moved = await updateAppointment(db, a.id, { ...base, startsAt: at("2026-12-10", "11:00") });
+    expect(moved.ownerResponse).toBeNull();
+    expect(moved.ownerRespondedAt).toBeNull();
+  });
+
+  it("el conflicto sigue siendo por profesional: dos profesionales pueden atender a la misma hora", async () => {
+    const { clinic, pet, vet, vet2 } = await setup();
+    const base = { clinicId: clinic.id, petId: pet.id, durationMin: 30, reason: "Control", startsAt: at("2026-12-11", "10:00") };
+    await createAppointment(db, { ...base, staffUserId: vet.id });
+    await expect(createAppointment(db, { ...base, staffUserId: vet.id })).rejects.toBeInstanceOf(AppointmentConflictError);
+    await expect(createAppointment(db, { ...base, staffUserId: vet2.id })).resolves.toBeTruthy();
+  });
+});

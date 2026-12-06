@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { EVENT_CATEGORIES, ROLES, SPECIES } from "./constants";
+import { EVENT_CATEGORIES, NOTICE_LEAD_OPTIONS, ROLES, SERVICE_AREAS, SERVICE_COLORS, SPECIES } from "./constants";
+import { businessHoursSchema } from "./business-hours";
 
 const emptyToNull = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
 
@@ -60,3 +61,31 @@ export type StaffCreateInput = z.infer<typeof staffCreateSchema>;
 
 export const roleSchema = z.enum(ROLES, { message: "Rol inválido" });
 export const passwordSchema = z.string().min(8, "Mínimo 8 caracteres").max(100);
+
+// ───────────────────────── Turnos y sala de espera (Fase 13) ─────────────────────────
+
+export const serviceTypeSchema = z.object({
+  name: z.string().trim().min(2, "Poné un nombre").max(60, "Máximo 60 caracteres"),
+  area: z.enum(SERVICE_AREAS, { message: "Elegí el área" }),
+  defaultDurationMin: z.coerce
+    .number({ message: "Ingresá los minutos" })
+    .int("Tiene que ser un número entero")
+    .min(5, "Mínimo 5 minutos")
+    .max(480, "Máximo 8 horas"),
+  color: z.enum(SERVICE_COLORS, { message: "Elegí un color" }),
+  productId: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null)),
+  active: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
+});
+export type ServiceTypeInput = z.infer<typeof serviceTypeSchema>;
+
+export const agendaSettingsSchema = z.object({
+  noticeLeadHours: z.coerce
+    .number({ message: "Elegí la anticipación" })
+    .int()
+    .refine((n) => (NOTICE_LEAD_OPTIONS as readonly number[]).includes(n), "Elegí una de las opciones"),
+  hours: businessHoursSchema,
+});
+export type AgendaSettingsInput = z.infer<typeof agendaSettingsSchema>;

@@ -8,6 +8,8 @@ import { listAppointments } from "@/server/services/appointments";
 import { recentPatients } from "@/server/services/home";
 import { lowStockProducts } from "@/server/services/stock";
 import { pendingSalesCount } from "@/server/services/sales";
+import { listBoard } from "@/server/services/waiting";
+import { RoomCardBody, type RoomItem } from "@/components/home/room-card-body";
 import { totalInRange } from "@/server/services/payments";
 import { can } from "@/server/auth/permissions";
 import { formatARS } from "@/lib/money";
@@ -56,7 +58,7 @@ export default async function HomePage() {
 
   const showFinance = can(user.role, "finance");
   const showStock = can(user.role, "inventory");
-  const [reminders, activePets, weekCount, appts, recent, collected, lowStock, pendingSales] = await Promise.all([
+  const [reminders, activePets, weekCount, appts, recent, collected, lowStock, pendingSales, room] = await Promise.all([
     listOpenReminders(db, clinicId),
     db.pet.count({ where: { clinicId, deceased: false } }),
     db.reminder.count({ where: { clinicId, status: { in: ["PENDING", "NOTIFIED"] }, dueDate: { gte: today, lte: addDays(today, 7) }, pet: { deceased: false } } }),
@@ -65,7 +67,13 @@ export default async function HomePage() {
     showFinance ? totalInRange(db, clinicId, { from: today, to: today }, tz) : null,
     showStock ? lowStockProducts(db, clinicId) : [],
     pendingSalesCount(db, clinicId),
+    listBoard(db, clinicId, start),
   ]);
+  const roomItems: RoomItem[] = room.active
+    .filter((t) => t.status !== "READY_TO_PAY")
+    .slice(0, 6)
+    .map((t) => ({ id: t.id, petName: t.pet.name, species: t.pet.species, photoUrl: t.pet.photoUrl, area: t.area, serviceName: t.serviceType?.name ?? null, status: t.status as RoomItem["status"], priority: t.priority as RoomItem["priority"], arrivedAt: t.arrivedAt.toISOString() }));
+  const roomWaiting = room.active.filter((t) => t.status === "WAITING" || t.status === "CALLED").length;
 
   const urgencyOf = (r: (typeof reminders)[number]) => reminderUrgency(r.dueDate, today, clinic.reminderLeadDays);
   const overdueAll = reminders.filter((r) => urgencyOf(r) === "OVERDUE");
@@ -209,6 +217,16 @@ export default async function HomePage() {
       <HomeCard
         className="rise mt-6"
         style={{ ["--i" as string]: 3 }}
+        title="En sala"
+        meta={room.active.length ? `${roomWaiting} ${roomWaiting === 1 ? "espera" : "esperan"}` : undefined}
+        action={<Link href="/panel/sala" className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-ink">Abrir la sala <ArrowRight className="size-3.5" aria-hidden /></Link>}
+      >
+        <RoomCardBody items={roomItems} serverNow={Date.now()} />
+      </HomeCard>
+
+      <HomeCard
+        className="rise mt-6"
+        style={{ ["--i" as string]: 4 }}
         title="Atendidos hace poco"
         action={<span className="text-[13px] text-ink-3"><span className="tnum">{activePets}</span>{" "}<span className="max-sm:hidden">{activePets === 1 ? "paciente activo" : "pacientes activos"}</span><span className="sm:hidden">activos</span></span>}
       >

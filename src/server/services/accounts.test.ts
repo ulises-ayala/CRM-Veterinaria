@@ -8,6 +8,7 @@ import { backfillPurchaseExpenses, debtors, ownerAccount, ownerBalance, payOwner
 import { deleteExpense, listExpenses } from "./expenses";
 import { listPayments } from "./payments";
 import { createTestDb, seedClinic, seedStaff } from "./test-utils";
+import { toDateOnly } from "@/lib/dates";
 
 let db: PrismaClient;
 beforeAll(() => {
@@ -168,7 +169,7 @@ describe("compras y egresos", () => {
       clinicId: s.clinic.id,
       supplierId: s.supplier.id,
       invoiceNumber: inv ?? null,
-      invoiceDate: new Date(Date.UTC(...(([d]) => [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12] as const)([daysAgo(invoiceDaysAgo)]))),
+      invoiceDate: toDateOnly(daysAgo(invoiceDaysAgo), TZ),
       items: [{ productId: s.food.id, qtyMilli: qty * 1000, unitCostCents: unitCost }],
       paidCents: paid,
       paymentMethod: paid > 0 ? method : null,

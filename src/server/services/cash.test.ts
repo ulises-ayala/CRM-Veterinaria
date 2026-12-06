@@ -9,7 +9,7 @@ import { createProduct } from "./catalog";
 import { createSupplier } from "./suppliers";
 import { createPurchase } from "./purchases";
 import { createTestDb, seedClinic, seedStaff } from "./test-utils";
-import { parseDateInput, toDateInput } from "@/lib/dates";
+import { dayRange, toDateOnly, todayDate } from "@/lib/dates";
 
 let db: PrismaClient;
 beforeAll(() => {
@@ -20,6 +20,16 @@ afterAll(async () => {
 });
 const TZ = "America/Argentina/Buenos_Aires";
 const ago = (ms: number) => new Date(Date.now() - ms);
+/**
+ * "Hace ms" pero sin salir del día de hoy en la zona de la clínica: el turno sin cierre previo arranca a las 00:00,
+ * así que cerca de la medianoche "hace 2 horas" sería ayer. Comprime los intervalos manteniendo el orden.
+ */
+const inToday = (ms: number) => {
+  const now = Date.now();
+  const start = dayRange(todayDate(TZ), TZ).start.getTime();
+  const scale = Math.min(1, (now - start) / (6 * H));
+  return new Date(now - ms * scale);
+};
 const H = 3_600_000;
 
 async function setup() {
@@ -69,7 +79,7 @@ describe("egresos", () => {
     await exp(s, 100_000, { category: "RENT", method: "TRANSFER", description: "Alquiler local" });
     await exp(s, 20_000, { category: "SUPPLIES", method: "CASH", description: "Gasas y guantes" });
     await exp(s, 5_000, { category: "SUPPLIES", method: "CASH", paidAt: ago(40 * 24 * H) });
-    const today = parseDateInput(toDateInput(new Date()))!;
+    const today = todayDate(TZ);
     const all = await listExpenses(db, s.c, {});
     expect(all.totalCents).toBe(125_000);
     const week = await listExpenses(db, s.c, { range: { from: today, to: today }, timeZone: TZ });
@@ -93,10 +103,10 @@ describe("egresos", () => {
 describe("cierre de caja", () => {
   it("el esperado es fondo + cobros en efectivo - egresos en efectivo; solo cuenta el efectivo", async () => {
     const s = await setup();
-    await inc(s, 80_000_00, { paidAt: ago(2 * H) });
-    await inc(s, 30_000_00, { method: "TRANSFER", paidAt: ago(2 * H) });
-    await exp(s, 12_000_00, { paidAt: ago(1 * H) });
-    await exp(s, 9_000_00, { method: "DEBIT", paidAt: ago(1 * H) });
+    await inc(s, 80_000_00, { paidAt: inToday(2 * H) });
+    await inc(s, 30_000_00, { method: "TRANSFER", paidAt: inToday(2 * H) });
+    await exp(s, 12_000_00, { paidAt: inToday(1 * H) });
+    await exp(s, 9_000_00, { method: "DEBIT", paidAt: inToday(1 * H) });
     const shift = await currentShift(db, s.c, TZ);
     expect(shift.openingCents).toBe(0);
     expect(shift.cashIncomeCents).toBe(80_000_00);
@@ -108,12 +118,12 @@ describe("cierre de caja", () => {
 
   it("cierra sin diferencia, deja historial y el turno siguiente arranca con lo contado y desde el cierre", async () => {
     const s = await setup();
-    await inc(s, 50_000_00, { paidAt: ago(3 * H) });
-    const c1 = await closeCash(db, { clinicId: s.c, countedCents: 50_000_00, closedById: s.admin.id, timeZone: TZ, at: ago(2 * H) });
+    await inc(s, 50_000_00, { paidAt: inToday(3 * H) });
+    const c1 = await closeCash(db, { clinicId: s.c, countedCents: 50_000_00, closedById: s.admin.id, timeZone: TZ, at: inToday(2 * H) });
     expect(c1).toMatchObject({ expectedCents: 50_000_00, differenceCents: 0, openingCents: 0, countedCents: 50_000_00 });
     // Lo que pasó antes del cierre no vuelve a contar; lo nuevo sí
-    await inc(s, 10_000_00, { paidAt: ago(1 * H) });
-    await exp(s, 4_000_00, { paidAt: ago(1 * H) });
+    await inc(s, 10_000_00, { paidAt: inToday(1 * H) });
+    await exp(s, 4_000_00, { paidAt: inToday(1 * H) });
     const shift = await currentShift(db, s.c, TZ);
     expect(shift.sinceIsClosure).toBe(true);
     expect(shift.openingCents).toBe(50_000_00);
@@ -129,12 +139,12 @@ describe("cierre de caja", () => {
 
   it("con diferencia exige nota; guarda faltante y sobrante con signo", async () => {
     const s = await setup();
-    await inc(s, 20_000_00, { paidAt: ago(2 * H) });
+    await inc(s, 20_000_00, { paidAt: inToday(2 * H) });
     await expect(closeCash(db, { clinicId: s.c, countedCents: 19_000_00, timeZone: TZ })).rejects.toThrow(/nota/);
-    const short = await closeCash(db, { clinicId: s.c, countedCents: 19_000_00, note: "Faltó un vuelto", timeZone: TZ, at: ago(1 * H) });
+    const short = await closeCash(db, { clinicId: s.c, countedCents: 19_000_00, note: "Faltó un vuelto", timeZone: TZ, at: inToday(1 * H) });
     expect(short.differenceCents).toBe(-1_000_00);
     expect(short.note).toBe("Faltó un vuelto");
-    await inc(s, 1_000_00, { paidAt: ago(30 * 60_000) });
+    await inc(s, 1_000_00, { paidAt: inToday(30 * 60_000) });
     const over = await closeCash(db, { clinicId: s.c, countedCents: 21_000_00, note: "Propina", timeZone: TZ });
     expect(over.expectedCents).toBe(20_000_00);
     expect(over.differenceCents).toBe(1_000_00);
@@ -142,18 +152,18 @@ describe("cierre de caja", () => {
 
   it("permite fondo inicial manual, valida montos y no deja cerrar en el pasado", async () => {
     const s = await setup();
-    const c = await closeCash(db, { clinicId: s.c, countedCents: 15_000_00, openingCents: 15_000_00, timeZone: TZ, at: ago(2 * H) });
+    const c = await closeCash(db, { clinicId: s.c, countedCents: 15_000_00, openingCents: 15_000_00, timeZone: TZ, at: inToday(2 * H) });
     expect(c.expectedCents).toBe(15_000_00);
     await expect(closeCash(db, { clinicId: s.c, countedCents: -1, timeZone: TZ })).rejects.toThrow(/válido/);
     await expect(closeCash(db, { clinicId: s.c, countedCents: 1.5, timeZone: TZ })).rejects.toThrow(/válido/);
     await expect(closeCash(db, { clinicId: s.c, countedCents: 0, openingCents: -5, timeZone: TZ, note: "x1x" })).rejects.toThrow();
-    await expect(closeCash(db, { clinicId: s.c, countedCents: 15_000_00, timeZone: TZ, at: ago(5 * H) })).rejects.toThrow(/más reciente/);
+    await expect(closeCash(db, { clinicId: s.c, countedCents: 15_000_00, timeZone: TZ, at: inToday(5 * H) })).rejects.toThrow(/más reciente/);
   });
 
   it("aislamiento: el cierre y los movimientos de otra clínica no cuentan", async () => {
     const a = await setup();
     const b = await setup();
-    await inc(a, 9_000_00, { paidAt: ago(H) });
+    await inc(a, 9_000_00, { paidAt: inToday(H) });
     const sb = await currentShift(db, b.c, TZ);
     expect(sb.expectedCents).toBe(0);
     await closeCash(db, { clinicId: a.c, countedCents: 9_000_00, timeZone: TZ });
@@ -171,8 +181,8 @@ describe("flujo de caja y posición económica", () => {
     await exp(s, 70_000_00, { category: "RENT", method: "TRANSFER" });
     await exp(s, 10_000_00, { category: "SUPPLIES", method: "CASH" });
     await inc(s, 999_00, { paidAt: ago(100 * 24 * H) }); // fuera del período
-    const today = parseDateInput(toDateInput(new Date()))!;
-    const range = { from: parseDateInput(toDateInput(ago(10 * 24 * H)))!, to: today };
+    const today = todayDate(TZ);
+    const range = { from: toDateOnly(ago(10 * 24 * H), TZ), to: today };
     const f = await cashFlow(db, s.c, { range, timeZone: TZ });
     expect(f.incomeCents).toBe(160_000_00);
     expect(f.expenseCents).toBe(80_000_00);
@@ -198,7 +208,7 @@ describe("flujo de caja y posición económica", () => {
     const sup = await createSupplier(db, { clinicId: s.c, name: "Prov" });
     await createPurchase(db, { clinicId: s.c, supplierId: sup.id, invoiceDate: new Date(), items: [{ productId: food.id, qtyMilli: 5000, unitCostCents: 6_000_00 }], paidCents: 10_000_00, paymentMethod: "CASH", createdById: s.admin.id });
     await completeSale(db, { clinicId: s.c, ownerId: s.owner.id, maxDiscountPct: 100, lines: [{ productId: food.id, qtyMilli: 2000 }], payments: [{ method: "CASH", amountCents: 5_000_00 }] });
-    const today = parseDateInput(toDateInput(new Date()))!;
+    const today = todayDate(TZ);
     const snap = await economicSnapshot(db, s.c, { range: { from: today, to: today }, timeZone: TZ });
     expect(snap.flow.incomeCents).toBe(5_000_00);
     expect(snap.flow.expenseCents).toBe(10_000_00); // el pago de la compra

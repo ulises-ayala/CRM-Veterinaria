@@ -30,6 +30,10 @@ export const appointmentSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v ? v : null)),
+  serviceTypeId: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null)),
   allowOverlap: z.preprocess((v) => v === "1" || v === "true" || v === true, z.boolean()),
 });
 

@@ -5,7 +5,7 @@ import { createProduct } from "./catalog";
 import { listMovements } from "./stock";
 import { financeSummary, listPayments } from "./payments";
 import { createTestDb, seedClinic, seedStaff } from "./test-utils";
-import { parseDateInput } from "@/lib/dates";
+import { todayDate } from "@/lib/dates";
 
 let db: PrismaClient;
 beforeAll(() => {
@@ -34,7 +34,8 @@ const sale = (s: S, extra: Partial<Parameters<typeof completeSale>[1]> & { lines
   completeSale(db, { clinicId: s.clinic.id, createdById: s.admin.id, maxDiscountPct: 100, ...extra });
 
 const stockOf = async (id: string) => (await db.product.findUniqueOrThrow({ where: { id } })).stockMilli;
-const today = () => parseDateInput(new Date().toISOString().slice(0, 10))!;
+// Hoy en la zona de la clínica (no en UTC: de 21 a 24 h en Argentina ya es mañana en UTC).
+const today = () => todayDate(TZ);
 
 describe("completeSale", () => {
   it("vende un producto por código y uno fraccionado a un cliente con dos medios de pago", async () => {

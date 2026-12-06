@@ -8,6 +8,7 @@ import { reminderMessage } from "../src/lib/messages";
 import { applyClinicalDemo } from "./clinical-demo";
 import { applyCatalogDemo } from "./catalog-demo";
 import { applyCashDemo } from "./cash-demo";
+import { applyAgendaDemo } from "./agenda-demo";
 
 const db = new PrismaClient();
 
@@ -43,9 +44,11 @@ async function wipe(slug: string) {
   await db.product.deleteMany({ where });
   await db.supplier.deleteMany({ where });
   await db.productCategory.deleteMany({ where });
+  await db.waitingTicket.deleteMany({ where }); // mensajes y lecturas se borran en cascada
   await db.notification.deleteMany({ where });
   await db.reminder.deleteMany({ where });
-  await db.appointment.deleteMany({ where });
+  await db.appointment.deleteMany({ where }); // sus links de confirmar/cancelar también
+  await db.serviceType.deleteMany({ where });
   await db.event.deleteMany({ where });
   await db.eventType.deleteMany({ where });
   await db.ownerLoginToken.deleteMany({ where: { owner: where } });
@@ -403,7 +406,8 @@ async function main() {
   const catalog = await applyCatalogDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
 
   const cash = await applyCashDemo(db, clinicId, { adminId: admin.id, receptionId: reception.id });
-  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja.`);
+  const agenda = await applyAgendaDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
+  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja, ${agenda.serviceTypes} tipos de servicio, ${agenda.appointments} turnos de hoy y ${agenda.tickets} pacientes en la sala.`);
 }
 
 // ───────────────────────── Cobros (últimos ~6 meses) ─────────────────────────

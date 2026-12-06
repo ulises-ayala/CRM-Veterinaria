@@ -82,3 +82,22 @@ test("crear un turno en la agenda", async ({ page }) => {
   await sheet.getByRole("button", { name: "Confirmado" }).click();
   await expect(page.getByText(/confirmado/i).first()).toBeVisible();
 });
+
+test("filtrar la agenda por profesional muestra solo sus turnos", async ({ page }) => {
+  await login(page);
+  const tomorrow = toDateInput(addDays(todayDate(), 1));
+  const row = () => page.getByRole("button", { name: new RegExp(`Abrir turno de ${petName} a las 19:30`) });
+  // el turno se agenda con el profesional logueado por defecto
+  const admin = await db.staffUser.findFirstOrThrow({ where: { email: "admin@sanroque.vet" } });
+  await page.goto(`/panel/agenda?view=day&date=${tomorrow}&prof=${admin.id}`);
+  await expect(page.locator("#ag-prof")).toHaveValue(admin.id);
+  await expect(row()).toBeVisible();
+
+  const vet = await db.staffUser.findFirstOrThrow({ where: { email: "vet@sanroque.vet" } });
+  await page.locator("#ag-prof").selectOption(vet.id);
+  await expect(page).toHaveURL(new RegExp(`prof=${vet.id}`));
+  await expect(row()).toHaveCount(0);
+
+  await page.getByRole("link", { name: /Quitar filtros/ }).click();
+  await expect(row()).toBeVisible();
+});

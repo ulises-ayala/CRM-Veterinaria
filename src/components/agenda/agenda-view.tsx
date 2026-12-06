@@ -7,18 +7,23 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Segmented } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/field";
+import { SERVICE_AREAS, SERVICE_AREA_LABEL, type ServiceArea } from "@/lib/constants";
 import { ILLUSTRATIONS } from "@/lib/assets";
 import type { PetOption } from "./pet-picker";
 import type { PosProduct } from "@/server/services/catalog";
 import { RegisterEventDialog } from "@/components/events/register-event-dialog";
 import { AppointmentFormDialog, type AppointmentDraft } from "./appointment-form";
-import { AppointmentSheet, changeStatus } from "./appointment-sheet";
+import { AppointmentSheet, changeStatus, checkInAppointment } from "./appointment-sheet";
 import { DayList } from "./day-list";
 import { WeekGrid } from "./week-grid";
-import type { AgendaDay, AgendaEventType, ApptData, StaffOption } from "./types";
+import { ResourceDay, type ResourceColumn } from "./resource-day";
+import type { AgendaDay, AgendaEventType, ApptData, GridColumn, ServiceTypeOption, StaffOption } from "./types";
+
+export type AgendaViewMode = "day" | "week" | "list";
 
 interface Props {
-  view: "day" | "week";
+  view: AgendaViewMode;
   focus: string;
   today: string;
   days: AgendaDay[];
@@ -28,7 +33,18 @@ interface Props {
   appointments: ApptData[];
   pets: PetOption[];
   petSpecies: Record<string, string>;
+  /** Profesionales para elegir al agendar. */
   staff: StaffOption[];
+  /** Columnas de la vista Día: profesionales de la clínica y los que tienen turnos ese día. */
+  professionals: StaffOption[];
+  serviceTypes: ServiceTypeOption[];
+  /** Horario de atención por fecha (minutos desde medianoche); null = cerrado. */
+  dayHours: Record<string, { open: number; close: number } | null>;
+  startHour: number;
+  endHour: number;
+  /** Filtros vigentes: "" = todos, "none" = sin asignar, o el id del profesional. */
+  prof: string;
+  area: string;
   currentStaffId: string;
   eventTypes: AgendaEventType[];
   nowMin: number;
@@ -47,16 +63,22 @@ export function AgendaView(p: Props) {
   const [registering, setRegistering] = React.useState<ApptData | null>(null);
   const selected = p.appointments.find((a) => a.id === openId) ?? null;
   const dayLabel = (a: ApptData) => p.days.find((d) => d.key === a.date)?.long ?? a.date;
-  const q = (view: string, date: string) => `?view=${view}&date=${date}`;
+  /** Mantiene los filtros al navegar entre fechas y vistas. */
+  const q = (view: string, date: string, over: { prof?: string; area?: string } = {}) => {
+    const prof = over.prof ?? p.prof;
+    const area = over.area ?? p.area;
+    return `?view=${view}&date=${date}${prof ? `&prof=${encodeURIComponent(prof)}` : ""}${area ? `&area=${area}` : ""}`;
+  };
   const refresh = () => router.refresh();
+  const filtered = !!p.prof || !!p.area;
 
   const stats = React.useMemo(() => {
     const active = p.appointments.filter((a) => a.status !== "CANCELLED" && a.status !== "NO_SHOW");
     return { total: active.length };
   }, [p.appointments]);
 
-  const newAt = (date: string, time: string) => setForm({ draft: { date, time } });
-  const defaultDate = p.view === "day" ? p.focus : p.today >= p.days[0].key && p.today <= p.days[p.days.length - 1].key ? p.today : p.days[0].key;
+  const newAt = (date: string, time: string, staffId?: string | null) => setForm({ draft: { date, time, ...(staffId !== undefined ? { staffId: staffId ?? "" } : {}) } });
+  const defaultDate = p.view !== "week" ? p.focus : p.today >= p.days[0].key && p.today <= p.days[p.days.length - 1].key ? p.today : p.days[0].key;
 
   // "+ Nuevo → Turno" navega a ?nuevo=1: abre el alta y limpia la URL para que no se reabra al recargar.
   React.useEffect(() => {
@@ -65,6 +87,38 @@ export function AgendaView(p: Props) {
     router.replace(`${pathname}${q(p.view, p.focus)}`, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.initialNew]);
+
+  const resourceColumns: ResourceColumn[] = React.useMemo(() => {
+    const day = p.days[0];
+    const open = p.dayHours[day.key] ?? null;
+    const base = { date: day.key, isToday: day.isToday, open };
+    const people = p.prof === "none" ? [] : p.prof ? p.professionals.filter((s) => s.id === p.prof) : p.professionals;
+    const cols: ResourceColumn[] = people.map((s) => ({
+      ...base,
+      key: s.id,
+      staffId: s.id,
+      name: s.name,
+      label: s.name,
+      items: p.appointments.filter((a) => a.staffId === s.id),
+    }));
+    if (!p.prof || p.prof === "none") {
+      cols.push({ ...base, key: "none", staffId: null, name: "Sin asignar", label: "Sin asignar", items: p.appointments.filter((a) => !a.staffId) });
+    }
+    return cols;
+  }, [p.days, p.dayHours, p.prof, p.professionals, p.appointments]);
+
+  const weekColumns: GridColumn[] = React.useMemo(
+    () =>
+      p.days.map((d) => ({
+        key: d.key,
+        label: d.long,
+        date: d.key,
+        isToday: d.isToday,
+        open: p.dayHours[d.key] ?? null,
+        items: p.appointments.filter((a) => a.date === d.key),
+      })),
+    [p.days, p.dayHours, p.appointments],
+  );
 
   const regTypes = registering
     ? p.eventTypes
@@ -79,8 +133,9 @@ export function AgendaView(p: Props) {
           <h1 className="text-[36px] leading-[1] sm:text-5xl">Agenda</h1>
           <p className="mt-3 text-[15px] text-ink-2">
             {stats.total === 0
-              ? p.view === "day" ? "No hay turnos para este día." : "No hay turnos en esta semana."
-              : `${stats.total} ${stats.total === 1 ? "turno" : "turnos"} ${p.view === "day" ? "para este día" : "en la semana"}.`}
+              ? p.view !== "week" ? "No hay turnos para este día." : "No hay turnos en esta semana."
+              : `${stats.total} ${stats.total === 1 ? "turno" : "turnos"} ${p.view !== "week" ? "para este día" : "en la semana"}.`}
+            {filtered && " Hay filtros activos."}
           </p>
         </div>
         <Button size="lg" onClick={() => newAt(defaultDate, "")}>
@@ -90,13 +145,13 @@ export function AgendaView(p: Props) {
 
       <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-3 border-y border-line py-3">
         <div className="order-1 flex items-center gap-1.5">
-          <Link href={q(p.view, p.prev)} aria-label={p.view === "day" ? "Día anterior" : "Semana anterior"} scroll={false} className={buttonClass("ghost", "icon")}>
+          <Link href={q(p.view, p.prev)} aria-label={p.view !== "week" ? "Día anterior" : "Semana anterior"} scroll={false} className={buttonClass("ghost", "icon")}>
             <ChevronLeft className="size-[18px]" />
           </Link>
-          <Link href={q(p.view, p.next)} aria-label={p.view === "day" ? "Día siguiente" : "Semana siguiente"} scroll={false} className={buttonClass("ghost", "icon")}>
+          <Link href={q(p.view, p.next)} aria-label={p.view !== "week" ? "Día siguiente" : "Semana siguiente"} scroll={false} className={buttonClass("ghost", "icon")}>
             <ChevronRight className="size-[18px]" />
           </Link>
-          <Link href={q(p.view, p.today)} scroll={false} className={buttonClass("secondary", "sm")} aria-disabled={p.focus === p.today && p.view === "day"}>
+          <Link href={q(p.view, p.today)} scroll={false} className={buttonClass("secondary", "sm")} aria-disabled={p.focus === p.today && p.view !== "week"}>
             Hoy
           </Link>
         </div>
@@ -117,11 +172,54 @@ export function AgendaView(p: Props) {
           options={[
             { value: "day", label: "Día" },
             { value: "week", label: "Semana" },
+            { value: "list", label: "Lista" },
           ]}
         />
       </div>
 
+      <div className="-mt-2 mb-5 flex flex-wrap items-center gap-x-4 gap-y-2.5" role="group" aria-label="Filtros de la agenda">
+        <div className="flex items-center gap-2">
+          <label htmlFor="ag-prof" className="text-[13px] font-medium text-ink-2">Profesional</label>
+          <div className="w-52 max-sm:w-40">
+            <Select id="ag-prof" value={p.prof} onChange={(e) => router.push(q(p.view, p.focus, { prof: e.target.value }), { scroll: false })} className="h-9 text-sm">
+              <option value="">Todos</option>
+              {p.professionals.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              <option value="none">Sin asignar</option>
+            </Select>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <label htmlFor="ag-area" className="text-[13px] font-medium text-ink-2">Área</label>
+          <div className="w-52 max-sm:w-40">
+            <Select id="ag-area" value={p.area} onChange={(e) => router.push(q(p.view, p.focus, { area: e.target.value }), { scroll: false })} className="h-9 text-sm">
+              <option value="">Todas</option>
+              {SERVICE_AREAS.map((a) => <option key={a} value={a}>{SERVICE_AREA_LABEL[a as ServiceArea]}</option>)}
+            </Select>
+          </div>
+        </div>
+        {filtered && (
+          <Link href={q(p.view, p.focus, { prof: "", area: "" })} scroll={false} className="text-[13px] font-medium text-brand-700 underline-offset-4 hover:underline">
+            Quitar filtros
+          </Link>
+        )}
+      </div>
+
       {p.view === "day" ? (
+        <div className="rise">
+          <ResourceDay
+            columns={resourceColumns}
+            startHour={p.startHour}
+            endHour={p.endHour}
+            nowMin={p.nowMin}
+            isToday={p.focus === p.today}
+            emptyText={p.focus === p.today ? "No hay turnos para hoy" : "No hay turnos para este día"}
+            onOpen={(a) => setOpenId(a.id)}
+            onRegister={setRegistering}
+            onCheckIn={(a) => void checkInAppointment(a, refresh)}
+            onCreateAt={newAt}
+          />
+        </div>
+      ) : p.view === "list" ? (
         <div className="rise">
           <DayList
             appointments={p.appointments}
@@ -129,6 +227,7 @@ export function AgendaView(p: Props) {
             nowMin={p.nowMin}
             onOpen={(a) => setOpenId(a.id)}
             onRegister={setRegistering}
+            onCheckIn={(a) => void checkInAppointment(a, refresh)}
             onCreate={() => newAt(p.focus, "")}
             emptyText={p.focus === p.today ? "No hay turnos para hoy" : "No hay turnos para este día"}
           />
@@ -136,7 +235,16 @@ export function AgendaView(p: Props) {
       ) : (
         <>
           <div className="rise hidden md:block">
-            <WeekGrid days={p.days} appointments={p.appointments} nowMin={p.nowMin} onOpen={(a) => setOpenId(a.id)} onCreateAt={newAt} />
+            <WeekGrid
+              days={p.days}
+              columns={weekColumns}
+              startHour={p.startHour}
+              endHour={p.endHour}
+              nowMin={p.nowMin}
+              href={(d) => q("day", d)}
+              onOpen={(a) => setOpenId(a.id)}
+              onCreateAt={(d, t) => newAt(d, t)}
+            />
           </div>
           <div className="space-y-5 md:hidden">
             {p.appointments.length === 0 && (
@@ -153,7 +261,7 @@ export function AgendaView(p: Props) {
                     {d.isToday && <span className="rounded-full bg-night px-2 py-0.5 text-[11px] font-semibold text-night-fg">Hoy</span>}
                     <span className="tnum text-[13px] text-ink-3">{items.length}</span>
                   </div>
-                  <DayList appointments={items} isToday={d.isToday} nowMin={p.nowMin} onOpen={(a) => setOpenId(a.id)} onRegister={setRegistering} compactEmpty emptyText="Sin turnos." />
+                  <DayList appointments={items} isToday={d.isToday} nowMin={p.nowMin} onOpen={(a) => setOpenId(a.id)} onRegister={setRegistering} onCheckIn={(a) => void checkInAppointment(a, refresh)} compactEmpty emptyText="Sin turnos." />
                 </section>
               );
             })}
@@ -168,7 +276,7 @@ export function AgendaView(p: Props) {
         onClose={() => setOpenId(null)}
         onEdit={(a) => {
           setOpenId(null);
-          setForm({ draft: { id: a.id, petId: a.petId, date: a.date, time: a.time, durationMin: a.durationMin, reason: a.reason, staffId: a.staffId } });
+          setForm({ draft: { id: a.id, petId: a.petId, date: a.date, time: a.time, durationMin: a.durationMin, reason: a.reason, staffId: a.staffId, serviceTypeId: a.serviceTypeId } });
         }}
         onRegister={(a) => {
           setOpenId(null);
@@ -182,6 +290,7 @@ export function AgendaView(p: Props) {
         draft={form?.draft ?? { date: p.today, time: "" }}
         pets={p.pets}
         staff={p.staff}
+        serviceTypes={p.serviceTypes}
         currentStaffId={p.currentStaffId}
         today={p.today}
       />

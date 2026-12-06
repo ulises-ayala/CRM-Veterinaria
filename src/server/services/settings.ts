@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
-import type { EventTypeInput } from "@/lib/settings-schemas";
+import type { AgendaSettingsInput, EventTypeInput } from "@/lib/settings-schemas";
+import { serializeBusinessHours } from "@/lib/business-hours";
 import { SPECIES } from "@/lib/constants";
 import { DomainError } from "./events";
 
@@ -46,4 +47,12 @@ export async function deleteEventType(db: PrismaClient, clinicId: string, id: st
     throw new DomainError("Ya tiene eventos registrados, así que no se puede eliminar. Desactivalo y deja de aparecer al registrar.");
   }
   await db.eventType.delete({ where: { id } });
+}
+
+/** Horario de atención y anticipación del aviso de turnos (solo ADMIN, lo exige la action). */
+export async function updateAgendaSettings(db: PrismaClient, clinicId: string, input: AgendaSettingsInput) {
+  return db.clinic.update({
+    where: { id: clinicId },
+    data: { noticeLeadHours: input.noticeLeadHours, businessHours: serializeBusinessHours(input.hours) },
+  });
 }

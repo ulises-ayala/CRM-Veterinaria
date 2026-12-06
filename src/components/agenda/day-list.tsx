@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ClipboardPlus, Plus } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, ClipboardPlus, DoorOpen, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PetPhoto } from "@/components/ui/pet-photo";
@@ -14,6 +15,8 @@ import { cn } from "@/lib/format";
 import { ILLUSTRATIONS } from "@/lib/assets";
 import { changeStatus, WhatsAppNotice } from "./appointment-sheet";
 import { DOT_STYLE, STATUS_ICON } from "./status";
+import { NoticeBadges } from "./notice-badges";
+import { serviceDot } from "./service-colors";
 import type { ApptData } from "./types";
 
 /** Lista de turnos de un día (vista Día y vista Semana en mobile). */
@@ -23,6 +26,7 @@ export function DayList({
   nowMin,
   onOpen,
   onRegister,
+  onCheckIn,
   onCreate,
   emptyText,
   compactEmpty,
@@ -32,6 +36,7 @@ export function DayList({
   nowMin: number;
   onOpen: (a: ApptData) => void;
   onRegister: (a: ApptData) => void;
+  onCheckIn?: (a: ApptData) => void;
   onCreate?: () => void;
   emptyText?: string;
   compactEmpty?: boolean;
@@ -86,14 +91,18 @@ export function DayList({
                 <PetPhoto species={a.species} photoUrl={a.photoUrl} name={a.petName} size="lg" />
                 <div className="min-w-0 flex-1">
                   <p className={cn("truncate text-[18px] font-semibold leading-tight", closed && "text-ink-3")}>{a.petName}{a.ownerName && <span className="font-sans text-sm font-normal text-ink-3"> · {a.ownerName}</span>}</p>
-                  <p className={cn("mt-0.5 truncate text-sm text-ink-2", closed && "text-ink-3")}>
-                    {a.reason}
-                    {a.staffName && <span className="hidden text-ink-3 sm:inline"> · {a.staffName.replace(/^Dra?\.\s*/, "")}</span>}
+                  <p className={cn("mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-ink-2", closed && "text-ink-3")}>
+                    {a.serviceColor && <span className={cn("size-2 shrink-0 rounded-full", serviceDot(a.serviceColor))} aria-hidden />}
+                    <span className="truncate">
+                      {a.serviceName && a.serviceName !== a.reason ? `${a.serviceName} · ${a.reason}` : a.reason}
+                      {a.staffName && <span className="hidden text-ink-3 sm:inline"> · {a.staffName.replace(/^Dra?\.\s*/, "")}</span>}
+                    </span>
                   </p>
+                  {!closed && <NoticeBadges appt={a} className="mt-1.5" />}
                 </div>
               </button>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <DropdownMenu modal={false}>
                   <DropdownTrigger asChild>
                     <button
@@ -118,6 +127,17 @@ export function DayList({
                     ))}
                   </DropdownContent>
                 </DropdownMenu>
+                {a.ticketStatus ? (
+                  <Link href="/panel/sala" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-night px-3 text-[12px] font-semibold text-night-fg transition-transform duration-150 active:scale-[0.97]" aria-label={`${a.petName} está en la sala de espera`}>
+                    <DoorOpen className="size-3.5" aria-hidden /> En sala
+                  </Link>
+                ) : (
+                  !closed && a.isToday && a.status !== "DONE" && onCheckIn && (
+                    <Button size="sm" variant="soft" onClick={() => onCheckIn(a)} aria-label={`Dar ingreso a ${a.petName}`}>
+                      <DoorOpen className="size-3.5" aria-hidden /> Dar ingreso
+                    </Button>
+                  )
+                )}
                 {!closed && <WhatsAppNotice appt={a} />}
                 {!closed && (
                   <Button size="icon" variant="ghost" className="!size-8" aria-label={`Registrar evento de ${a.petName}`} title="Registrar evento" onClick={() => onRegister(a)}>

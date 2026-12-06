@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BellRing, CalendarDays, ShoppingCart, Wallet, ChevronLeft, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
+import { listServiceTypes } from "@/server/services/service-types";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
 import { getPetDetail } from "@/server/services/pets";
@@ -61,7 +62,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
   const today = todayDate(clinic.timezone);
   const todayInput = toDateInput(today);
 
-  const [staff, notifications, allTypes, allOwners, payments, transfers, catalog, sales, orders] = await Promise.all([
+  const [staff, notifications, allTypes, allOwners, payments, transfers, catalog, sales, orders, serviceTypes] = await Promise.all([
     db.staffUser.findMany({ where: { clinicId, role: { in: ["ADMIN", "VET"] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     listPetNotifications(db, clinicId, pet.id),
     db.eventType.findMany({ where: { clinicId, active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
@@ -71,6 +72,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
     posCatalog(db, clinicId),
     petSales(db, clinicId, pet.id, 5),
     db.sale.findMany({ where: { clinicId, eventId: { in: pet.events.map((e) => e.id) }, status: { in: ["OPEN", "COMPLETED"] } }, orderBy: { createdAt: "asc" }, select: { id: true, eventId: true, number: true, status: true, totalCents: true } }),
+    listServiceTypes(db, clinicId, { onlyActive: true }),
   ]);
   const orderByEvent = new Map(orders.map((o) => [o.eventId, { saleId: o.id, number: o.number, status: o.status, totalCents: o.totalCents }]));
   const types = allTypes.filter((t) => !t.species || t.species.split(",").includes(pet.species));
@@ -191,7 +193,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
         {!pet.deceased && (
           <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery catalog={catalog} />
         )}
-        {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} currentStaffId={user.id} today={todayInput} />}
+        {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} serviceTypes={serviceTypes.map((t) => ({ id: t.id, name: t.name, area: t.area, color: t.color, durationMin: t.defaultDurationMin }))} currentStaffId={user.id} today={todayInput} />}
         <NewPaymentButton
           variant="secondary"
           label="Registrar cobro"

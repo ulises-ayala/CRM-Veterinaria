@@ -204,3 +204,54 @@ export const FRONTDESK_EXPENSE_CATEGORIES: readonly ExpenseCategory[] = ["SUPPLI
 
 /** Tope por egreso: $ 100.000.000. */
 export const MAX_EXPENSE_CENTS = 100_000_000 * 100;
+
+// ───────────────────────── Turnos y sala de espera (Fase 13) ─────────────────────────
+
+/** Áreas de servicio: agrupan los tipos de servicio, filtran la agenda y definen las colas de la sala de espera. */
+export const SERVICE_AREAS = ["CONSULT", "VACCINATION", "SURGERY", "GROOMING", "BATH", "IMAGING", "LAB", "OTHER"] as const;
+export type ServiceArea = (typeof SERVICE_AREAS)[number];
+export const SERVICE_AREA_LABEL: Record<ServiceArea, string> = {
+  CONSULT: "Consulta",
+  VACCINATION: "Vacunación",
+  SURGERY: "Cirugía",
+  GROOMING: "Peluquería",
+  BATH: "Baño",
+  IMAGING: "Radiología y ecografía",
+  LAB: "Laboratorio",
+  OTHER: "Otros",
+};
+
+/** Color de un tipo de servicio: paleta cerrada de tokens (nunca un hex arbitrario). */
+export const SERVICE_COLORS = ["brand", "apricot", "ok", "info", "warn", "danger", "slate"] as const;
+export type ServiceColor = (typeof SERVICE_COLORS)[number];
+export const SERVICE_COLOR_LABEL: Record<ServiceColor, string> = {
+  brand: "Celeste",
+  apricot: "Durazno",
+  ok: "Verde",
+  info: "Índigo",
+  warn: "Ámbar",
+  danger: "Rojo",
+  slate: "Gris",
+};
+
+/** Estados de un turno en la sala de espera. */
+export const TICKET_STATUSES = ["WAITING", "CALLED", "IN_PROGRESS", "READY_TO_PAY", "DONE", "LEFT"] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+export const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {
+  WAITING: "En espera",
+  CALLED: "Llamado",
+  IN_PROGRESS: "En atención",
+  READY_TO_PAY: "Para cobrar",
+  DONE: "Terminó",
+  LEFT: "Se fue",
+};
+/** Los que siguen ocupando un lugar en la sala. */
+export const ACTIVE_TICKET_STATUSES = ["WAITING", "CALLED", "IN_PROGRESS", "READY_TO_PAY"] as const;
+
+export const TICKET_PRIORITIES = ["NORMAL", "URGENT"] as const;
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
+export const TICKET_PRIORITY_LABEL: Record<TicketPriority, string> = { NORMAL: "Normal", URGENT: "Urgente" };
+
+/** Anticipación del aviso automático de turnos (horas). */
+export const NOTICE_LEAD_OPTIONS = [2, 4, 12, 24, 48, 72] as const;
+export const DEFAULT_NOTICE_LEAD_HOURS = 24;
