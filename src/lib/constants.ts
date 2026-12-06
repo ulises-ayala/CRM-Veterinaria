@@ -39,6 +39,7 @@ export const EVENT_CATEGORIES = [
   "GROOMING",
   "CHECKUP",
   "STUDY",
+  "HOSPITALIZATION",
   "OTHER",
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
@@ -50,6 +51,7 @@ export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = {
   GROOMING: "Estética",
   CHECKUP: "Controles",
   STUDY: "Estudios",
+  HOSPITALIZATION: "Internación y guardería",
   OTHER: "Otros",
 };
 
@@ -158,9 +160,9 @@ export const SALE_STATUS_LABEL: Record<SaleStatus, string> = {
   VOIDED: "Anulada",
   CANCELLED: "Descartada",
 };
-export const SALE_SOURCES = ["COUNTER", "ORDER", "PRESALE"] as const;
+export const SALE_SOURCES = ["COUNTER", "ORDER", "PRESALE", "STAY"] as const;
 export type SaleSource = (typeof SALE_SOURCES)[number];
-export const SALE_SOURCE_LABEL: Record<SaleSource, string> = { COUNTER: "Mostrador", ORDER: "Comanda", PRESALE: "Preventa" };
+export const SALE_SOURCE_LABEL: Record<SaleSource, string> = { COUNTER: "Mostrador", ORDER: "Comanda", PRESALE: "Preventa", STAY: "Internación" };
 
 export const STOCK_MOVEMENT_TYPES = ["INITIAL", "PURCHASE", "SALE", "VOID", "RETURN", "ADJUSTMENT", "LOSS"] as const;
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
@@ -255,3 +257,46 @@ export const TICKET_PRIORITY_LABEL: Record<TicketPriority, string> = { NORMAL: "
 /** Anticipación del aviso automático de turnos (horas). */
 export const NOTICE_LEAD_OPTIONS = [2, 4, 12, 24, 48, 72] as const;
 export const DEFAULT_NOTICE_LEAD_HOURS = 24;
+
+// ───────────────────────── Internación y guardería (Fase 14) ─────────────────────────
+
+export const STAY_KINDS = ["HOSPITALIZATION", "BOARDING"] as const;
+export type StayKind = (typeof STAY_KINDS)[number];
+export const STAY_KIND_LABEL: Record<StayKind, string> = { HOSPITALIZATION: "Internación", BOARDING: "Guardería" };
+
+/** RESERVED = reserva futura de guardería; ACTIVE = el paciente está en la clínica. */
+export const STAY_STATUSES = ["RESERVED", "ACTIVE", "DISCHARGED", "CANCELLED"] as const;
+export type StayStatus = (typeof STAY_STATUSES)[number];
+export const STAY_STATUS_LABEL: Record<StayStatus, string> = { RESERVED: "Reservada", ACTIVE: "En curso", DISCHARGED: "Con alta", CANCELLED: "Cancelada" };
+
+export const KENNEL_AREAS = ["HOSPITAL", "ISOLATION", "BOARDING"] as const;
+export type KennelArea = (typeof KENNEL_AREAS)[number];
+export const KENNEL_AREA_LABEL: Record<KennelArea, string> = { HOSPITAL: "Internación", ISOLATION: "Aislamiento", BOARDING: "Guardería" };
+export const KENNEL_SIZES = ["S", "M", "L"] as const;
+export type KennelSize = (typeof KENNEL_SIZES)[number];
+export const KENNEL_SIZE_LABEL: Record<KennelSize, string> = { S: "Chica", M: "Mediana", L: "Grande" };
+
+export const STAY_ENTRY_KINDS = ["NOTE", "VITALS", "MEDICATION", "FEEDING", "OBSERVATION"] as const;
+export type StayEntryKind = (typeof STAY_ENTRY_KINDS)[number];
+export const STAY_ENTRY_KIND_LABEL: Record<StayEntryKind, string> = { NOTE: "Nota", VITALS: "Signos vitales", MEDICATION: "Medicación", FEEDING: "Alimentación", OBSERVATION: "Observación" };
+
+export const MUCOUS_VALUES = ["PINK", "PALE", "CONGESTED", "ICTERIC", "CYANOTIC"] as const;
+export const MUCOUS_LABEL: Record<(typeof MUCOUS_VALUES)[number], string> = { PINK: "Rosadas", PALE: "Pálidas", CONGESTED: "Congestivas", ICTERIC: "Ictéricas", CYANOTIC: "Cianóticas" };
+export const HYDRATION_VALUES = ["NORMAL", "MILD", "MODERATE", "SEVERE"] as const;
+export const HYDRATION_LABEL: Record<(typeof HYDRATION_VALUES)[number], string> = { NORMAL: "Normal", MILD: "Deshidratación leve", MODERATE: "Deshidratación moderada", SEVERE: "Deshidratación grave" };
+export const APPETITE_VALUES = ["NORMAL", "INCREASED", "REDUCED", "NONE"] as const;
+export const APPETITE_LABEL: Record<(typeof APPETITE_VALUES)[number], string> = { NORMAL: "Normal", INCREASED: "Aumentado", REDUCED: "Disminuido", NONE: "No come" };
+export const PAIN_LABEL = ["Sin dolor", "Leve", "Moderado", "Intenso", "Insoportable"] as const;
+
+export const ORDER_ROUTES = ["ORAL", "IV", "IM", "SC", "TOPICAL", "OTHER"] as const;
+export type OrderRoute = (typeof ORDER_ROUTES)[number];
+export const ORDER_ROUTE_LABEL: Record<OrderRoute, string> = { ORAL: "Oral", IV: "Intravenosa", IM: "Intramuscular", SC: "Subcutánea", TOPICAL: "Tópica", OTHER: "Otra" };
+/** Frecuencias habituales (horas) para el selector rápido. */
+export const ORDER_FREQUENCIES = [4, 6, 8, 12, 24] as const;
+
+/** Nombres de los tipos de evento que se crean solos al dar el alta. */
+export const STAY_EVENT_TYPE_NAME: Record<StayKind, string> = { HOSPITALIZATION: "Internación", BOARDING: "Guardería" };
+
+/** Signos vitales fuera de rango que disparan una alerta en el tablero (adultos de perro/gato). */
+export const FEVER_C = 39.5;
+export const HYPOTHERMIA_C = 37.5;

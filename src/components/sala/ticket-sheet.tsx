@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ClipboardPlus, ExternalLink, Send } from "lucide-react";
+import { BedDouble, Bone, ClipboardPlus, ExternalLink, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -29,7 +29,7 @@ const QUICK = ["Ya podés pasar", "Falta cobrar", "Necesito una mano", "Paciente
 const hm = new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** Detalle de un turno de la sala + conversación entre mostrador y profesional (se actualiza sola mientras está abierta). */
-export function TicketSheet({ ticket, onClose }: { ticket: TicketView | null; onClose: () => void }) {
+export function TicketSheet({ ticket, onClose, canHospitalize = false }: { ticket: TicketView | null; onClose: () => void; canHospitalize?: boolean }) {
   const last = React.useRef<TicketView | null>(null);
   if (ticket) last.current = ticket;
   const t = ticket ?? last.current;
@@ -108,6 +108,8 @@ export function TicketSheet({ ticket, onClose }: { ticket: TicketView | null; on
         <div className="flex flex-wrap gap-2 border-b border-line px-6 py-3.5">
           <Link href={`/panel/mascotas/${t.petId}`} className={buttonClass("secondary", "sm")}><ExternalLink className="size-3.5" aria-hidden /> Ver ficha</Link>
           <Link href={`/panel/mascotas/${t.petId}?evento=1`} className={buttonClass("secondary", "sm")}><ClipboardPlus className="size-3.5" aria-hidden /> Registrar evento</Link>
+          {canHospitalize && <Link href={`/panel/internacion?nuevo=hospitalizacion&mascota=${t.petId}&ticket=${t.id}`} className={buttonClass("secondary", "sm")}><BedDouble className="size-3.5" aria-hidden /> Internar</Link>}
+          <Link href={`/panel/internacion?nuevo=guarderia&mascota=${t.petId}&ticket=${t.id}`} className={buttonClass("secondary", "sm")}><Bone className="size-3.5" aria-hidden /> Guardería</Link>
         </div>
         {(t.note || t.staffName) && (
           <dl className="grid gap-2 border-b border-line px-6 py-3.5 text-sm">

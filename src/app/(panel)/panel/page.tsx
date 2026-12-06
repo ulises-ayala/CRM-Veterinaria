@@ -8,6 +8,7 @@ import { listAppointments } from "@/server/services/appointments";
 import { recentPatients } from "@/server/services/home";
 import { lowStockProducts } from "@/server/services/stock";
 import { pendingSalesCount } from "@/server/services/sales";
+import { stayHomeSummary } from "@/server/services/stay-queries";
 import { listBoard } from "@/server/services/waiting";
 import { RoomCardBody, type RoomItem } from "@/components/home/room-card-body";
 import { totalInRange } from "@/server/services/payments";
@@ -58,7 +59,7 @@ export default async function HomePage() {
 
   const showFinance = can(user.role, "finance");
   const showStock = can(user.role, "inventory");
-  const [reminders, activePets, weekCount, appts, recent, collected, lowStock, pendingSales, room] = await Promise.all([
+  const [reminders, activePets, weekCount, appts, recent, collected, lowStock, pendingSales, room, stayHome] = await Promise.all([
     listOpenReminders(db, clinicId),
     db.pet.count({ where: { clinicId, deceased: false } }),
     db.reminder.count({ where: { clinicId, status: { in: ["PENDING", "NOTIFIED"] }, dueDate: { gte: today, lte: addDays(today, 7) }, pet: { deceased: false } } }),
@@ -68,6 +69,7 @@ export default async function HomePage() {
     showStock ? lowStockProducts(db, clinicId) : [],
     pendingSalesCount(db, clinicId),
     listBoard(db, clinicId, start),
+    stayHomeSummary(db, clinicId, now),
   ]);
   const roomItems: RoomItem[] = room.active
     .filter((t) => t.status !== "READY_TO_PAY")
@@ -139,6 +141,14 @@ export default async function HomePage() {
                 <Link href="/panel/cobros?periodo=today" className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
                   Cobrado hoy: <span className="tnum font-semibold text-ink-2">{formatARS(collected.totalCents)}</span>
                   {collected.count > 0 && <> · {collected.count === 1 ? "1 cobro" : `${collected.count} cobros`}</>}
+                </Link>
+              </p>
+            )}
+            {stayHome.hospitalized + stayHome.boarding > 0 && (
+              <p className="mt-1.5 text-[13px] text-ink-3">
+                <Link href="/panel/internacion" className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+                  <span className="tnum font-semibold text-ink-2">{stayHome.hospitalized}</span> {stayHome.hospitalized === 1 ? "internado" : "internados"} · <span className="tnum font-semibold text-ink-2">{stayHome.boarding}</span> en guardería
+                  {stayHome.overdueDoses > 0 && <> · <span className="tnum font-semibold text-danger-ink">{stayHome.overdueDoses}</span> {stayHome.overdueDoses === 1 ? "dosis atrasada" : "dosis atrasadas"}</>}
                 </Link>
               </p>
             )}

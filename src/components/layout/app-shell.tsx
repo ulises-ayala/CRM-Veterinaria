@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
+  BedDouble,
   Bell,
+  Bone,
   Boxes,
   CalendarDays,
   CalendarPlus,
@@ -32,7 +34,7 @@ import { HuellaMark } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav";
 import { CommandPalette, type PaletteMode } from "./command-palette";
 
-const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings, cart: ShoppingCart, boxes: Boxes, door: DoorOpen };
+const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings, cart: ShoppingCart, boxes: Boxes, door: DoorOpen, bed: BedDouble };
 
 /** Menú "+ Nuevo": cada opción navega a su página con ?nuevo=1 (los flujos los conecta cada pantalla). */
 const NEW_ITEMS = [
@@ -40,6 +42,8 @@ const NEW_ITEMS = [
   { label: "Dueño", href: "/panel/duenos?nuevo=1", icon: UserPlus },
   { label: "Turno", href: "/panel/agenda?nuevo=1", icon: CalendarPlus },
   { label: "Venta", href: "/panel/ventas/nueva", icon: ShoppingCart },
+  { label: "Internación", href: "/panel/internacion?nuevo=hospitalizacion", icon: BedDouble, hospital: true },
+  { label: "Guardería", href: "/panel/internacion?nuevo=guarderia", icon: Bone },
   { label: "Cobro", href: "/panel/cobros?nuevo=1", icon: Wallet },
   { label: "Egreso", href: "/panel/caja/egresos?nuevo=1", icon: TrendingDown },
   /** Sin href: abre el buscador en modo "elegí la mascota" y navega a /panel/mascotas/<id>?evento=1. */
@@ -56,12 +60,14 @@ interface ShellProps {
   overdueCount: number;
   pendingSalesCount: number;
   waitingCount: number;
+  stayCount: number;
+  canHospitalize: boolean;
   dateLabel: string;
   logoutAction: () => Promise<void>;
   children: React.ReactNode;
 }
 
-function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, waitingCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; overdueCount: number; pendingSalesCount: number; waitingCount: number; onNavigate?: () => void }) {
+function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, waitingCount, stayCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; overdueCount: number; pendingSalesCount: number; waitingCount: number; stayCount: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-0.5">
@@ -98,6 +104,14 @@ function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, waiti
                 {waitingCount}
               </span>
             )}
+            {item.icon === "bed" && stayCount > 0 && (
+              <span
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-ink"
+                aria-label={`${stayCount} internados o en guardería`}
+              >
+                {stayCount}
+              </span>
+            )}
             {item.icon === "bell" && overdueCount > 0 && (
               <span
                 className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white"
@@ -130,7 +144,7 @@ function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { on
           <span className="mt-0.5 block text-xs text-night-fg-2">Panel de gestión</span>
         </span>
       </Link>
-      <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} waitingCount={props.waitingCount} onNavigate={props.onNavigate} />
+      <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} waitingCount={props.waitingCount} stayCount={props.stayCount} onNavigate={props.onNavigate} />
       <div className="mt-auto">
         <div className="rounded-card bg-night-2 p-3">
           <div className="flex items-center gap-3">
@@ -304,7 +318,7 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
                 </Button>
               </DropdownTrigger>
               <DropdownContent>
-                {NEW_ITEMS.map(({ label, href, icon: Icon }) => (
+                {NEW_ITEMS.filter((i) => !("hospital" in i && i.hospital) || props.canHospitalize).map(({ label, href, icon: Icon }) => (
                   <DropdownItem
                     key={label}
                     onSelect={() => {

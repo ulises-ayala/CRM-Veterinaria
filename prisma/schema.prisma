@@ -49,6 +49,8 @@ model Clinic {
   stockMoves    StockMovement[]
   serviceTypes  ServiceType[]
   tickets       WaitingTicket[]
+  kennels       Kennel[]
+  stays         Stay[]
 }
 
 model StaffUser {
@@ -61,23 +63,29 @@ model StaffUser {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  clinic          Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  events          Event[]
-  appointments    Appointment[]
-  payments        Payment[]
-  attachments     EventAttachment[]
-  transfers       PetTransfer[]
-  salesMade       Sale[]            @relation("SaleSeller")
-  salesCreated    Sale[]            @relation("SaleCreatedBy")
-  salesVoided     Sale[]            @relation("SaleVoidedBy")
-  purchases       Purchase[]
-  stockMoves      StockMovement[]
-  expenses        Expense[]
-  cashClosures    CashClosure[]
-  ticketsAttended WaitingTicket[]   @relation("TicketAttendant")
-  ticketsCreated  WaitingTicket[]   @relation("TicketCreator")
-  waitingMessages WaitingMessage[]
-  waitingReads    WaitingRead[]
+  clinic           Clinic               @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  events           Event[]
+  appointments     Appointment[]
+  payments         Payment[]
+  attachments      EventAttachment[]
+  transfers        PetTransfer[]
+  salesMade        Sale[]               @relation("SaleSeller")
+  salesCreated     Sale[]               @relation("SaleCreatedBy")
+  salesVoided      Sale[]               @relation("SaleVoidedBy")
+  purchases        Purchase[]
+  stockMoves       StockMovement[]
+  expenses         Expense[]
+  cashClosures     CashClosure[]
+  ticketsAttended  WaitingTicket[]      @relation("TicketAttendant")
+  ticketsCreated   WaitingTicket[]      @relation("TicketCreator")
+  waitingMessages  WaitingMessage[]
+  waitingReads     WaitingRead[]
+  staysResponsible Stay[]               @relation("StayResponsible")
+  staysCreated     Stay[]               @relation("StayCreator")
+  staysDischarged  Stay[]               @relation("StayDischarger")
+  stayEntries      StayEntry[]
+  stayOrders       StayOrder[]
+  stayDoses        StayAdministration[]
 
   @@unique([clinicId, email])
 }
@@ -110,6 +118,7 @@ model Owner {
   loginTokens   OwnerLoginToken[]
   payments      Payment[]
   sales         Sale[]
+  stays         Stay[]
 
   @@unique([clinicId, email])
   @@index([clinicId, lastName])
@@ -145,6 +154,7 @@ model Pet {
   attachments  EventAttachment[]
   transfers    PetTransfer[]
   sales        Sale[]
+  stays        Stay[]
 
   @@index([clinicId, name])
   @@index([clinicId, species])
@@ -380,6 +390,7 @@ model Notification {
   ownerId       String
   reminderId    String?
   appointmentId String?
+  stayId        String?
   channel       String // EMAIL | WHATSAPP | IN_APP
   status        String   @default("SENT") // SENT | FAILED
   body          String
@@ -391,6 +402,7 @@ model Notification {
   owner       Owner        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   reminder    Reminder?    @relation(fields: [reminderId], references: [id], onDelete: SetNull)
   appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  stay        Stay?        @relation(fields: [stayId], references: [id], onDelete: SetNull)
 
   @@index([clinicId, sentAt])
 }
@@ -618,6 +630,7 @@ model Sale {
   createdBy StaffUser?      @relation("SaleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   voidedBy  StaffUser?      @relation("SaleVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
   event     Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  stays     Stay[]
   items     SaleItem[]
   payments  Payment[]
   movements StockMovement[]
@@ -774,4 +787,151 @@ model CashClosure {
   closedBy StaffUser? @relation(fields: [closedById], references: [id], onDelete: SetNull)
 
   @@index([clinicId, closedAt])
+}
+
+// ───────────────────────── Fase 14: internación y guardería ─────────────────────────
+
+/// Jaula o box. Una estadía activa por jaula a la vez.
+model Kennel {
+  id        String   @id @default(cuid())
+  clinicId  String
+  name      String
+  area      String   @default("HOSPITAL") // HOSPITAL | ISOLATION | BOARDING
+  size      String   @default("M") // S | M | L
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  stays  Stay[]
+
+  @@unique([clinicId, name])
+  @@index([clinicId, sortOrder])
+}
+
+/// Estadía: internación o guardería. RESERVED = reserva futura (solo guardería); ACTIVE = el paciente está en la clínica.
+model Stay {
+  id                  String    @id @default(cuid())
+  clinicId            String
+  petId               String
+  ownerId             String?
+  kind                String // HOSPITALIZATION | BOARDING
+  status              String    @default("ACTIVE") // RESERVED | ACTIVE | DISCHARGED | CANCELLED
+  kennelId            String?
+  admittedAt          DateTime
+  expectedDischargeAt DateTime?
+  dischargedAt        DateTime?
+  reason              String?
+  diagnosis           String?
+  responsibleId       String?
+  createdById         String?
+  /// Servicio del catálogo que se cobra por noche.
+  dailyRateProductId  String?
+  /// Comanda abierta (source STAY) donde se acumulan los cargos hasta el alta.
+  saleId              String?
+  // Guardería
+  foodPlan            String?
+  belongings          String?
+  emergencyContact    String?
+  notes               String?
+  // Alta / epicrisis
+  dischargeDiagnosis  String?
+  dischargeTreatment  String?
+  dischargeEvolution  String?
+  homeInstructions    String?
+  followUpDate        DateTime?
+  dischargedById      String?
+  dischargeEventId    String?
+  /// Noches cobradas al dar el alta (regla: noches calendario, mínimo 1).
+  chargedNights       Int?
+  cancelReason        String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  clinic          Clinic               @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet             Pet                  @relation(fields: [petId], references: [id], onDelete: Cascade)
+  owner           Owner?               @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  kennel          Kennel?              @relation(fields: [kennelId], references: [id], onDelete: SetNull)
+  responsible     StaffUser?           @relation("StayResponsible", fields: [responsibleId], references: [id], onDelete: SetNull)
+  createdBy       StaffUser?           @relation("StayCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  dischargedBy    StaffUser?           @relation("StayDischarger", fields: [dischargedById], references: [id], onDelete: SetNull)
+  sale            Sale?                @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  entries         StayEntry[]
+  orders          StayOrder[]
+  administrations StayAdministration[]
+  notifications   Notification[]
+
+  @@index([clinicId, status])
+  @@index([petId, status])
+  @@index([kennelId, status])
+}
+
+/// Evolución clínica: notas, signos vitales, medicación, alimentación y observaciones.
+model StayEntry {
+  id             String   @id @default(cuid())
+  stayId         String
+  at             DateTime
+  authorId       String?
+  kind           String   @default("NOTE") // NOTE | VITALS | MEDICATION | FEEDING | OBSERVATION
+  text           String?
+  temperatureC   Float?
+  heartRate      Int?
+  respRate       Int?
+  weightKg       Float?
+  painScore      Int? // 0..4
+  mucous         String? // PINK | PALE | CONGESTED | ICTERIC | CYANOTIC
+  hydration      String? // NORMAL | MILD | MODERATE | SEVERE
+  appetite       String? // NORMAL | INCREASED | REDUCED | NONE
+  visibleToOwner Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  stay   Stay       @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  author StaffUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([stayId, at])
+}
+
+/// Indicación de tratamiento: fármaco, dosis, vía y frecuencia.
+model StayOrder {
+  id          String    @id @default(cuid())
+  stayId      String
+  productId   String?
+  drug        String
+  dose        String
+  route       String    @default("ORAL") // ORAL | IV | IM | SC | TOPICAL | OTHER
+  everyHours  Int
+  startsAt    DateTime
+  endsAt      DateTime?
+  active      Boolean   @default(true)
+  notes       String?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  stay            Stay                 @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  createdBy       StaffUser?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  administrations StayAdministration[]
+
+  @@index([stayId, active])
+}
+
+/// Dosis resuelta (administrada u omitida). Las dosis pendientes no tienen fila: se calculan desde la indicación.
+model StayAdministration {
+  id            String    @id @default(cuid())
+  orderId       String
+  stayId        String
+  scheduledFor  DateTime
+  givenAt       DateTime?
+  givenById     String?
+  skippedReason String?
+  charged       Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  order   StayOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stay    Stay       @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  givenBy StaffUser? @relation(fields: [givenById], references: [id], onDelete: SetNull)
+
+  @@unique([orderId, scheduledFor])
+  @@index([stayId, scheduledFor])
 }

@@ -8,6 +8,7 @@ import { SalaBoard } from "@/components/sala/sala-board";
 import type { CheckInAppt } from "@/components/sala/checkin-dialog";
 import { dayRange, formatTime, todayDate } from "@/lib/dates";
 import { fullName } from "@/lib/format";
+import { canStay } from "@/lib/stays";
 
 export const metadata: Metadata = { title: "Sala de espera" };
 
@@ -60,6 +61,7 @@ export default async function SalaPage({ searchParams }: { searchParams: Promise
       pets={pets.map((p) => ({ value: p.id, label: p.name, hint: p.owners[0] ? fullName(p.owners[0].owner) : undefined, species: p.species, photoUrl: p.photoUrl }))}
       serviceTypes={serviceTypes.map((t) => ({ id: t.id, name: t.name, area: t.area, color: t.color, durationMin: t.defaultDurationMin }))}
       initialOpenId={sp.ticket}
+      canHospitalize={canStay(user.role, "HOSPITALIZATION", "admit")}
     />
   );
 }

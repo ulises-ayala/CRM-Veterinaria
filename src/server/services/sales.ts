@@ -163,7 +163,7 @@ async function nextNumber(tx: Tx, clinicId: string): Promise<number> {
 }
 
 /** Reintenta si dos ventas simultáneas eligieron el mismo número (índice único por clínica). */
-async function withNumberRetry<T>(fn: () => Promise<T>): Promise<T> {
+export async function withNumberRetry<T>(fn: () => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await fn();
@@ -281,27 +281,28 @@ export async function cancelOpenSale(db: PrismaClient, clinicId: string, id: str
  * Si viene `saleId`, completa esa comanda/preventa abierta (reemplazando sus renglones por los enviados).
  */
 export async function completeSale(db: PrismaClient, input: SaleInput): Promise<Sale> {
-  return withNumberRetry(() =>
-    db.$transaction(async (tx) => {
-      const at = input.at ?? new Date();
-      const parties = await resolveParties(tx, input.clinicId, input);
-      const lines = await resolveLines(tx, input.clinicId, input.lines);
-      const totals = computeTotals(lines, input.discount);
-      if (totals.totalCents <= 0) throw new DomainError("El total tiene que ser mayor a cero.");
-      assertDiscountAllowed(totals.baseCents, totals.totalCents, input.maxDiscountPct);
-      const { lines: pays, paid } = validatePayments(input.payments, totals.totalCents);
-      if (totals.totalCents - paid > 0 && !parties.ownerId) throw new DomainError("Para dejar saldo a cuenta elegí un cliente: consumidor final paga todo en el momento.");
+  return withNumberRetry(() => db.$transaction((tx) => completeSaleTx(tx, input)));
+}
 
-      const sale = await writeSale(tx, input, "COMPLETED", lines, parties, totals, paid);
+/** Cuerpo de `completeSale` dentro de una transacción ya abierta (el alta de una internación completa la venta y cierra la estadía juntas). */
+export async function completeSaleTx(tx: Tx, input: SaleInput): Promise<Sale> {
+  const at = input.at ?? new Date();
+  const parties = await resolveParties(tx, input.clinicId, input);
+  const lines = await resolveLines(tx, input.clinicId, input.lines);
+  const totals = computeTotals(lines, input.discount);
+  if (totals.totalCents <= 0) throw new DomainError("El total tiene que ser mayor a cero.");
+  assertDiscountAllowed(totals.baseCents, totals.totalCents, input.maxDiscountPct);
+  const { lines: pays, paid } = validatePayments(input.payments, totals.totalCents);
+  if (totals.totalCents - paid > 0 && !parties.ownerId) throw new DomainError("Para dejar saldo a cuenta elegí un cliente: consumidor final paga todo en el momento.");
 
-      for (const l of lines) {
-        if (!l.trackStock) continue;
-        await moveStock(tx, { clinicId: input.clinicId, productId: l.productId, type: "SALE", qtyMilli: -l.qtyMilli, unitCostCents: l.costCents, saleId: sale.id, note: pad(sale.number), createdById: input.createdById, at });
-      }
-      await createSalePayments(tx, sale, pays, totals.byCategory, input.createdById ?? null, at);
-      return sale;
-    }),
-  );
+  const sale = await writeSale(tx, input, "COMPLETED", lines, parties, totals, paid);
+
+  for (const l of lines) {
+    if (!l.trackStock) continue;
+    await moveStock(tx, { clinicId: input.clinicId, productId: l.productId, type: "SALE", qtyMilli: -l.qtyMilli, unitCostCents: l.costCents, saleId: sale.id, note: pad(sale.number), createdById: input.createdById, at });
+  }
+  await createSalePayments(tx, sale, pays, totals.byCategory, input.createdById ?? null, at);
+  return sale;
 }
 
 async function createSalePayments(
@@ -477,7 +478,7 @@ export async function getSale(db: PrismaClient, clinicId: string, id: string) {
 /** Comandas y preventas por cobrar, la más antigua primero. */
 export async function listPendingSales(db: PrismaClient, clinicId: string) {
   return db.sale.findMany({
-    where: { clinicId, status: "OPEN" },
+    where: { clinicId, status: "OPEN", source: { not: "STAY" } },
     orderBy: { createdAt: "asc" },
     include: {
       owner: { select: { id: true, firstName: true, lastName: true } },
@@ -491,7 +492,7 @@ export async function listPendingSales(db: PrismaClient, clinicId: string) {
 }
 
 export async function pendingSalesCount(db: PrismaClient, clinicId: string) {
-  return db.sale.count({ where: { clinicId, status: "OPEN" } });
+  return db.sale.count({ where: { clinicId, status: "OPEN", source: { not: "STAY" } } });
 }
 
 /** Comanda abierta (o cobrada) de una atención, con sus renglones, para el diálogo de la historia clínica. */

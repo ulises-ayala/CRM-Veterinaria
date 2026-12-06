@@ -2,6 +2,8 @@ import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { pendingSalesCount } from "@/server/services/sales";
 import { waitingCount } from "@/server/services/waiting";
+import { activeStayCount } from "@/server/services/stay-queries";
+import { canStay } from "@/lib/stays";
 import { db } from "@/server/db";
 import { BrandScope } from "@/components/ui/brand-scope";
 import { AppShell } from "@/components/layout/app-shell";
@@ -12,12 +14,13 @@ import { logoutAction } from "@/app/login/actions";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const { user, clinic, clinicId } = await requireStaff();
   const today = todayDate(clinic.timezone);
-  const [overdueCount, pendingSales, waiting] = await Promise.all([
+  const [overdueCount, pendingSales, waiting, stays] = await Promise.all([
     db.reminder.count({
       where: { clinicId, status: { in: ["PENDING", "NOTIFIED"] }, dueDate: { lt: today }, pet: { deceased: false } },
     }),
     pendingSalesCount(db, clinicId),
     waitingCount(db, clinicId),
+    activeStayCount(db, clinicId),
   ]);
 
   return (
@@ -32,6 +35,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         overdueCount={overdueCount}
         pendingSalesCount={pendingSales}
         waitingCount={waiting}
+        stayCount={stays}
+        canHospitalize={canStay(user.role, "HOSPITALIZATION", "admit")}
         dateLabel={formatDayName(today)}
         logoutAction={logoutAction}
       >

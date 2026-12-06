@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BellRing, CalendarDays, ShoppingCart, Wallet, ChevronLeft, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
+import { BedDouble, Bone, BellRing, CalendarDays, ShoppingCart, Wallet, ChevronLeft, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { listServiceTypes } from "@/server/services/service-types";
 import { can } from "@/server/auth/permissions";
@@ -15,6 +15,9 @@ import { listPetTransfers } from "@/server/services/transfers";
 import { formatBytes } from "@/lib/file-type";
 import { PetPhotoMenu } from "@/components/pets/pet-photo-picker";
 import { Section } from "@/components/ui/section";
+import { AdmitButton } from "@/components/stays/admit-dialog";
+import { petCurrentStay, petReservedStays } from "@/server/services/stay-queries";
+import { canStay } from "@/lib/stays";
 import { SPECIES_TONE } from "@/components/ui/species";
 import { buttonClass } from "@/components/ui/button";
 import { PetActionsMenu } from "@/components/pets/pet-form-dialog";
@@ -38,7 +41,7 @@ import { NewAppointmentButton } from "@/components/agenda/appointment-form";
 import { APPT_TONE } from "@/lib/appointments";
 import { APPOINTMENT_STATUS_LABEL, SEX_LABEL, SPECIES_LABEL, type AppointmentStatus, type Sex, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
-import { formatDate, formatDateTime, relativeDays, toDateOnly, todayDate, toDateInput } from "@/lib/dates";
+import { addDays, formatDate, formatDateTime, relativeDays, toDateOnly, todayDate, toDateInput } from "@/lib/dates";
 import { formatWeight, fullName, whatsappLink, cn } from "@/lib/format";
 import { reminderUrgency } from "@/lib/reminders";
 import { reminderMessage } from "@/lib/messages";
@@ -62,7 +65,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
   const today = todayDate(clinic.timezone);
   const todayInput = toDateInput(today);
 
-  const [staff, notifications, allTypes, allOwners, payments, transfers, catalog, sales, orders, serviceTypes] = await Promise.all([
+  const [staff, notifications, allTypes, allOwners, payments, transfers, catalog, sales, orders, serviceTypes, stay, reservedStays, kennels, rates] = await Promise.all([
     db.staffUser.findMany({ where: { clinicId, role: { in: ["ADMIN", "VET"] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     listPetNotifications(db, clinicId, pet.id),
     db.eventType.findMany({ where: { clinicId, active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
@@ -73,6 +76,10 @@ export default async function PetPage({ params, searchParams }: { params: Promis
     petSales(db, clinicId, pet.id, 5),
     db.sale.findMany({ where: { clinicId, eventId: { in: pet.events.map((e) => e.id) }, status: { in: ["OPEN", "COMPLETED"] } }, orderBy: { createdAt: "asc" }, select: { id: true, eventId: true, number: true, status: true, totalCents: true } }),
     listServiceTypes(db, clinicId, { onlyActive: true }),
+    petCurrentStay(db, clinicId, pet.id),
+    petReservedStays(db, clinicId, pet.id),
+    db.kennel.findMany({ where: { clinicId, active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], include: { stays: { where: { status: "ACTIVE" }, select: { pet: { select: { name: true } } } } } }),
+    db.product.findMany({ where: { clinicId, kind: "SERVICE", active: true, priceMode: "FIXED" }, orderBy: { name: "asc" }, select: { id: true, name: true, priceCents: true } }),
   ]);
   const orderByEvent = new Map(orders.map((o) => [o.eventId, { saleId: o.id, number: o.number, status: o.status, totalCents: o.totalCents }]));
   const types = allTypes.filter((t) => !t.species || t.species.split(",").includes(pet.species));
@@ -188,12 +195,36 @@ export default async function PetPage({ params, searchParams }: { params: Promis
         </div>
       </header>
 
+      {stay && (
+        <Link href={`/panel/internacion/${stay.id}`} className="rise -mt-4 mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-info-soft px-5 py-3.5 text-info-ink transition-opacity hover:opacity-90">
+          <BedDouble className="size-5 shrink-0" aria-hidden />
+          <span className="font-semibold">{stay.kind === "HOSPITALIZATION" ? `${pet.name} está internado` : `${pet.name} está en la guardería`}</span>
+          <span className="tnum text-sm">desde el {formatDate(stay.admittedAt)}{stay.kennel ? ` · ${stay.kennel.name}` : ""}{stay.expectedDischargeAt ? ` · sale el ${formatDate(stay.expectedDischargeAt)}` : ""}</span>
+          <span className="ml-auto text-sm font-semibold underline underline-offset-4">Ver estadía</span>
+        </Link>
+      )}
+      {reservedStays.length > 0 && !stay && (
+        <Link href={`/panel/internacion/${reservedStays[0].id}`} className="rise -mt-4 mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-brand-100 px-5 py-3.5 text-brand-800 transition-opacity hover:opacity-90">
+          <Bone className="size-5 shrink-0" aria-hidden />
+          <span className="font-semibold">Reserva de guardería</span>
+          <span className="tnum text-sm">ingresa el {formatDate(reservedStays[0].admittedAt)}</span>
+        </Link>
+      )}
+
       {/* Acciones */}
       <div className="rise -mt-4 mb-10 flex flex-wrap items-center gap-2.5" style={{ ["--i" as string]: 1 }}>
         {!pet.deceased && (
           <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery catalog={catalog} />
         )}
         {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} serviceTypes={serviceTypes.map((t) => ({ id: t.id, name: t.name, area: t.area, color: t.color, durationMin: t.defaultDurationMin }))} currentStaffId={user.id} today={todayInput} />}
+        {!pet.deceased && !stay && (
+          <>
+            {canStay(user.role, "HOSPITALIZATION", "admit") && (
+              <AdmitButton kind="HOSPITALIZATION" fixedPet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} kennels={kennels.map((k) => ({ id: k.id, name: k.name, area: k.area, size: k.size, occupiedBy: k.stays[0]?.pet.name ?? null }))} staff={staff} rates={rates} currentStaffId={user.id} todayInput={todayInput} tomorrowInput={toDateInput(addDays(today, 1))} />
+            )}
+            <AdmitButton kind="BOARDING" fixedPet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} kennels={kennels.map((k) => ({ id: k.id, name: k.name, area: k.area, size: k.size, occupiedBy: k.stays[0]?.pet.name ?? null }))} staff={staff} rates={rates} currentStaffId={user.id} todayInput={todayInput} tomorrowInput={toDateInput(addDays(today, 1))} />
+          </>
+        )}
         <NewPaymentButton
           variant="secondary"
           label="Registrar cobro"
@@ -222,7 +253,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
         </p>
       )}
 
-      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <Section
           className="rise lg:col-start-1 lg:row-start-1"
           title="Línea de tiempo"

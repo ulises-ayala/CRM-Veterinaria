@@ -2,18 +2,19 @@
 
 import * as React from "react";
 import * as Tabs from "@radix-ui/react-tabs";
-import { CalendarClock, Palette, ShieldPlus, Users } from "lucide-react";
+import { BedDouble, CalendarClock, Palette, ShieldPlus, Users } from "lucide-react";
 import { cn } from "@/lib/format";
 
 const ITEMS = [
   { value: "clinica", label: "Clínica y marca", hint: "Datos, color y logo", icon: Palette },
   { value: "plan", label: "Plan sanitario", hint: "Vacunas y cada cuánto se repiten", icon: ShieldPlus },
   { value: "agenda", label: "Turnos y sala", hint: "Servicios, horarios y avisos", icon: CalendarClock },
+  { value: "internacion", label: "Internación", hint: "Jaulas y boxes", icon: BedDouble },
   { value: "equipo", label: "Equipo", hint: "Quién entra y qué puede hacer", icon: Users },
 ] as const;
 
 /** Navegación lateral en escritorio; en celular, tabs en una fila desplazable. */
-export function SettingsTabs({ clinica, plan, agenda, equipo }: { clinica: React.ReactNode; plan: React.ReactNode; agenda: React.ReactNode; equipo: React.ReactNode }) {
+export function SettingsTabs({ clinica, plan, agenda, internacion, equipo }: { clinica: React.ReactNode; plan: React.ReactNode; agenda: React.ReactNode; internacion: React.ReactNode; equipo: React.ReactNode }) {
   const [value, setValue] = React.useState<string>("clinica");
   React.useEffect(() => {
     const h = window.location.hash.replace("#", "");
@@ -56,6 +57,7 @@ export function SettingsTabs({ clinica, plan, agenda, equipo }: { clinica: React
         <Tabs.Content value="clinica" className="focus-visible:outline-none">{clinica}</Tabs.Content>
         <Tabs.Content value="plan" className="focus-visible:outline-none">{plan}</Tabs.Content>
         <Tabs.Content value="agenda" className="focus-visible:outline-none">{agenda}</Tabs.Content>
+        <Tabs.Content value="internacion" className="focus-visible:outline-none">{internacion}</Tabs.Content>
         <Tabs.Content value="equipo" className="focus-visible:outline-none">{equipo}</Tabs.Content>
       </div>
     </Tabs.Root>

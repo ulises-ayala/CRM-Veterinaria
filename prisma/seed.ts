@@ -9,6 +9,7 @@ import { applyClinicalDemo } from "./clinical-demo";
 import { applyCatalogDemo } from "./catalog-demo";
 import { applyCashDemo } from "./cash-demo";
 import { applyAgendaDemo } from "./agenda-demo";
+import { applyStayDemo } from "./stay-demo";
 
 const db = new PrismaClient();
 
@@ -44,6 +45,8 @@ async function wipe(slug: string) {
   await db.product.deleteMany({ where });
   await db.supplier.deleteMany({ where });
   await db.productCategory.deleteMany({ where });
+  await db.stay.deleteMany({ where }); // evolución, indicaciones y dosis en cascada (antes de las ventas, mascotas y personal)
+  await db.kennel.deleteMany({ where });
   await db.waitingTicket.deleteMany({ where }); // mensajes y lecturas se borran en cascada
   await db.notification.deleteMany({ where });
   await db.reminder.deleteMany({ where });
@@ -407,7 +410,8 @@ async function main() {
 
   const cash = await applyCashDemo(db, clinicId, { adminId: admin.id, receptionId: reception.id });
   const agenda = await applyAgendaDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
-  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja, ${agenda.serviceTypes} tipos de servicio, ${agenda.appointments} turnos de hoy y ${agenda.tickets} pacientes en la sala.`);
+  const stays = await applyStayDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
+  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja, ${agenda.serviceTypes} tipos de servicio, ${agenda.appointments} turnos de hoy y ${agenda.tickets} pacientes en la sala, ${stays.kennels} jaulas y ${stays.stays} estadías de internación y guardería.`);
 }
 
 // ───────────────────────── Cobros (últimos ~6 meses) ─────────────────────────

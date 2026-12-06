@@ -248,7 +248,7 @@ export async function waitingCount(db: PrismaClient, clinicId: string) {
 /** Comanda/preventa abierta por mascota: para el link "Ir a cobrar". */
 export async function pendingSaleByPet(db: PrismaClient, clinicId: string, petIds: string[]) {
   if (petIds.length === 0) return new Map<string, string>();
-  const sales = await db.sale.findMany({ where: { clinicId, status: "OPEN", petId: { in: petIds } }, orderBy: { createdAt: "asc" }, select: { id: true, petId: true } });
+  const sales = await db.sale.findMany({ where: { clinicId, status: "OPEN", source: { not: "STAY" }, petId: { in: petIds } }, orderBy: { createdAt: "asc" }, select: { id: true, petId: true } });
   const m = new Map<string, string>();
   for (const s of sales) if (s.petId && !m.has(s.petId)) m.set(s.petId, s.id);
   return m;

@@ -52,6 +52,7 @@ export function SalaBoard({
   pets,
   serviceTypes,
   initialOpenId,
+  canHospitalize,
 }: {
   tickets: TicketView[];
   past: TicketView[];
@@ -61,6 +62,7 @@ export function SalaBoard({
   pets: PetOption[];
   serviceTypes: ServiceTypeOption[];
   initialOpenId?: string;
+  canHospitalize?: boolean;
 }) {
   const router = useRouter();
   useAutoRefresh(10_000);
@@ -196,7 +198,7 @@ export function SalaBoard({
       )}
 
       <CheckInDialog open={checkIn} onOpenChange={setCheckIn} appts={checkInAppts} pets={pets} serviceTypes={serviceTypes} />
-      <TicketSheet ticket={opened} onClose={() => setOpenId(null)} />
+      <TicketSheet ticket={opened} onClose={() => setOpenId(null)} canHospitalize={canHospitalize} />
       <ConfirmDialog
         open={leaving !== null}
         onOpenChange={(o) => !o && setLeaving(null)}

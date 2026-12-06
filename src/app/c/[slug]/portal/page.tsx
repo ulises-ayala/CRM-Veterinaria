@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { db } from "@/server/db";
 import { getClinicBySlug, getOwnerContext } from "@/server/auth/owner-session";
 import { listOwnerPets } from "@/server/services/portal";
+import { listOwnerStays } from "@/server/services/stay-report";
+import { PortalStays } from "@/components/portal/stay-banner";
 import { LoginCard } from "@/components/portal/login-card";
 import { PortalPetCard } from "@/components/portal/portal-pet-card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -32,7 +34,7 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
     );
   }
 
-  const pets = await listOwnerPets(db, clinic.id, ctx.owner.id);
+  const [pets, stays] = await Promise.all([listOwnerPets(db, clinic.id, ctx.owner.id), listOwnerStays(db, clinic.id, ctx.owner.id)]);
   const today = todayDate(clinic.timezone);
   const hour = Number(new Intl.DateTimeFormat("es-AR", { timeZone: clinic.timezone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const active = pets.filter((p) => !p.deceased);
@@ -45,6 +47,8 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
           {active.length === 0 ? "Todavía no hay mascotas en tu cuenta." : `Acá están ${plural(active.length, "mascota", "mascotas")} de tu familia.`}
         </p>
       </div>
+
+      <PortalStays slug={slug} stays={stays.map((x) => ({ id: x.id, kind: x.kind, status: x.status, petName: x.pet.name, admittedAt: x.admittedAt, dischargedAt: x.dischargedAt }))} showPet />
 
       {pets.length === 0 ? (
         <EmptyState

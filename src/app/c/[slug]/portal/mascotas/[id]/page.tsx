@@ -7,6 +7,8 @@ import { CalendarClock, FileCheck2, MessageCircle } from "lucide-react";
 import { db } from "@/server/db";
 import { requireOwner } from "@/server/auth/owner-session";
 import { getOwnerPet } from "@/server/services/portal";
+import { listOwnerStays } from "@/server/services/stay-report";
+import { PortalStays } from "@/components/portal/stay-banner";
 import { Section } from "@/components/ui/section";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
@@ -38,6 +40,7 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
   const pet = await getOwnerPet(db, clinic.id, owner.id, id);
   if (!pet) notFound();
 
+  const stays = (await listOwnerStays(db, clinic.id, owner.id)).filter((x) => x.pet.id === pet.id);
   const today = todayDate(clinic.timezone);
   const status = pet.deceased ? null : petStatus(pet.name, pet.reminders, today, clinic.reminderLeadDays);
   const age = ageLabel(pet.birthDate, today);
@@ -202,6 +205,7 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
 
       {status && <PetStatusPanel status={status} className="rise mt-3" />}
 
+      <PortalStays slug={slug} stays={stays.map((x) => ({ id: x.id, kind: x.kind, status: x.status, petName: x.pet.name, admittedAt: x.admittedAt, dischargedAt: x.dischargedAt }))} />
       {next}
 
       <a

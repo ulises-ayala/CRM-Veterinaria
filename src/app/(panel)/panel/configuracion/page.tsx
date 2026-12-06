@@ -13,6 +13,8 @@ import { AgendaSettingsForm } from "@/components/settings/agenda-settings-form";
 import { listServiceTypes } from "@/server/services/service-types";
 import { parseBusinessHours } from "@/lib/business-hours";
 import { StaffManager } from "@/components/settings/staff-manager";
+import { KennelsManager } from "@/components/settings/kennels-manager";
+import { listKennels } from "@/server/services/kennels";
 
 export const metadata: Metadata = { title: "Configuración" };
 
@@ -25,11 +27,12 @@ export default async function ConfigPage() {
     throw e;
   }
   const { clinic, clinicId, user } = ctx;
-  const [types, staff, serviceTypes, serviceProducts] = await Promise.all([
+  const [types, staff, serviceTypes, serviceProducts, kennels] = await Promise.all([
     listEventTypes(db, clinicId),
     listStaff(db, clinicId),
     listServiceTypes(db, clinicId),
     db.product.findMany({ where: { clinicId, kind: "SERVICE", active: true }, orderBy: { name: "asc" }, select: { id: true, name: true, priceCents: true } }),
+    listKennels(db, clinicId),
   ]);
 
   return (
@@ -82,6 +85,7 @@ export default async function ConfigPage() {
             />
           </div>
         }
+        internacion={<KennelsManager kennels={kennels.map((k) => ({ id: k.id, name: k.name, area: k.area, size: k.size, active: k.active, usage: k._count.stays }))} />}
         equipo={<StaffManager staff={staff} currentUserId={user.id} />}
       />
     </>
