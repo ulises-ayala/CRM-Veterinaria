@@ -81,6 +81,10 @@ test("un ingreso urgente sin turno pasa primero", async ({ page }) => {
   await walk(walkPet, false);
   await walk(urgPet, true);
 
+  // El toast llega antes de que la cola se refresque: se recarga y se espera a que estén los dos antes de leer el orden.
+  await page.goto("/panel/sala");
+  await expect(page.locator(`article[aria-label="${urgPet}: En espera"]`)).toBeVisible();
+  await expect(page.locator(`article[aria-label="${walkPet}: En espera"]`)).toBeVisible();
   const titles = page.locator("article[aria-label$=': En espera']");
   const labels = await titles.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
   const mine = labels.filter((l) => l.includes(tag));

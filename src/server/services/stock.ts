@@ -41,7 +41,9 @@ export async function moveStock(tx: Tx, input: MoveStockInput) {
       purchaseId: input.purchaseId ?? null,
       note: input.note?.trim() || null,
       createdById: input.createdById ?? null,
-      ...(input.at ? { createdAt: input.at } : {}),
+      // Siempre con la hora del server (no el default de la base): así todos los movimientos comparten reloj y el
+      // orden del kardex no depende de la diferencia entre ambos relojes.
+      createdAt: input.at ?? new Date(),
     },
   });
 }
