@@ -8,7 +8,12 @@ const FAQ = [
   { q: "¿Funciona en el celular?", a: "Sí. El portal de los dueños está pensado para el celular, y el panel de la clínica se adapta a tablet y teléfono." },
   { q: "¿Los datos de mi clínica están separados de otras?", a: "Sí. Cada clínica ve solamente lo suyo: sus pacientes, sus dueños, su agenda y su plan sanitario." },
   { q: "¿Puedo poner mi color y mi logo?", a: "Sí. Tu nombre, tu logo y tu color aparecen en el portal y en el panel. Podés cambiarlos cuando quieras desde Configuración." },
-  { q: "¿Cómo empiezo?", a: "Probando la demo: tiene una clínica de ejemplo con dueños, mascotas, vacunas y turnos cargados para que la recorras sin compromiso." },
+  { q: "¿Sirve también para el petshop y las ventas?", a: "Sí. Tiene punto de venta con lector de código de barras, presupuestos y pedidos, comprobantes para imprimir y un inventario con stock, compras a proveedores y alertas de stock mínimo. Los comprobantes son internos de la clínica: no emite facturas electrónicas." },
+  { q: "¿Puedo llevar la caja y las cuentas corrientes?", a: "Sí. Registrás cobros por medio de pago y egresos, cerrás la caja del día y ves las cuentas corrientes de clientes y proveedores, con la deuda por antigüedad." },
+  { q: "¿Tiene internación?", a: "Sí, con guardería incluida: mapa de jaulas, evolución con signos vitales, plan de dosis con las atrasadas marcadas y cargos que van a la cuenta del cliente. Al dar el alta, la epicrisis se imprime o se manda por email." },
+  { q: "¿Puedo exportar reportes a Excel?", a: "Sí. Los reportes (visitas, clientes sin actividad, deuda de clientes, ventas por rubro y vencidos) se exportan a CSV, que se abre directo en Excel, o se imprimen. También hay un análisis tipo tabla dinámica." },
+  { q: "¿Cuántos usuarios y roles hay?", a: "Cada clínica suma a su equipo con tres roles: administración, veterinario y recepción. Cada uno ve lo que necesita; por ejemplo, las estadísticas son de administración y veterinarios." },
+  { q: "¿Cómo empiezo?", a: "Probando la demo: tiene una clínica de ejemplo con dueños, mascotas, turnos, internados, ventas y caja cargados para que la recorras sin compromiso." },
 ];
 
 export function Faq() {

@@ -51,7 +51,7 @@ export function ClinicStory() {
     <Sheet tone="night" id="para-la-clinica" labelledBy="clinica-titulo">
       <Container>
         <SheetHeader id="clinica-titulo" dark eyebrow="Para la clínica" title="Una recepción que no se olvida de nadie.">
-          Pensado para el mostrador: poco que tocar, mucho que ver. Estas son pantallas reales de Huella con datos de ejemplo.
+          El día a día del mostrador, de cerca: poco que tocar, mucho que ver. Estas son pantallas reales de Huella con datos de ejemplo.
         </SheetHeader>
 
         <div className="mt-14 grid grid-cols-1 gap-10 lg:mt-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">

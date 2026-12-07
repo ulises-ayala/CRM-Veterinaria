@@ -6,19 +6,23 @@
  */
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarCheck, Eye, MessageCircle, Syringe, type LucideIcon } from "lucide-react";
+import { Banknote, Bell, BedDouble, CalendarCheck, DoorOpen, Eye, MessageCircle, ShoppingCart, Syringe, type LucideIcon } from "lucide-react";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { petPhotoPath } from "@/lib/assets";
 import { cn } from "@/lib/format";
 import { travel, useMotionPreference, usePlayback } from "./bits/motion-preference";
 
-type Item = { Icon: LucideIcon; pet: string; species: string; title: string; sub: string; time: string };
+type Item = { Icon: LucideIcon; pet?: string; species?: string; title: string; sub: string; time: string };
 
 const ITEMS: Item[] = [
   { Icon: Bell, pet: "Luna", species: "DOG", title: "Recordatorio enviado a Carolina", sub: "Luna · antirrábica", time: "ahora" },
   { Icon: CalendarCheck, pet: "Olivia", species: "CAT", title: "Martín confirmó el turno de las 11:00", sub: "Olivia · control anual", time: "ahora" },
   { Icon: Syringe, pet: "Thor", species: "DOG", title: "Vacuna registrada", sub: "Thor · séxtuple", time: "ahora" },
   { Icon: Eye, pet: "Mora", species: "CAT", title: "Florencia abrió el portal", sub: "Mora · próxima: desparasitación", time: "ahora" },
+  { Icon: BedDouble, pet: "Thor", species: "DOG", title: "Thor internado · dosis de las 16:00 dada", sub: "Internación · Aislamiento 1", time: "ahora" },
+  { Icon: ShoppingCart, pet: "Lola", species: "DOG", title: "Venta #214 cobrada · $ 38.500", sub: "Lola · alimento y baño", time: "ahora" },
+  { Icon: DoorOpen, pet: "Mora", species: "CAT", title: "Mora pasó a consultorio", sub: "Sala de espera · Consulta general", time: "ahora" },
+  { Icon: Banknote, title: "Cierre de caja: todo cuadra", sub: "Caja diaria · efectivo y transferencias", time: "ahora" },
   { Icon: MessageCircle, pet: "Luna", species: "DOG", title: "Carolina pidió turno por WhatsApp", sub: "Luna · sábado a la mañana", time: "ahora" },
 ];
 
@@ -31,12 +35,18 @@ function Row({ item }: { item: Item }) {
   const { Icon } = item;
   return (
     <div className="soft-card flex h-full items-center gap-3 rounded-card px-3">
-      <span className="relative shrink-0">
-        <PetPhoto species={item.species} photoUrl={petPhotoPath(item.pet)} size="sm" />
-        <span className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full bg-brand text-brand-fg ring-2 ring-surface">
-          <Icon className="size-2.5" strokeWidth={2.6} aria-hidden />
+      {item.pet && item.species ? (
+        <span className="relative shrink-0">
+          <PetPhoto species={item.species} photoUrl={petPhotoPath(item.pet)} size="sm" />
+          <span className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full bg-brand text-brand-fg ring-2 ring-surface">
+            <Icon className="size-2.5" strokeWidth={2.6} aria-hidden />
+          </span>
         </span>
-      </span>
+      ) : (
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-night text-brand">
+          <Icon className="size-[18px]" strokeWidth={2.2} aria-hidden />
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13.5px] font-semibold leading-snug text-ink">{item.title}</p>
         <p className="truncate text-[12px] text-ink-2">{item.sub}</p>

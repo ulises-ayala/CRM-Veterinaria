@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: { default: "Huella — gestión para veterinarias", template: "%s · Huella" },
-  description: "Pacientes, vacunas, recordatorios y turnos en un solo lugar. Hecho para veterinarias.",
+  description: "Historia clínica, agenda, sala de espera, internación, ventas, caja y estadísticas en un solo sistema. Con recordatorios de vacunas y portal para los dueños. Hecho para veterinarias.",
 };
 
 export const viewport: Viewport = {

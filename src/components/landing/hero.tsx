@@ -7,7 +7,7 @@ import { HeroRotator } from "./hero-rotator";
 import { LiveFeed } from "./live-feed";
 import { Container } from "./sheet";
 
-const TRUST = ["Sin instalar nada", "Avisos por WhatsApp", "Portal para los dueños"];
+const TRUST = ["Sin instalar nada", "Avisos por WhatsApp y email", "Agenda, internación, ventas y caja", "Portal para los dueños"];
 
 export function Hero() {
   return (
@@ -18,7 +18,7 @@ export function Hero() {
         </h1>
         <div className="rise mt-8 flex flex-col items-start gap-7" style={{ "--i": 2 } as React.CSSProperties}>
           <p className="max-w-[34rem] text-[16px] leading-relaxed text-ink-2 sm:text-[18px]">
-            Huella lleva la ficha de cada mascota, calcula cuándo le toca la próxima dosis y avisa al dueño por WhatsApp. Vos atendés; ella se acuerda.
+            Huella lleva la ficha de cada mascota, calcula cuándo le toca la próxima dosis y avisa al dueño. Y ordena el resto de la clínica: agenda, internación, mostrador, caja y números. Vos atendés; ella se acuerda.
           </p>
           <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-4">
             <Link href="/login" className={buttonClass("primary", "lg", "rounded-full px-7")}>Probá la demo</Link>
@@ -41,7 +41,7 @@ export function Hero() {
           </div>
           {/* Actividad de la clínica en vivo. Mobile: debajo de la foto, montada sobre su borde; desktop: flotando sobre la foto */}
           <div className="relative z-10 -mt-12 px-3 sm:absolute sm:bottom-8 sm:right-8 sm:mt-0 sm:w-[25rem] sm:px-0">
-            <p className="sr-only">Ejemplos de lo que pasa en la clínica: avisos enviados, turnos confirmados y vacunas registradas.</p>
+            <p className="sr-only">Ejemplos de lo que pasa en la clínica: avisos enviados, turnos, internados, ventas y caja.</p>
             <LiveFeed />
           </div>
         </div>

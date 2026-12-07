@@ -8,6 +8,7 @@ import { HuellaWordmark } from "@/components/ui/logo";
 
 export const NAV_LINKS = [
   { href: "#como-funciona", label: "Cómo funciona" },
+  { href: "#modulos", label: "Módulos" },
   { href: "#para-la-clinica", label: "Para la clínica" },
   { href: "#para-los-duenos", label: "Para los dueños" },
   { href: "#preguntas", label: "Preguntas" },

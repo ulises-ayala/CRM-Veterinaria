@@ -26,7 +26,7 @@ export function FinalCta({ demo }: { demo: boolean }) {
             <BlurTitle text="Probala con una clínica de ejemplo." />
           </h2>
           <p className="mt-5 text-[16px] leading-relaxed text-night-fg-2 sm:text-[17px]">
-            Cargamos dueños, mascotas, vacunas y turnos para que recorras Huella como si fuera tu veterinaria. Elegí desde qué lado querés mirar.
+            Cargamos dueños, mascotas, turnos, internados, ventas y caja para que recorras Huella como si fuera tu veterinaria: agenda, internación, ventas, caja y estadísticas. Elegí desde qué lado querés mirar.
           </p>
         </div>
 
@@ -34,7 +34,7 @@ export function FinalCta({ demo }: { demo: boolean }) {
           <FadeIn className="soft-card flex flex-col rounded-card p-6 text-ink">
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-800">Para la clínica</p>
             <h3 className="mt-2 text-[24px] tracking-[-0.03em]">Panel de la veterinaria</h3>
-            <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">Fichas, agenda y recordatorios, como lo usaría tu recepción.</p>
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-2">Fichas, agenda, internación, ventas y caja, como lo usaría tu recepción.</p>
             {demo && (
               <div className="mt-5">
                 <Credential label="Email" value="admin@sanroque.vet" />

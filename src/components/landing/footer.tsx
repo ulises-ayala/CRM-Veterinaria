@@ -3,7 +3,7 @@ import { HuellaWordmark } from "@/components/ui/logo";
 import { Container, Sheet } from "./sheet";
 
 const COLS = [
-  { title: "Producto", links: [["#como-funciona", "Cómo funciona"], ["#para-la-clinica", "Para la clínica"], ["#para-los-duenos", "Para los dueños"], ["#preguntas", "Preguntas"]] },
+  { title: "Producto", links: [["#como-funciona", "Cómo funciona"], ["#modulos", "Módulos"], ["#para-la-clinica", "Para la clínica"], ["#para-los-duenos", "Para los dueños"], ["#preguntas", "Preguntas"]] },
   { title: "Demo", links: [["/login", "Panel de la clínica"], ["/c/san-roque/portal", "Portal de dueños"]] },
   { title: "Contacto", links: [["mailto:hola@huella.app", "hola@huella.app"]] },
 ] as const;
@@ -16,7 +16,7 @@ export function Footer() {
           <div className="flex flex-col gap-12 md:flex-row md:justify-between">
             <div className="max-w-xs">
               <HuellaWordmark />
-              <p className="mt-4 text-[14px] leading-relaxed text-night-fg-2">Gestión de pacientes, vacunas y avisos para veterinarias de barrio.</p>
+              <p className="mt-4 text-[14px] leading-relaxed text-night-fg-2">Gestión integral para veterinarias de barrio: pacientes, agenda, internación, ventas, caja y avisos.</p>
             </div>
             <div className="grid grid-cols-2 gap-x-14 gap-y-10 sm:grid-cols-3">
               {COLS.map((c) => (

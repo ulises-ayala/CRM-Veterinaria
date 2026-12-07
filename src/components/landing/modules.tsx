@@ -1,0 +1,270 @@
+"use client";
+
+import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
+import { useRef, useState } from "react";
+import { ArrowRight, BedDouble, ChartColumn, Check, Stethoscope, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/format";
+import { travel, useMotionPreference } from "./bits/motion-preference";
+import { Container, Sheet, SheetHeader } from "./sheet";
+
+type Shot = { label: string; src: string; alt: string; path: string };
+type Area = {
+  id: string;
+  tab: string;
+  Icon: LucideIcon;
+  title: string;
+  lead: string;
+  bullets: string[];
+  shots: Shot[];
+};
+
+const AREAS: Area[] = [
+  {
+    id: "atencion",
+    tab: "Atención",
+    Icon: Stethoscope,
+    title: "De la puerta al consultorio, sin papelitos.",
+    lead: "Historia clínica, agenda y sala de espera hablan entre sí: el turno llega, se anuncia y la atención queda en la ficha.",
+    bullets: [
+      "Historia clínica completa: eventos, adjuntos, peso con gráfico, línea de tiempo y versión para imprimir.",
+      "Agenda por profesional, día, semana o lista, con tipos de servicio y horarios propios.",
+      "Aviso del turno por email: el dueño lo confirma o lo cancela con un clic.",
+      "Sala de espera por servicio, con urgencias primero, mensajes entre recepción y consultorio y pantalla para la TV.",
+    ],
+    shots: [
+      { label: "Historia clínica", src: "/images/product/panel-ficha.webp", alt: "Ficha de una mascota en el panel: datos, línea de tiempo de eventos y recordatorios", path: "huella.app/panel/mascotas" },
+      { label: "Agenda", src: "/images/product/panel-agenda.webp", alt: "Agenda del día en el panel con los turnos de la clínica", path: "huella.app/panel/agenda" },
+      { label: "Sala de espera", src: "/images/product/panel-sala.webp", alt: "Tablero de la sala de espera por servicio, con tiempos de espera, una urgencia y mensajes", path: "huella.app/panel/sala" },
+    ],
+  },
+  {
+    id: "internacion",
+    tab: "Internación y guardería",
+    Icon: BedDouble,
+    title: "Cada internado, con su plan y su curva.",
+    lead: "Quién está en qué jaula, qué dosis toca y cómo viene evolucionando. Todo lo aplicado va directo a la cuenta del cliente.",
+    bullets: [
+      "Mapa de jaulas con internación, aislamiento y guardería.",
+      "Evolución con signos vitales y curva de temperatura.",
+      "Plan de dosis con las atrasadas marcadas, para darlas, cargarlas u omitirlas.",
+      "Epicrisis imprimible o por email, y calendario de reservas para la guardería.",
+    ],
+    shots: [
+      { label: "Tablero", src: "/images/product/panel-internacion.webp", alt: "Tablero de internación con el mapa de jaulas, un paciente con sus signos vitales y las dosis de hoy", path: "huella.app/panel/internacion" },
+      { label: "Paciente internado", src: "/images/product/panel-internacion-detalle.webp", alt: "Detalle de una internación: diagnóstico, dosis pendiente atrasada y curva de signos vitales", path: "huella.app/panel/internacion/…" },
+    ],
+  },
+  {
+    id: "ventas",
+    tab: "Ventas e inventario",
+    Icon: ShoppingCart,
+    title: "El mostrador y el petshop, en la misma pantalla.",
+    lead: "Vendé un alimento, cobrá una consulta o armá un presupuesto. El stock se descuenta solo y avisa cuando queda poco.",
+    bullets: [
+      "Punto de venta con lector de código de barras, descuentos y varios medios de pago por comprobante.",
+      "Presupuestos y pedidos, y comprobantes para imprimir.",
+      "Productos y servicios con stock, kardex y alertas de stock mínimo.",
+      "Compras a proveedores que actualizan costo y stock.",
+    ],
+    shots: [
+      { label: "Punto de venta", src: "/images/product/panel-venta.webp", alt: "Pantalla de nueva venta con tres ítems en el carrito, total a cobrar y medios de pago", path: "huella.app/panel/ventas/nueva" },
+      { label: "Inventario", src: "/images/product/panel-inventario.webp", alt: "Catálogo de inventario con productos y servicios, precios, costos, márgenes y stock", path: "huella.app/panel/inventario" },
+    ],
+  },
+  {
+    id: "caja",
+    tab: "Caja y cuentas",
+    Icon: Wallet,
+    title: "Cuánto entró, cuánto salió y cuánto te deben.",
+    lead: "La plata de la clínica ordenada: cobros, egresos y cuentas corrientes con la deuda a la vista.",
+    bullets: [
+      "Cobros por medio de pago y egresos por concepto.",
+      "Cierre de caja diario.",
+      "Cuentas corrientes de clientes y de proveedores, con la deuda por antigüedad y el ranking de deudores.",
+      "Resumen financiero con la posición económica del período.",
+    ],
+    shots: [
+      { label: "Resumen", src: "/images/product/panel-caja.webp", alt: "Resumen de caja con la posición económica, lo que se cobra, lo que se paga y el stock a costo", path: "huella.app/panel/caja" },
+      { label: "Cuentas corrientes", src: "/images/product/panel-cuentas.webp", alt: "Cuentas corrientes de clientes con la deuda por antigüedad y el ranking de deudores", path: "huella.app/panel/caja/cuentas" },
+    ],
+  },
+  {
+    id: "estadisticas",
+    tab: "Estadísticas",
+    Icon: ChartColumn,
+    title: "Los números de la clínica, sin armar planillas.",
+    lead: "Cómo crece la clínica, qué se vende, quién se atrasó con las vacunas. Y si querés más, lo bajás a Excel.",
+    bullets: [
+      "Indicadores de clientes, pacientes, visitas, vacunas vencidas, ventas y productos más vendidos.",
+      "Reportes listos: bitácora de visitas, clientes sin actividad, deuda por antigüedad, ventas por rubro y vencidos.",
+      "Exportación a CSV (se abre directo en Excel) y versión para imprimir.",
+      "Análisis tipo tabla dinámica: elegís filas, columnas y medida.",
+    ],
+    shots: [
+      { label: "Indicadores", src: "/images/product/panel-estadisticas.webp", alt: "Indicadores de la clínica: clientes activos, pacientes por zona y gráficos de visitas por mes", path: "huella.app/panel/estadisticas" },
+      { label: "Reportes", src: "/images/product/panel-reportes.webp", alt: "Reporte de bitácora de visitas con filtros y botón para exportar a CSV", path: "huella.app/panel/estadisticas" },
+      { label: "Análisis", src: "/images/product/panel-analisis.webp", alt: "Tabla dinámica de ventas por rubro y mes con mapa de calor", path: "huella.app/panel/estadisticas" },
+    ],
+  },
+];
+
+/** Marco de navegador con la captura activa; al cambiar, la nueva se funde sobre la anterior. */
+function Frame({ shot }: { shot: Shot }) {
+  const pref = useMotionPreference();
+  return (
+    <div className="overflow-hidden rounded-card border border-ink/15 bg-night">
+      <div className="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2.5" aria-hidden>
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="size-2.5 rounded-full bg-white/20" />
+        <span className="ml-3 truncate rounded-md bg-white/10 px-3 py-0.5 text-[11px] text-night-fg-2">{shot.path}</span>
+      </div>
+      <div className="relative aspect-[2720/1700] bg-night-2">
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={shot.src}
+            className="absolute inset-0"
+            initial={{ opacity: 0, scale: pref === "reduced" ? 1 : 1.012 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
+          >
+            <Image src={shot.src} alt={shot.alt} fill sizes="(min-width:1024px) 720px, 92vw" className="object-cover object-top" />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+export function Modules() {
+  const pref = useMotionPreference();
+  const [active, setActive] = useState(0);
+  const [shotIdx, setShotIdx] = useState<Record<string, number>>({});
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const area = AREAS[active];
+  const shot = area.shots[Math.min(shotIdx[area.id] ?? 0, area.shots.length - 1)];
+
+  function select(i: number, focus = false) {
+    setActive(i);
+    if (focus) tabRefs.current[i]?.focus();
+  }
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    const last = AREAS.length - 1;
+    let next: number | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = active === last ? 0 : active + 1;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = active === 0 ? last : active - 1;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = last;
+    if (next === null) return;
+    e.preventDefault();
+    select(next, true);
+  }
+
+  return (
+    <Sheet tone="paper" id="modulos" labelledBy="modulos-titulo">
+      <Container>
+        <SheetHeader id="modulos-titulo" eyebrow="Todo Huella, por módulo" title="Más que vacunas: la clínica entera.">
+          Atención, internación, mostrador, caja y números en un solo sistema, con los mismos datos de punta a punta. Elegí un área y mirá el panel real, con datos de ejemplo.
+        </SheetHeader>
+
+        {/* Selector: en mobile se desliza horizontalmente dentro de su caja, sin ensanchar la página */}
+        <div className="mt-12 sm:mt-16">
+          <div
+            role="tablist"
+            aria-label="Áreas de Huella"
+            onKeyDown={onKeyDown}
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+          >
+            {AREAS.map((a, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={a.id}
+                  ref={(el) => { tabRefs.current[i] = el; }}
+                  type="button"
+                  role="tab"
+                  id={`modulo-tab-${a.id}`}
+                  aria-selected={on}
+                  aria-controls="modulo-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => select(i)}
+                  className={cn(
+                    "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-[14px] font-semibold transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] sm:text-[15px]",
+                    on ? "bg-night text-night-fg" : "bg-sunken text-ink-2 hover:bg-line hover:text-ink",
+                  )}
+                >
+                  <a.Icon className="size-4" aria-hidden />
+                  {a.tab}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          id="modulo-panel"
+          tabIndex={0}
+          aria-labelledby={`modulo-tab-${area.id}`}
+          className="mt-8 grid grid-cols-1 gap-8 rounded-card lg:mt-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={area.id}
+              initial={{ opacity: 0, y: travel(pref, 10) }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+              className="lg:pt-2"
+            >
+              <h3 className="text-[28px] leading-[1.04] tracking-[-0.04em] text-ink sm:text-[36px]">{area.title}</h3>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-2 sm:text-[16px]">{area.lead}</p>
+              <ul className="mt-6 space-y-3.5">
+                {area.bullets.map((b) => (
+                  <li key={b} className="flex gap-3 text-[14.5px] leading-relaxed text-ink sm:text-[15px]">
+                    <Check className="mt-1 size-4 shrink-0 text-brand-700" strokeWidth={2.6} aria-hidden />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="min-w-0">
+            <Frame shot={shot} />
+            <div role="group" aria-label={`Pantallas de ${area.tab}`} className="mt-4 flex flex-wrap gap-2">
+              {area.shots.map((s, k) => {
+                const on = s.src === shot.src;
+                return (
+                  <button
+                    key={s.src}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setShotIdx((v) => ({ ...v, [area.id]: k }))}
+                    className={cn(
+                      "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-[background-color,color,border-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97]",
+                      on ? "border-ink bg-ink text-paper" : "border-line-strong bg-surface text-ink-2 hover:border-ink/40 hover:text-ink",
+                    )}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-12 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-2 sm:mt-16">
+          Y los dueños tienen su propio portal, con la marca de tu clínica.
+          <a href="#para-los-duenos" className="inline-flex items-center gap-1 rounded-sm font-semibold text-ink underline decoration-ink/30 underline-offset-[5px] transition-colors hover:decoration-ink">
+            Ver el portal <ArrowRight className="size-4" aria-hidden />
+          </a>
+        </p>
+      </Container>
+    </Sheet>
+  );
+}
