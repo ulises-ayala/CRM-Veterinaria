@@ -117,7 +117,7 @@ export function CheckInDialog({
                       </p>
                     </div>
                     <Button size="sm" loading={busy === a.id} disabled={busy !== null && busy !== a.id} aria-label={`Dar ingreso a ${a.petName}`} onClick={async () => void ((await submit({ appointmentId: a.id }, a.id)) && undefined)}>
-                      <DoorOpen className="size-3.5" aria-hidden /> Dar ingreso
+                      <DoorOpen className="size-3.5" aria-hidden strokeWidth={1.75} /> Dar ingreso
                     </Button>
                   </li>
                 ))}
@@ -162,7 +162,7 @@ export function CheckInDialog({
               <label className="flex items-start gap-3 rounded-control border border-line bg-paper/60 p-3.5 text-sm">
                 <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="mt-0.5 size-4" />
                 <span>
-                  <span className="flex items-center gap-1.5 font-semibold"><AlertTriangle className="size-4 text-danger-ink" aria-hidden /> Es una urgencia</span>
+                  <span className="flex items-center gap-1.5 font-semibold"><AlertTriangle className="size-4 text-danger-ink" aria-hidden strokeWidth={1.75} /> Es una urgencia</span>
                   <span className="block text-[13px] text-ink-3">Pasa primero en la cola, antes de los que ya esperan.</span>
                 </span>
               </label>

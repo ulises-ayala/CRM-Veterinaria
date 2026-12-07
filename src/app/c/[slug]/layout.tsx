@@ -16,12 +16,12 @@ export default async function ClinicLayout({ children, params }: { children: Rea
 
   return (
     <BrandScope color={clinic.primaryColor}>
-      <div className="flex min-h-dvh flex-col pb-28">
+      <div className="flex min-h-dvh flex-col pb-32">
         <ClinicHeader name={clinic.name} logoUrl={clinic.logoUrl} logout={ctx ? ownerLogoutAction.bind(null, slug) : undefined} />
-        <div className="mx-auto w-full max-w-2xl flex-1 px-5">{children}</div>
-        <footer className="mx-auto w-full max-w-2xl px-5 pt-10 text-[13px] text-ink-3">
+        <div className="mx-auto w-full max-w-2xl flex-1 px-3 sm:px-5">{children}</div>
+        <footer className="mx-auto w-full max-w-2xl px-6 pt-10 text-[13px] text-ink-2 sm:px-8">
           {clinic.address && <p>{clinic.address}</p>}
-          <p className="mt-1">Con tecnología Huella</p>
+          <p className="mt-1 text-ink-3">Con tecnología Huella</p>
         </footer>
       </div>
       <ContactBar clinicName={clinic.name} whatsappHref={wa} phone={clinic.phone} />

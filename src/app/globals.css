@@ -1,58 +1,73 @@
 @import "tailwindcss";
 
 /* ───────────────────────────────────────────────────────────
-   Huella v2 "Consultorio editorial" — tokens (ver DESIGN.md §3–§5)
-   Papel hueso con grano, tinta noche-azulada, ancla oscura `night`, acento cálido `apricot`
-   y un único color de marca que viene de clinic.primaryColor (inyectado por BrandScope).
+   Huella v3 "Cristal clínico" — tokens (ver DESIGN.md §3–§5)
+   Degradé acero de fondo, paneles de vidrio claro con canto blanco, tinta como acción
+   y un único color de marca (clinic.primaryColor, inyectado por BrandScope) como acento.
    ─────────────────────────────────────────────────────────── */
 
 :root,
 .brand-scope {
   --brand: #4aa8e8;
   --brand-fg: #0f2230;
-  --brand-50: color-mix(in oklch, var(--brand) 7%, oklch(0.988 0.006 78));
-  --brand-100: color-mix(in oklch, var(--brand) 14%, oklch(0.988 0.006 78));
-  --brand-200: color-mix(in oklch, var(--brand) 27%, oklch(0.988 0.006 78));
-  --brand-300: color-mix(in oklch, var(--brand) 48%, oklch(0.988 0.006 78));
+  --tint-base: oklch(0.985 0.003 250);
+  --brand-50: color-mix(in oklch, var(--brand) 8%, var(--tint-base));
+  --brand-100: color-mix(in oklch, var(--brand) 16%, var(--tint-base));
+  --brand-200: color-mix(in oklch, var(--brand) 30%, var(--tint-base));
+  --brand-300: color-mix(in oklch, var(--brand) 50%, var(--tint-base));
   --brand-600: color-mix(in oklch, var(--brand) 88%, black);
   --brand-700: color-mix(in oklch, var(--brand) 72%, black);
   --brand-800: color-mix(in oklch, var(--brand) 52%, black);
+  /* Acero del degradé, con un toque de la marca de la clínica */
+  --bg-top: color-mix(in oklch, var(--brand) 14%, #98abc0);
 }
 
 :root {
-  --paper: oklch(0.968 0.010 78);
-  --surface: oklch(0.988 0.006 78);
-  --sunken: oklch(0.94 0.012 76);
-  --line: oklch(0.89 0.014 75);
-  --line-strong: oklch(0.82 0.016 72);
+  /* Fondo: degradé acero → claro (body). `paper` = el claro liso. */
+  --bg-mid: #c4cfd9;
+  --bg: #e9ecef;
+  --paper: var(--bg);
 
-  --ink: oklch(0.21 0.03 250);
-  --ink-2: oklch(0.40 0.025 250);
-  --ink-3: oklch(0.50 0.02 250);
+  /* Vidrio */
+  --surface: oklch(0.985 0.003 250 / 0.74);
+  --surface-strong: oklch(0.98 0.003 250 / 0.86);
+  --surface-solid: oklch(0.978 0.003 250);
+  --edge: oklch(1 0 0 / 0.8);
+  --field: oklch(1 0 0 / 0.82);
+  --sunken: oklch(0.2 0.02 250 / 0.05);
+  --line: oklch(0.2 0.02 250 / 0.09);
+  --line-strong: oklch(0.2 0.02 250 / 0.17);
 
-  --night: oklch(0.24 0.035 250);
-  --night-2: oklch(0.30 0.035 250);
-  --night-fg: oklch(0.97 0.01 78);
-  --night-fg-2: oklch(0.78 0.02 250);
+  --ink: oklch(0.2 0.006 250);
+  --ink-2: oklch(0.39 0.012 250);
+  --ink-3: oklch(0.49 0.014 250);
 
-  --apricot: oklch(0.80 0.11 62);
-  --apricot-soft: oklch(0.93 0.045 70);
-  --apricot-ink: oklch(0.45 0.09 55);
+  /* Tinta en bloque (píldoras de acción, footer, tooltips) */
+  --night: oklch(0.2 0.006 250);
+  --night-2: oklch(0.28 0.008 250);
+  --night-fg: oklch(0.98 0.003 250);
+  --night-fg-2: oklch(0.76 0.01 250);
 
-  --danger: oklch(0.54 0.18 27);
-  --danger-ink: oklch(0.42 0.15 27);
-  --danger-soft: oklch(0.945 0.03 27);
-  --warn: oklch(0.7 0.14 72);
-  --warn-ink: oklch(0.44 0.09 65);
-  --warn-soft: oklch(0.94 0.055 88);
-  --ok: oklch(0.52 0.1 155);
-  --ok-ink: oklch(0.4 0.09 155);
-  --ok-soft: oklch(0.945 0.04 155);
-  --info: oklch(0.52 0.15 280);
-  --info-ink: oklch(0.43 0.13 285);
-  --info-soft: oklch(0.945 0.03 285);
+  /* "Manteca": pendientes, contadores, resaltados (el token conserva el nombre histórico) */
+  --apricot: oklch(0.92 0.12 95);
+  --apricot-soft: oklch(0.965 0.055 95);
+  --apricot-ink: oklch(0.44 0.09 80);
 
-  /* Tonos de especie v2 (fondo detrás de la foto / fallback) y su tinta */
+  /* "Brasa" para vencidos y peligro */
+  --danger: oklch(0.56 0.17 38);
+  --danger-ink: oklch(0.46 0.15 36);
+  --danger-soft: oklch(0.94 0.04 45);
+  --warn: oklch(0.74 0.14 72);
+  --warn-ink: oklch(0.45 0.1 62);
+  --warn-soft: oklch(0.95 0.05 82);
+  --ok: oklch(0.55 0.1 160);
+  --ok-ink: oklch(0.42 0.09 160);
+  --ok-soft: oklch(0.945 0.035 160);
+  --info: oklch(0.55 0.13 270);
+  --info-ink: oklch(0.44 0.12 272);
+  --info-soft: oklch(0.94 0.035 270);
+
+  /* Tonos de especie (fondo detrás de la foto / fallback) y su tinta */
   --sp-dog: oklch(0.86 0.08 70);
   --sp-dog-ink: oklch(0.38 0.08 55);
   --sp-cat: oklch(0.85 0.07 30);
@@ -70,16 +85,17 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Una sola sombra: solo para lo que flota */
-  --elev-pop: 0 1px 2px oklch(0.2 0.04 250 / 0.1), 0 10px 28px -8px oklch(0.2 0.04 250 / 0.26);
+  /* Una sola sombra, difusa y azulada: solo para lo que flota */
+  --elev-pop: 0 1px 2px oklch(0.25 0.03 250 / 0.08), 0 16px 40px -12px oklch(0.25 0.04 250 / 0.3);
 
-  /* Grano de papel (ruido SVG, ~3–4%) */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
+  /* Grano neutro muy fino: quita el bandeado del degradé y da textura a la tarjeta de acento */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.33 0 0 0 0 0.38 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+  --grain-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-brand: var(--brand);
   --color-brand-fg: var(--brand-fg);
@@ -93,6 +109,10 @@
 
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-surface-solid: var(--surface-solid);
+  --color-edge: var(--edge);
+  --color-field: var(--field);
   --color-sunken: var(--sunken);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
@@ -143,45 +163,83 @@
 
   --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
 
-  --radius-control: 0.5rem;
-  --radius-card: 0.875rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1.5rem;
+}
+
+/* ── Vidrio (DESIGN.md §5) ── */
+/* Panel: vidrio claro con canto blanco y un brillo superior. Sin blur: en reposo solo tiene el degradé detrás. */
+@utility glass {
+  background-color: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.55);
+}
+/* Lo que flota sobre contenido: más opaco y con desenfoque. */
+@utility glass-strong {
+  background-color: var(--surface-strong);
+  border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+/* Popovers, menús, diálogos y barras flotantes: casi opaco (se lee bien sobre cualquier cosa) + desenfoque. */
+@utility glass-pop {
+  background-color: oklch(0.975 0.003 250 / 0.94);
+  border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+/* Tarjeta de acento ("Siguiente turno"): degradé suave de marca con grano fino. */
+@utility glass-accent {
+  background-color: var(--brand-200);
+  background-image: var(--grain-strong), linear-gradient(150deg, var(--brand-100) 0%, color-mix(in oklch, var(--brand) 40%, var(--tint-base)) 100%);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+}
+/* Píldora / círculo blanco con canto (botones secundarios, íconos) */
+@utility pill-white {
+  background-color: var(--field);
+  border: 1px solid var(--edge);
+  box-shadow: 0 1px 2px oklch(0.25 0.03 250 / 0.07);
+}
+/* Rayado diagonal para vencidos/pendientes en barras y celdas (toma el color del texto) */
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, color-mix(in oklch, currentColor 55%, transparent) 0 1.5px, transparent 1.5px 6px);
 }
 
 html {
-  background: var(--paper);
+  background: var(--bg);
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--line-strong) transparent;
 }
 
 body {
-  background-color: var(--paper);
-  background-image: var(--grain);
+  /* Degradé acero arriba → claro; el grano fino evita el bandeado. Se desplaza con la página. */
+  background-color: var(--bg);
+  background-image: var(--grain), linear-gradient(180deg, var(--bg-top) 0px, var(--bg-mid) 220px, var(--bg) 600px);
+  background-repeat: repeat, no-repeat;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.5;
-  /* Plus Jakarta trae un espacio entre palabras muy angosto. */
-  word-spacing: 0.08em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Títulos: Plus Jakarta Sans bien apretada. */
+/* Títulos: Urbanist liviana, grande y apretada. */
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
   text-wrap: balance;
-  letter-spacing: -0.035em;
-  word-spacing: 0.12em;
-  font-weight: 700;
-  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  line-height: 1.04;
 }
-h3 { letter-spacing: -0.02em; font-weight: 650; line-height: 1.2; }
+h3 { letter-spacing: -0.015em; font-weight: 600; line-height: 1.2; }
 .display-num {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font-weight: 400;
+  letter-spacing: -0.035em;
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
 }
@@ -228,10 +286,10 @@ input, textarea, select {
   to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(100deg, var(--sunken) 30%, color-mix(in oklch, var(--sunken) 60%, white) 50%, var(--sunken) 70%);
+  background: linear-gradient(100deg, oklch(0.2 0.02 250 / 0.06) 30%, oklch(1 0 0 / 0.45) 50%, oklch(0.2 0.02 250 / 0.06) 70%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
 }
 
 /* Dialog / drawer */
@@ -239,10 +297,10 @@ input, textarea, select {
 @keyframes overlay-out { to { opacity: 0; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 @keyframes dialog-out { to { opacity: 0; transform: translateY(4px) scale(0.98); } }
-@keyframes drawer-in { from { transform: translateX(100%); } }
-@keyframes drawer-out { to { transform: translateX(100%); } }
-@keyframes drawer-left-in { from { transform: translateX(-100%); } }
-@keyframes drawer-left-out { to { transform: translateX(-100%); } }
+@keyframes drawer-in { from { transform: translateX(calc(100% + 1rem)); } }
+@keyframes drawer-out { to { transform: translateX(calc(100% + 1rem)); } }
+@keyframes drawer-left-in { from { transform: translateX(calc(-100% - 1rem)); } }
+@keyframes drawer-left-out { to { transform: translateX(calc(-100% - 1rem)); } }
 /* Pasos de un flujo guiado: desplazamiento corto + fundido (220ms) */
 @keyframes step-in { from { opacity: 0; transform: translateX(16px); } }
 @keyframes step-in-back { from { opacity: 0; transform: translateX(-16px); } }
@@ -277,3 +335,8 @@ input, textarea, select {
 a, button, input, select, textarea, summary, [role="button"], [role="option"], [role="radio"] { touch-action: manipulation; }
 html { -webkit-tap-highlight-color: color-mix(in oklch, var(--brand) 18%, transparent); }
 .dialog-content, [role="listbox"] { overscroll-behavior: contain; }
+
+/* Impresión: hoja blanca, sin degradé ni vidrio. */
+@media print {
+  html, body { background: #fff !important; }
+}

@@ -6,7 +6,7 @@ export function WaBubble({ from, children, className, time }: { from: "clinic" |
   return (
     <p
       className={cn(
-        "w-fit max-w-[19rem] px-3.5 py-2.5 text-[14px] leading-snug shadow-pop",
+        "w-fit max-w-[19rem] px-3.5 py-2.5 text-[14px] leading-snug",
         from === "clinic" ? "rounded-2xl rounded-bl-md bg-white text-ink" : "rounded-2xl rounded-br-md bg-[#d9fdd3] text-[#0b2e13]",
         className,
       )}

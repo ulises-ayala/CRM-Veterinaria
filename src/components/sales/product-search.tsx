@@ -102,8 +102,8 @@ export function ProductSearch({
 
   return (
     <div className="relative">
-      <div className="flex h-12 items-center gap-3 rounded-control border border-line-strong bg-surface px-4 transition-[border-color,box-shadow] duration-150 focus-within:border-brand-700 focus-within:ring-[3px] focus-within:ring-brand/30">
-        <Search className="size-[18px] shrink-0 text-ink-3" aria-hidden />
+      <div className="flex h-12 items-center gap-3 rounded-control border border-line-strong bg-field px-4 transition-[border-color,box-shadow,background-color] duration-150 hover:border-ink-3/50 focus-within:border-brand-700 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand/25">
+        <Search className="size-[18px] shrink-0 text-ink-3" aria-hidden strokeWidth={1.75} />
         <input
           ref={inputRef as React.RefObject<HTMLInputElement>}
           autoFocus={autoFocus}
@@ -126,10 +126,10 @@ export function ProductSearch({
           onKeyDown={onKeyDown}
           className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none! placeholder:text-ink-3"
         />
-        <Barcode className="hidden size-5 shrink-0 text-ink-3/70 sm:block" aria-hidden />
+        <Barcode className="hidden size-5 shrink-0 text-ink-3 sm:block" aria-hidden strokeWidth={1.75} />
       </div>
       {open && (
-        <ul id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-[340px] overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-pop">
+        <ul id={listId} role="listbox" aria-label="Resultados" className="absolute inset-x-0 top-full z-20 mt-1.5 max-h-[340px] overflow-y-auto rounded-card glass-pop p-1.5 shadow-pop">
           {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-3">No encontramos “{text}”. Probá con otro nombre o con el código.</li>}
           {results.map((p, i) => (
             <li
@@ -144,11 +144,11 @@ export function ProductSearch({
               }}
               className={cn("flex cursor-pointer items-center gap-3 rounded-control px-2.5 py-2", i === active && "bg-sunken")}
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-sunken text-ink-2" aria-hidden>
-                {p.kind === "SERVICE" ? <Stethoscope className="size-[18px]" /> : <Package className="size-[18px]" />}
+              <span className="pill-white grid size-9 shrink-0 place-items-center rounded-full text-ink-2" aria-hidden>
+                {p.kind === "SERVICE" ? <Stethoscope className="size-[18px]" strokeWidth={1.75} /> : <Package className="size-[18px]" strokeWidth={1.75} />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold leading-tight">{p.name}</span>
+                <span className="block truncate text-[15px] font-medium leading-tight">{p.name}</span>
                 <span className="flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink-3">
                   <span className="tnum">{p.code}</span>
                   {p.categoryName && <span>· {p.categoryName}</span>}
@@ -160,7 +160,7 @@ export function ProductSearch({
                   <span className="text-[13px] font-medium text-ink-3">Precio abierto</span>
                 ) : (
                   <>
-                    <span className="tnum block text-[15px] font-semibold">{formatARS(p.priceCents)}{p.unitMode === "FRACTIONAL" && <span className="text-[12px] font-normal text-ink-3"> / {p.unitLabel}</span>}</span>
+                    <span className="tnum block text-[15px] font-medium">{formatARS(p.priceCents)}{p.unitMode === "FRACTIONAL" && <span className="text-[12px] font-normal text-ink-3"> / {p.unitLabel}</span>}</span>
                     {p.promoDiscountPct > 0 && <span className="tnum block text-[12px] text-ok-ink">-{p.promoDiscountPct}% promo</span>}
                   </>
                 )}

@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { FadeIn } from "./bits/fade-in";
-import { Container, Sheet } from "./sheet";
+import { Container, Sheet, SheetHeader } from "./sheet";
 
 const FAQ = [
   { q: "¿Hay que instalar algo?", a: "No. Huella funciona en el navegador, en la compu del mostrador, en una tablet o en el celular. Entrás, cargás y listo." },
@@ -18,24 +18,27 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <Sheet tone="sunken" id="preguntas" labelledBy="preguntas-titulo" className="pb-28 sm:pb-40">
+    <Sheet id="preguntas" labelledBy="preguntas-titulo">
       <Container>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
-          <FadeIn>
-            <h2 id="preguntas-titulo" className="text-[40px] leading-[0.98] tracking-[-0.045em] sm:text-[64px]">Preguntas, respondidas en criollo.</h2>
-            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-ink-2 sm:text-[17px]">Lo que suelen preguntar las veterinarias antes de probar.</p>
-          </FadeIn>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div>
+            <div className="lg:sticky lg:top-28">
+              <SheetHeader id="preguntas-titulo" eyebrow="Preguntas" title="Preguntas," muted="respondidas en criollo.">
+                Lo que suelen preguntar las veterinarias antes de probar.
+              </SheetHeader>
+            </div>
+          </div>
           <FadeIn delay={0.1}>
-            <div className="border-b border-line-strong/50">
+            <div className="space-y-2">
               {FAQ.map((f) => (
-                <details key={f.q} className="faq-item group border-t border-line-strong/50">
-                  <summary className="flex cursor-pointer items-center justify-between gap-6 rounded-md py-5 text-[18px] font-semibold tracking-[-0.01em] sm:text-[20px]">
+                <details key={f.q} className="faq-item group glass rounded-[24px] transition-colors duration-300 open:bg-white/85">
+                  <summary className="flex cursor-pointer items-center justify-between gap-6 rounded-[24px] py-4 pl-6 pr-4 text-[17px] font-semibold tracking-[-0.01em] sm:text-[19px]">
                     {f.q}
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sunken transition-transform duration-300 ease-[var(--ease-out)] group-open:rotate-45 group-open:bg-brand group-open:text-brand-fg">
-                      <Plus className="size-4" aria-hidden />
+                    <span className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink transition-[transform,background-color,color] duration-300 ease-[var(--ease-out)] group-open:rotate-45 group-open:bg-night group-open:text-night-fg">
+                      <Plus className="size-4" strokeWidth={1.75} aria-hidden />
                     </span>
                   </summary>
-                  <p className="max-w-xl pb-6 pr-12 text-[15px] leading-relaxed text-ink-2 sm:text-[16px]">{f.a}</p>
+                  <p className="max-w-xl pb-6 pl-6 pr-16 text-[15px] leading-relaxed text-ink-2 sm:text-[16px]">{f.a}</p>
                 </details>
               ))}
             </div>

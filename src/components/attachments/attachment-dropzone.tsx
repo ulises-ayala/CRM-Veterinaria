@@ -56,16 +56,16 @@ export function AttachmentDropzone({
           over ? "border-brand-700 bg-brand-50" : "border-line-strong bg-sunken/50",
         )}
       >
-        <UploadCloud className={cn("size-6", over ? "text-brand-700" : "text-ink-3")} aria-hidden />
+        <UploadCloud className={cn("size-6", over ? "text-brand-700" : "text-ink-3")} aria-hidden strokeWidth={1.75} />
         <p className="text-[13px] text-ink-2">
           {over ? "Soltá los archivos acá" : "Arrastrá fotos, informes, audios o videos"}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button variant="secondary" size="sm" disabled={disabled} onClick={() => fileRef.current?.click()}>
-            <Paperclip className="size-3.5" aria-hidden /> Elegir archivos
+            <Paperclip className="size-3.5" aria-hidden strokeWidth={1.75} /> Elegir archivos
           </Button>
           <Button variant="secondary" size="sm" disabled={disabled} className="hidden [@media(pointer:coarse)]:inline-flex" onClick={() => camRef.current?.click()}>
-            <Camera className="size-3.5" aria-hidden /> Sacar foto
+            <Camera className="size-3.5" aria-hidden strokeWidth={1.75} /> Sacar foto
           </Button>
         </div>
         <p className="text-xs text-ink-3">Imágenes 15 MB · PDF y documentos 20 MB · audio 20 MB · video 100 MB</p>
@@ -76,7 +76,7 @@ export function AttachmentDropzone({
       {items.length > 0 && (
         <ul className="mt-3 space-y-2" aria-label="Archivos para subir">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center gap-3 rounded-control border border-line bg-surface p-2 pr-2.5">
+            <li key={it.id} className="flex items-center gap-3 rounded-control border border-edge bg-white/70 p-2 pr-2.5">
               <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[8px] bg-sunken text-ink-3">
                 {it.previewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -103,15 +103,15 @@ export function AttachmentDropzone({
                 )}
               </div>
               {it.status === "done" ? (
-                <CheckCircle2 className="size-5 shrink-0 text-ok" aria-label="Subido" />
+                <CheckCircle2 className="size-5 shrink-0 text-ok" aria-label="Subido" strokeWidth={1.75} />
               ) : it.status === "error" && onRetry ? (
                 <button type="button" onClick={() => onRetry(it)} aria-label={`Reintentar ${it.file.name}`} className="grid size-8 place-items-center rounded-full text-ink-3 hover:bg-sunken hover:text-ink">
-                  <RotateCw className="size-4" />
+                  <RotateCw className="size-4" strokeWidth={1.75} />
                 </button>
               ) : null}
               {it.status !== "uploading" && it.status !== "done" && (
                 <button type="button" onClick={() => onRemove(it.id)} aria-label={`Quitar ${it.file.name}`} className="grid size-8 place-items-center rounded-full text-ink-3 hover:bg-sunken hover:text-ink">
-                  <X className="size-4" />
+                  <X className="size-4" strokeWidth={1.75} />
                 </button>
               )}
             </li>

@@ -22,15 +22,16 @@ export function PrintPage({ color, toolbar, children }: { color: string; toolbar
         }}
       />
       {toolbar}
-      <main className="px-3 py-6 print:p-0 sm:px-4">
-        <article className={cn("print-sheet mx-auto min-h-[297mm] max-w-[210mm] border border-line bg-white p-6 text-[13px] leading-snug text-ink sm:p-[15mm]")}>{children}</article>
+      <main className="px-3 pb-10 pt-4 print:p-0 sm:px-4 sm:pt-6">
+        {/* Urbanist tiene x-height chica: en papel, 13.5px de base y pesos medios (nada de 700) */}
+        <article className={cn("print-sheet mx-auto min-h-[297mm] max-w-[210mm] rounded-[6px] border border-edge bg-white p-6 text-[13.5px] leading-[1.45] text-ink sm:p-[15mm] print:rounded-none")}>{children}</article>
       </main>
     </BrandScope>
   );
 }
 
 export function PrintHeading({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-2 mt-6 border-b border-ink/70 pb-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">{children}</h2>;
+  return <h2 className="mb-2 mt-6 border-b border-ink/60 pb-1 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">{children}</h2>;
 }
 
 export function Facts({ items }: { items: Array<[string, React.ReactNode]> }) {

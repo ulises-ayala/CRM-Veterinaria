@@ -12,26 +12,26 @@ const DOW = ["D", "L", "M", "M", "J", "V", "S"];
 export function StayCalendar({ rows, from, days }: { rows: CalendarRow[]; from: Date; days: number }) {
   const dates = Array.from({ length: days }, (_, i) => addDays(from, i));
   if (rows.length === 0)
-    return <EmptyState icon={<CalendarDays />} title="Todavía no hay jaulas" description="Cargá las jaulas y boxes en Configuración, pestaña Internación, para ver la ocupación acá." />;
+    return <EmptyState className="glass rounded-card" icon={<CalendarDays strokeWidth={1.75} />} title="Todavía no hay jaulas" description="Cargá las jaulas y boxes en Configuración, pestaña Internación, para ver la ocupación acá." />;
   const cols = `minmax(7rem,9rem) repeat(${days}, minmax(2rem,1fr))`;
   return (
     <section aria-label="Calendario de ocupación">
-      <p className="mb-3 text-[13px] text-ink-3">Próximas {days / 7} semanas. Las barras punteadas son reservas; las que no tienen salida prevista siguen abiertas.</p>
-      <div className="overflow-x-auto rounded-card border border-line bg-surface">
+      <p className="mb-3 px-1 text-[13px] text-ink-2">Próximas {days / 7} semanas. Las barras punteadas son reservas; las que no tienen salida prevista siguen abiertas.</p>
+      <div className="overflow-x-auto rounded-card glass">
         <div className="grid min-w-[56rem]" style={{ gridTemplateColumns: cols }} role="table" aria-label="Ocupación por jaula">
-          <div className="sticky left-0 z-10 border-b border-line bg-surface px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3" role="columnheader">Jaula</div>
+          <div className="sticky left-0 z-10 border-b border-line bg-surface-solid px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3" role="columnheader">Jaula</div>
           {dates.map((d, i) => {
             const weekend = d.getUTCDay() === 0 || d.getUTCDay() === 6;
             return (
               <div key={i} role="columnheader" className={cn("border-b border-l border-line py-1.5 text-center", weekend && "bg-sunken/60")}>
-                <span className="block text-[10px] uppercase text-ink-3">{DOW[d.getUTCDay()]}</span>
+                <span className="block text-[11px] uppercase text-ink-3">{DOW[d.getUTCDay()]}</span>
                 <span className="tnum block text-[13px] font-semibold">{d.getUTCDate()}</span>
               </div>
             );
           })}
           {rows.map((r) => (
             <div key={r.kennelId ?? "loose"} className="contents" role="row">
-              <div role="rowheader" className="sticky left-0 z-10 border-b border-line bg-surface px-3 py-2.5">
+              <div role="rowheader" className="sticky left-0 z-10 border-b border-line bg-surface-solid px-3 py-2.5">
                 <span className="block truncate text-[13px] font-semibold">{r.name}</span>
                 {r.area && <span className="block text-[11px] text-ink-3">{KENNEL_AREA_LABEL[r.area as KennelArea]}</span>}
               </div>
@@ -48,7 +48,7 @@ export function StayCalendar({ rows, from, days }: { rows: CalendarRow[]; from: 
                       style={{ gridColumn: `${b.from + 1} / ${b.to + 2}` }}
                       title={`${b.petName}${b.status === "RESERVED" ? " (reserva)" : ""}${b.openEnded ? " · sin salida prevista" : ""}`}
                       className={cn(
-                        "mx-0.5 truncate rounded-md px-2 py-1 text-[12px] font-semibold transition-opacity hover:opacity-80",
+                        "mx-0.5 truncate rounded-full px-2.5 py-1 text-[12px] font-semibold transition-opacity hover:opacity-80",
                         b.status === "RESERVED" ? "border border-dashed border-brand-600 bg-brand-100/50 text-brand-800" : b.kind === "HOSPITALIZATION" ? "bg-info-soft text-info-ink" : "bg-brand-100 text-brand-800",
                         b.openEnded && "rounded-r-none",
                       )}

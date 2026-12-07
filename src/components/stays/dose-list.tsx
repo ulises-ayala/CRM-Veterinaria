@@ -74,8 +74,8 @@ export function DoseList({
 
   if (doses.length === 0) {
     return (
-      <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-        <Pill className="size-5 shrink-0 text-ink-3" aria-hidden /> {emptyText}
+      <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-3.5 text-sm text-ink-2">
+        <Pill className="size-5 shrink-0 text-ink-3" aria-hidden strokeWidth={1.75} /> {emptyText}
       </p>
     );
   }
@@ -88,7 +88,7 @@ export function DoseList({
           return (
             <li key={k} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 py-3.5">
               <span className={cn("tnum inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold", DOSE_STYLE[d.state])}>
-                <Clock className="size-3.5" aria-hidden />
+                <Clock className="size-3.5" aria-hidden strokeWidth={1.75} />
                 {formatTime(new Date(d.scheduledFor), timeZone)}
                 <span className="sr-only"> · {DOSE_LABEL[d.state]}</span>
               </span>
@@ -118,19 +118,19 @@ export function DoseList({
                       aria-pressed={charge.has(k)}
                       onClick={() => setCharge((s) => (s.has(k) ? new Set([...s].filter((x) => x !== k)) : new Set(s).add(k)))}
                       className={cn(
-                        "inline-flex h-11 items-center gap-1.5 rounded-control border px-3 text-[13px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.97] sm:h-9",
-                        charge.has(k) ? "border-brand-700 bg-brand-100 text-brand-800" : "border-line-strong bg-surface text-ink-2 hover:bg-sunken",
+                        "inline-flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.97] sm:h-9",
+                        charge.has(k) ? "border-brand-700 bg-brand-100 text-brand-800" : "border-edge bg-field text-ink-2 hover:bg-white",
                       )}
                       title="Suma el producto a los cargos de la estadía"
                     >
-                      <Receipt className="size-3.5" aria-hidden /> Cargar
+                      <Receipt className="size-3.5" aria-hidden strokeWidth={1.75} /> Cargar
                     </button>
                   )}
                   <Button variant="ghost" className="h-11 flex-1 sm:h-9 sm:flex-none" onClick={() => { setSkipping(d); setReason(""); }} disabled={busy === k} aria-label={`Omitir ${d.drug} de las ${formatTime(new Date(d.scheduledFor), timeZone)}`}>
-                    <CircleSlash className="size-4" aria-hidden /> Omitir
+                    <CircleSlash className="size-4" aria-hidden strokeWidth={1.75} /> Omitir
                   </Button>
                   <Button className="h-11 flex-[2] sm:h-9 sm:flex-none" loading={busy === k} onClick={() => give(d)} aria-label={`Dar ${d.drug} de las ${formatTime(new Date(d.scheduledFor), timeZone)}${showPet ? ` a ${d.petName}` : ""}`}>
-                    <Check className="size-4" aria-hidden /> Dar
+                    <Check className="size-4" aria-hidden strokeWidth={1.75} /> Dar
                   </Button>
                 </div>
               )}

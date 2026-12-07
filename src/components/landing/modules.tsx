@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { ArrowRight, BedDouble, ChartColumn, Check, Stethoscope, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
+import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/format";
 import { travel, useMotionPreference } from "./bits/motion-preference";
 import { Container, Sheet, SheetHeader } from "./sheet";
@@ -109,18 +110,18 @@ const AREAS: Area[] = [
   },
 ];
 
-/** Marco de navegador con la captura activa; al cambiar, la nueva se funde sobre la anterior. */
+/** Marco de vidrio con la captura activa; al cambiar, la nueva se funde sobre la anterior. */
 function Frame({ shot }: { shot: Shot }) {
   const pref = useMotionPreference();
   return (
-    <div className="overflow-hidden rounded-card border border-ink/15 bg-night">
-      <div className="flex items-center gap-1.5 border-b border-white/10 px-3.5 py-2.5" aria-hidden>
-        <span className="size-2.5 rounded-full bg-white/20" />
-        <span className="size-2.5 rounded-full bg-white/20" />
-        <span className="size-2.5 rounded-full bg-white/20" />
-        <span className="ml-3 truncate rounded-md bg-white/10 px-3 py-0.5 text-[11px] text-night-fg-2">{shot.path}</span>
+    <div className="glass rounded-[24px] bg-white/60 p-1.5 sm:rounded-[30px] sm:p-2">
+      <div className="flex items-center gap-1.5 px-3 pb-2 pt-1.5 sm:px-3.5" aria-hidden>
+        <span className="size-2.5 rounded-full bg-line-strong" />
+        <span className="size-2.5 rounded-full bg-line-strong" />
+        <span className="size-2.5 rounded-full bg-line-strong" />
+        <span className="ml-2 truncate rounded-full border border-edge bg-field px-3 py-0.5 text-[11.5px] text-ink-2">{shot.path}</span>
       </div>
-      <div className="relative aspect-[2720/1700] bg-night-2">
+      <div className="relative aspect-[2720/1700] overflow-hidden rounded-[18px] bg-surface-solid ring-1 ring-line sm:rounded-[22px]">
         <AnimatePresence initial={false}>
           <motion.div
             key={shot.src}
@@ -165,19 +166,19 @@ export function Modules() {
   }
 
   return (
-    <Sheet tone="paper" id="modulos" labelledBy="modulos-titulo">
+    <Sheet tone="stage" id="modulos" labelledBy="modulos-titulo">
       <Container>
-        <SheetHeader id="modulos-titulo" eyebrow="Todo Huella, por módulo" title="Más que vacunas: la clínica entera.">
+        <SheetHeader id="modulos-titulo" eyebrow="Todo Huella, por módulo" title="Más que vacunas:" muted="la clínica entera.">
           Atención, internación, mostrador, caja y números en un solo sistema, con los mismos datos de punta a punta. Elegí un área y mirá el panel real, con datos de ejemplo.
         </SheetHeader>
 
-        {/* Selector: en mobile se desliza horizontalmente dentro de su caja, sin ensanchar la página */}
-        <div className="mt-12 sm:mt-16">
+        {/* Selector: pista hundida con la opción activa en tinta. En mobile se desliza dentro de su caja, sin ensanchar la página */}
+        <div className="-mx-5 mt-10 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:mt-14 sm:px-0 [&::-webkit-scrollbar]:hidden">
           <div
             role="tablist"
             aria-label="Áreas de Huella"
             onKeyDown={onKeyDown}
-            className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+            className="inline-flex gap-1 rounded-full bg-sunken p-1"
           >
             {AREAS.map((a, i) => {
               const on = i === active;
@@ -193,11 +194,11 @@ export function Modules() {
                   tabIndex={on ? 0 : -1}
                   onClick={() => select(i)}
                   className={cn(
-                    "flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-[14px] font-semibold transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] sm:text-[15px]",
-                    on ? "bg-night text-night-fg" : "bg-sunken text-ink-2 hover:bg-line hover:text-ink",
+                    "flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] sm:px-5 sm:text-[15px]",
+                    on ? "bg-night text-night-fg" : "text-ink-2 hover:bg-white/70 hover:text-ink",
                   )}
                 >
-                  <a.Icon className="size-4" aria-hidden />
+                  <a.Icon className="size-4" strokeWidth={1.75} aria-hidden />
                   {a.tab}
                 </button>
               );
@@ -219,14 +220,16 @@ export function Modules() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
-              className="lg:pt-2"
+              className="lg:pt-4"
             >
-              <h3 className="text-[28px] leading-[1.04] tracking-[-0.04em] text-ink sm:text-[36px]">{area.title}</h3>
+              <h3 className="text-[28px] font-medium leading-[1.06] tracking-[-0.035em] text-ink sm:text-[36px]">{area.title}</h3>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-2 sm:text-[16px]">{area.lead}</p>
-              <ul className="mt-6 space-y-3.5">
+              <ul className="mt-7 space-y-3.5">
                 {area.bullets.map((b) => (
                   <li key={b} className="flex gap-3 text-[14.5px] leading-relaxed text-ink sm:text-[15px]">
-                    <Check className="mt-1 size-4 shrink-0 text-brand-700" strokeWidth={2.6} aria-hidden />
+                    <span className="pill-white mt-0.5 grid size-6 shrink-0 place-items-center rounded-full" aria-hidden>
+                      <Check className="size-3.5" strokeWidth={2.25} />
+                    </span>
                     <span>{b}</span>
                   </li>
                 ))}
@@ -246,8 +249,8 @@ export function Modules() {
                     aria-pressed={on}
                     onClick={() => setShotIdx((v) => ({ ...v, [area.id]: k }))}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-[background-color,color,border-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97]",
-                      on ? "border-ink bg-ink text-paper" : "border-line-strong bg-surface text-ink-2 hover:border-ink/40 hover:text-ink",
+                      "h-9 rounded-full px-4 text-[13.5px] font-medium transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97]",
+                      on ? "bg-night text-night-fg" : "pill-white text-ink-2 hover:bg-white hover:text-ink",
                     )}
                   >
                     {s.label}
@@ -258,10 +261,10 @@ export function Modules() {
           </div>
         </div>
 
-        <p className="mt-12 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-2 sm:mt-16">
+        <p className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-ink-2 sm:mt-16">
           Y los dueños tienen su propio portal, con la marca de tu clínica.
-          <a href="#para-los-duenos" className="inline-flex items-center gap-1 rounded-sm font-semibold text-ink underline decoration-ink/30 underline-offset-[5px] transition-colors hover:decoration-ink">
-            Ver el portal <ArrowRight className="size-4" aria-hidden />
+          <a href="#para-los-duenos" className={buttonClass("secondary", "sm", "h-9 px-4")}>
+            Ver el portal <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
           </a>
         </p>
       </Container>

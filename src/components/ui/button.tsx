@@ -6,19 +6,20 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "soft" | "night";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-brand-fg hover:bg-brand-600",
+  // v3: la acción principal es una píldora de tinta; la marca queda como acento (`soft`).
+  primary: "bg-night text-night-fg hover:bg-night-2",
   night: "bg-night text-night-fg hover:bg-night-2",
-  secondary: "bg-surface text-ink border border-line-strong hover:bg-sunken",
+  secondary: "pill-white text-ink hover:bg-white",
   soft: "bg-brand-100 text-brand-800 hover:bg-brand-200",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
   danger: "bg-danger text-white hover:bg-danger-ink",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-[13px] gap-1.5 rounded-control",
-  md: "h-10 px-4 text-sm gap-2 rounded-control",
-  lg: "h-12 px-6 text-[15px] gap-2 rounded-control",
-  icon: "h-9 w-9 rounded-control",
+  sm: "h-8 px-3.5 text-[13px] gap-1.5 rounded-full",
+  md: "h-10 px-5 text-sm gap-2 rounded-full",
+  lg: "h-12 px-7 text-[15px] gap-2 rounded-full",
+  icon: "h-10 w-10 rounded-full",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

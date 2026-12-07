@@ -12,6 +12,7 @@ import { SalesFilters } from "@/components/sales/sales-filters";
 import { SalesList, itemsSummary, type SaleDayGroup, type SaleRowData } from "@/components/sales/sales-list";
 import { PendingList, type PendingRow } from "@/components/sales/pending-list";
 import { cn, fullName } from "@/lib/format";
+import { Stat, StatStrip, TabCount, tabClass, tabsTrackClass } from "@/components/charts/panel-kit";
 import { formatARS } from "@/lib/money";
 import { isPeriodPreset, resolvePeriod, type PeriodPreset } from "@/lib/periods";
 import { diffInDays, formatDayName, formatTime, parseDateInput, todayDate, toDateInput, toLocalDateInput } from "@/lib/dates";
@@ -44,20 +45,11 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   ]);
 
   const tabs = (
-    <nav aria-label="Vista" className="mb-6 inline-flex gap-0.5 rounded-full bg-sunken p-1">
+    <nav aria-label="Vista" className={cn(tabsTrackClass, "mb-5")}>
       {(["comprobantes", "pendientes"] as const).map((v) => (
-        <Link
-          key={v}
-          href={v === "pendientes" ? "/panel/ventas?vista=pendientes" : "/panel/ventas"}
-          replace
-          aria-current={view === v ? "page" : undefined}
-          className={cn(
-            "inline-flex h-8 items-center gap-2 rounded-full px-4 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.97]",
-            view === v ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:text-ink",
-          )}
-        >
+        <Link key={v} href={v === "pendientes" ? "/panel/ventas?vista=pendientes" : "/panel/ventas"} replace aria-current={view === v ? "page" : undefined} className={tabClass(view === v)}>
           {v === "comprobantes" ? "Comprobantes" : "Pendientes de cobro"}
-          {v === "pendientes" && pending.length > 0 && <span className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-ink">{pending.length}</span>}
+          {v === "pendientes" && pending.length > 0 && <TabCount n={pending.length} tone="apricot" />}
         </Link>
       ))}
     </nav>
@@ -65,8 +57,8 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
 
   const actions = (
     <>
-      <Link href="/panel/ventas/nueva?preventa=1" className={buttonClass("secondary", "md")}><Phone className="size-4" aria-hidden /> Nueva preventa</Link>
-      <Link href="/panel/ventas/nueva" className={buttonClass("primary", "md")}><Plus className="size-4" aria-hidden /> Nueva venta</Link>
+      <Link href="/panel/ventas/nueva?preventa=1" className={buttonClass("secondary", "md")}><Phone className="size-4" aria-hidden strokeWidth={1.75} /> Nueva preventa</Link>
+      <Link href="/panel/ventas/nueva" className={buttonClass("primary", "md")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nueva venta</Link>
     </>
   );
 
@@ -97,11 +89,11 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         {tabs}
         {rows.length === 0 ? (
           <EmptyState
-            icon={<ClipboardList />}
+            className="glass rounded-card py-16"
+            icon={<ClipboardList strokeWidth={1.75} />}
             title="No hay nada pendiente de cobro"
             description="Cuando un veterinario cargue productos o servicios en una atención, o armes una preventa, aparece acá lista para cobrar."
-            action={<Link href="/panel/ventas/nueva?preventa=1" className={buttonClass("secondary", "md")}><Phone className="size-4" aria-hidden /> Nueva preventa</Link>}
-            className="py-16"
+            action={<Link href="/panel/ventas/nueva?preventa=1" className={buttonClass("secondary", "md")}><Phone className="size-4" aria-hidden strokeWidth={1.75} /> Nueva preventa</Link>}
           />
         ) : (
           <PendingList rows={rows} />
@@ -156,21 +148,21 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Ventas" description={description} actions={actions} />
       {tabs}
       {summary.count > 0 && (
-        <dl className="mb-7 grid grid-cols-2 gap-x-8 gap-y-4 border-y border-line py-5 sm:grid-cols-4">
+        <StatStrip>
           <Stat label="Vendido" value={formatARS(summary.totalCents)} />
           <Stat label="Comprobantes" value={String(summary.count)} />
           <Stat label="Cobrado" value={formatARS(summary.paidCents)} />
           <Stat label="A cuenta" value={formatARS(summary.balanceCents)} tone={summary.balanceCents > 0 ? "warn" : undefined} />
-        </dl>
+        </StatStrip>
       )}
       {showSellers && summary.sellers.length > 0 && (
-        <details className="group mb-7 rounded-control border border-line px-4 py-3">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink-2 marker:hidden">
+        <details className="group glass mb-7 rounded-card px-5 py-1 sm:px-6">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-ink-2 marker:hidden [&::-webkit-details-marker]:hidden">
             <span>Ventas por vendedor <span className="font-normal text-ink-3">· para liquidar comisiones</span></span>
-            <span className="text-xs text-ink-3 group-open:hidden">Ver</span>
-            <span className="hidden text-xs text-ink-3 group-open:inline">Ocultar</span>
+            <span className="pill-white rounded-full px-3 py-1 text-xs text-ink-2 group-open:hidden">Ver</span>
+            <span className="pill-white hidden rounded-full px-3 py-1 text-xs text-ink-2 group-open:inline">Ocultar</span>
           </summary>
-          <ul className="mt-3 divide-y divide-line/70">
+          <ul className="mb-3 divide-y divide-line border-t border-line">
             {summary.sellers.map((s) => (
               <li key={s.sellerId ?? "none"} className="flex items-center justify-between gap-4 py-2 text-sm">
                 <span className="min-w-0 truncate font-medium">{s.name}</span>
@@ -184,31 +176,23 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       <SalesFilters preset={period.preset} from={toDateInput(period.from)} to={toDateInput(period.to)} today={todayInput} status={status} sellerId={sellerId} staff={staff} />
       {groups.length === 0 ? (
         filtered ? (
-          <EmptyState icon={<Receipt />} title="No encontramos ventas con esos filtros" description="Probá con otro período, sacá algún filtro o buscá por otro nombre." className="py-16" />
+          <EmptyState icon={<Receipt strokeWidth={1.75} />} title="No encontramos ventas con esos filtros" description="Probá con otro período, sacá algún filtro o buscá por otro nombre." className="glass rounded-card py-16" />
         ) : (
           <EmptyState
-            icon={<Receipt />}
+            className="glass rounded-card py-16"
+            icon={<Receipt strokeWidth={1.75} />}
             title="Todavía no hay ventas en este período"
             description="Cuando cobres la primera, la ves acá agrupada por día, con su comprobante para imprimir."
-            action={<Link href="/panel/ventas/nueva" className={buttonClass("primary", "md")}><Plus className="size-4" aria-hidden /> Nueva venta</Link>}
-            className="py-16"
+            action={<Link href="/panel/ventas/nueva" className={buttonClass("primary", "md")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nueva venta</Link>}
           />
         )
       ) : (
         <>
           <SalesList groups={groups} />
-          {result.truncated && <p className="mt-8 rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">Mostramos los {result.items.length} comprobantes más recientes. Acotá el período para ver el resto.</p>}
+          {result.truncated && <p className="glass mt-3 rounded-card px-5 py-4 text-sm text-ink-2">Mostramos los {result.items.length} comprobantes más recientes. Acotá el período para ver el resto.</p>}
         </>
       )}
     </>
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "warn" }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{label}</dt>
-      <dd className={cn("tnum mt-1 truncate font-display text-[26px] font-semibold leading-none tracking-[-0.02em]", tone === "warn" && "text-warn-ink")}>{value}</dd>
-    </div>
-  );
-}

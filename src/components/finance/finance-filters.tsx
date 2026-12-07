@@ -64,16 +64,16 @@ export function FinanceFilters({
   }
 
   return (
-    <div className="mb-7 space-y-3" aria-busy={pending}>
+    <div className="mb-6 space-y-3" aria-busy={pending}>
       <div className="flex items-center gap-2">
         <div role="group" aria-label="Período" className="-mx-4 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {PERIOD_PRESETS.map((p) => (
-            <button key={p} type="button" aria-pressed={preset === p} onClick={() => setPreset(p)} className={chipClass(preset === p, "h-9 shrink-0")}>
+            <button key={p} type="button" aria-pressed={preset === p} onClick={() => setPreset(p)} className={chipClass(preset === p, "h-10 shrink-0 sm:h-9")}>
               {PERIOD_LABEL[p]}
             </button>
           ))}
         </div>
-        {pending && <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" aria-label="Actualizando" />}
+        {pending && <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" aria-label="Actualizando" strokeWidth={1.75} />}
       </div>
 
       {preset === "custom" && (

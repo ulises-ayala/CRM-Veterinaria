@@ -7,9 +7,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 export default function ErrorState({ reset }: { error: Error; reset: () => void }) {
   return (
-    <Card>
+    <Card className="mx-auto mt-6 max-w-2xl">
       <EmptyState
-        icon={<AlertTriangle />}
+        icon={<AlertTriangle strokeWidth={1.75} />}
         title="No pudimos cargar esta pantalla"
         description="Fue un problema de nuestro lado. Probá de nuevo; si sigue pasando, avisanos."
         action={<Button onClick={reset}>Reintentar</Button>}

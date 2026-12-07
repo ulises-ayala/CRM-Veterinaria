@@ -250,9 +250,11 @@ function ProductForm({ product, categories, suppliers, onOpenChange, defaultKind
               />
               {unitMode === "FRACTIONAL" && (
                 <Field label="Unidad" htmlFor="pr-unit" hint="El precio es por esta unidad. Se vende en fracciones (1,5 kg).">
-                  <Select id="pr-unit" value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} className="!w-40">
-                    {UNIT_LABELS.filter((u) => u !== "u").map((u) => <option key={u} value={u}>{u}</option>)}
-                  </Select>
+                  <div className="w-40">
+                    <Select id="pr-unit" value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)}>
+                      {UNIT_LABELS.filter((u) => u !== "u").map((u) => <option key={u} value={u}>{u}</option>)}
+                    </Select>
+                  </div>
                 </Field>
               )}
               <label className="flex cursor-pointer items-start gap-3 text-sm">
@@ -303,7 +305,7 @@ function ProductForm({ product, categories, suppliers, onOpenChange, defaultKind
         <DialogFooter>
           {editing && (
             <Button variant="ghost" className="mr-auto text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setConfirmOpen(true)}>
-              <Trash2 className="size-4" aria-hidden /> Eliminar
+              <Trash2 className="size-4" aria-hidden strokeWidth={1.75} /> Eliminar
             </Button>
           )}
           <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
@@ -351,7 +353,7 @@ export function NewProductButton({ categories, suppliers, kind = "PRODUCT", labe
   return (
     <>
       <Button variant={variant} size={size} onClick={() => setOpen(true)}>
-        <Plus className="size-4" aria-hidden /> {label ?? (kind === "SERVICE" ? "Nuevo servicio" : "Nuevo producto")}
+        <Plus className="size-4" aria-hidden strokeWidth={1.75} /> {label ?? (kind === "SERVICE" ? "Nuevo servicio" : "Nuevo producto")}
       </Button>
       <ProductDialog open={open} onOpenChange={setOpen} categories={categories} suppliers={suppliers} defaultKind={kind} />
     </>
@@ -362,7 +364,7 @@ export function EditProductButton({ product, categories, suppliers }: { product:
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}><Pencil className="size-4" aria-hidden /> Editar</Button>
+      <Button variant="secondary" onClick={() => setOpen(true)}><Pencil className="size-4" aria-hidden strokeWidth={1.75} /> Editar</Button>
       <ProductDialog open={open} onOpenChange={setOpen} product={product} categories={categories} suppliers={suppliers} />
     </>
   );

@@ -6,7 +6,7 @@ import { useMotionPreference } from "./bits/motion-preference";
 
 const WORDS = ["vacuna", "desparasitación", "revisión"];
 
-/** Palabra que rota en el titular. Movimiento completo: deslizan las letras. Reducido: fundido cruzado sin desplazamiento. */
+/** Palabra que rota en el titular (toma el color del titular: la segunda parte, en gris). Movimiento completo: deslizan las letras. Reducido: fundido cruzado sin desplazamiento. */
 export function HeroRotator() {
   const pref = useMotionPreference();
   const [i, setI] = useState(0);
@@ -19,7 +19,7 @@ export function HeroRotator() {
 
   if (pref === "reduced") {
     return (
-      <span className="grid text-brand-700">
+      <span className="inline-grid">
         {/* Todas las palabras ocupan la misma celda: el ancho no cambia y solo se funde la visible */}
         {WORDS.map((w, n) => (
           <span
@@ -41,7 +41,7 @@ export function HeroRotator() {
       rotationInterval={2600}
       staggerDuration={0.02}
       splitBy="characters"
-      mainClassName="text-brand-700"
+      mainClassName=""
       splitLevelClassName="overflow-hidden pb-[0.12em] -mb-[0.12em]"
     />
   );

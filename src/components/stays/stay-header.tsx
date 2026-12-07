@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BedDouble, Bone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/format";
+import { tabClass, tabsTrackClass } from "@/components/charts/panel-kit";
 import type { PetOption } from "@/components/agenda/pet-picker";
 import { AdmitDialog, type KennelOption, type RateOption, type StaffOption } from "./admit-dialog";
 
@@ -51,32 +52,29 @@ export function StayHeader({
   const common = { pets, kennels, staff, rates, currentStaffId, todayInput, tomorrowInput, ticketId, defaultPetId };
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[36px] leading-[1] sm:text-5xl">Internación</h1>
-          <p className="mt-3 text-[15px] text-ink-2" aria-live="polite">{summary}</p>
+          <h1 className="text-[40px] leading-[1.02] sm:text-[52px]">Internación</h1>
+          <p className="mt-3 max-w-xl text-[15px] text-ink-2" aria-live="polite">{summary}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {canHospitalize && (
             <Button size="lg" onClick={() => setOpen("HOSPITALIZATION")}>
-              <BedDouble className="size-4" aria-hidden /> Internar
+              <BedDouble className="size-4" aria-hidden strokeWidth={1.75} /> Internar
             </Button>
           )}
           <Button size="lg" variant={canHospitalize ? "secondary" : "primary"} onClick={() => setOpen("BOARDING")}>
-            <Bone className="size-4" aria-hidden /> Guardería
+            <Bone className="size-4" aria-hidden strokeWidth={1.75} /> Guardería
           </Button>
         </div>
       </header>
-      <nav aria-label="Vistas" className="-mx-1 mb-6 flex gap-1 overflow-x-auto border-b border-line px-1">
+      <nav aria-label="Vistas" className={cn(tabsTrackClass, "mb-5")}>
         {VIEWS.map((v) => (
           <Link
             key={v.value}
             href={v.value === "tablero" ? "/panel/internacion" : `/panel/internacion?vista=${v.value}`}
             aria-current={view === v.value ? "page" : undefined}
-            className={cn(
-              "relative whitespace-nowrap px-3.5 py-3 text-sm font-medium transition-colors",
-              view === v.value ? "text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:bg-brand-600" : "text-ink-3 hover:text-ink",
-            )}
+            className={tabClass(view === v.value)}
           >
             {v.label}
           </Link>

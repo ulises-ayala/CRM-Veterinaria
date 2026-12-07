@@ -16,7 +16,7 @@ const DEMO_USERS = [
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="lg" className="w-full" loading={pending}>
+    <Button type="submit" size="lg" className="h-12 w-full text-[15px]" loading={pending}>
       {pending ? "Ingresando…" : "Entrar al panel"}
     </Button>
   );
@@ -37,17 +37,17 @@ export function LoginForm({ next, demo }: { next?: string; demo: boolean }) {
           </div>
         )}
         <Field label="Email" htmlFor="email" error={state.fieldErrors?.email}>
-          <Input id="email" name="email" type="email" autoComplete="username" required defaultValue={state.email} ref={emailRef} aria-invalid={!!state.fieldErrors?.email} placeholder="vos@tuveterinaria.com" />
+          <Input id="email" name="email" type="email" autoComplete="username" required defaultValue={state.email} ref={emailRef} aria-invalid={!!state.fieldErrors?.email} placeholder="vos@tuveterinaria.com" className="h-12" />
         </Field>
         <Field label="Contraseña" htmlFor="password" error={state.fieldErrors?.password}>
-          <Input id="password" name="password" type="password" autoComplete="current-password" required ref={passRef} aria-invalid={!!state.fieldErrors?.password} />
+          <Input id="password" name="password" type="password" autoComplete="current-password" required ref={passRef} aria-invalid={!!state.fieldErrors?.password} className="h-12" />
         </Field>
         <Submit />
       </form>
 
       {demo && (
-        <div className="mt-8 rounded-card bg-apricot-soft p-4 text-apricot-ink">
-          <p className="text-[13px] font-semibold">Modo demo · contraseña <code className="rounded bg-white/60 px-1.5 py-0.5 font-mono text-[12px]">demo1234</code></p>
+        <div className="mt-8 rounded-[22px] border border-edge bg-apricot-soft p-4 text-apricot-ink">
+          <p className="text-[13px] font-semibold">Modo demo · contraseña <code className="rounded-full bg-white/70 px-2 py-0.5 font-mono text-[12px]">demo1234</code></p>
           <div className="mt-3 flex flex-wrap gap-2">
             {DEMO_USERS.map((u) => (
               <Button

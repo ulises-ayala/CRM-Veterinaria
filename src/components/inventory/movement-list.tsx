@@ -23,14 +23,14 @@ export interface MovementRow {
 /** Kardex: una fila por movimiento con su origen enlazado y el stock resultante. */
 export function MovementList({ rows, tz, showProduct }: { rows: MovementRow[]; tz: string; showProduct?: boolean }) {
   return (
-    <ul className="divide-y divide-line/70">
+    <ul className="divide-y divide-line">
       {rows.map((m) => {
         const inbound = m.qtyMilli > 0;
         const origin = m.sale ? { href: `/panel/ventas/${m.sale.id}`, label: `Venta ${formatSaleNumber(m.sale.number)}` } : m.purchase ? { href: `/panel/inventario/compras/${m.purchase.id}`, label: `Compra ${formatSaleNumber(m.purchase.number)}` } : null;
         return (
-          <li key={m.id} className="flex items-center gap-3.5 py-3">
-            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", inbound ? "bg-ok-soft text-ok-ink" : "bg-sunken text-ink-2")} aria-hidden>
-              {inbound ? <ArrowUpRight className="size-4" /> : <ArrowDownRight className="size-4" />}
+          <li key={m.id} className="flex items-center gap-3.5 rounded-control px-3 py-3 transition-colors hover:bg-sunken">
+            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", inbound ? "bg-ok-soft text-ok-ink" : "pill-white text-ink-2")} aria-hidden>
+              {inbound ? <ArrowUpRight className="size-4" strokeWidth={1.75} /> : <ArrowDownRight className="size-4" strokeWidth={1.75} />}
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-medium">

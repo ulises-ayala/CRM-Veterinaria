@@ -49,7 +49,7 @@ export function DayList({
         illustration={ILLUSTRATIONS.emptyAgenda}
         title={emptyText ?? "No hay turnos para este día"}
         description="Buen momento para un mate. Cuando agendes uno, aparece acá."
-        action={onCreate && <Button onClick={onCreate}><Plus className="size-4" aria-hidden /> Nuevo turno</Button>}
+        action={onCreate && <Button onClick={onCreate}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo turno</Button>}
       />
     );
   }
@@ -65,17 +65,17 @@ export function DayList({
         return (
           <React.Fragment key={a.id}>
             {isToday && i === nextIdx && (
-              <li aria-hidden className="flex items-center gap-3 px-2 py-1.5 text-[11px] font-semibold text-apricot-ink sm:px-4">
-                <span className="w-14 text-right">Ahora</span>
-                <span className="h-px flex-1 bg-apricot" />
+              <li aria-hidden className="flex items-center gap-3 px-2 py-1.5 sm:px-4">
+                <span className="flex w-14 justify-end"><span className="rounded-full bg-night px-2 py-0.5 text-[11px] font-semibold text-night-fg">Ahora</span></span>
+                <span className="h-px flex-1 bg-ink/25" />
               </li>
             )}
             <li
               className={cn(
                 "group flex flex-wrap items-center gap-x-4 gap-y-3 px-2 py-3.5 transition-colors duration-150 sm:px-4",
-                "[@media(hover:hover)]:hover:bg-sunken/60",
+                "[@media(hover:hover)]:hover:bg-white/60",
                 closed && "bg-sunken/40",
-                isToday && i === nextIdx && !closed && "bg-apricot-soft/70 [@media(hover:hover)]:hover:bg-apricot-soft",
+                isToday && i === nextIdx && !closed && "bg-brand-50 [@media(hover:hover)]:hover:bg-brand-100",
               )}
             >
               <button
@@ -113,7 +113,7 @@ export function DayList({
                       <Badge tone={APPT_TONE[a.status]} className="cursor-pointer gap-1 pr-1.5">
                         <Icon className="size-3" aria-hidden />
                         {APPOINTMENT_STATUS_LABEL[a.status]}
-                        <ChevronDown className="size-3 opacity-60" aria-hidden />
+                        <ChevronDown className="size-3 opacity-60" aria-hidden strokeWidth={1.75} />
                       </Badge>
                     </button>
                   </DropdownTrigger>
@@ -129,19 +129,19 @@ export function DayList({
                 </DropdownMenu>
                 {a.ticketStatus ? (
                   <Link href="/panel/sala" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-night px-3 text-[12px] font-semibold text-night-fg transition-transform duration-150 active:scale-[0.97]" aria-label={`${a.petName} está en la sala de espera`}>
-                    <DoorOpen className="size-3.5" aria-hidden /> En sala
+                    <DoorOpen className="size-3.5" aria-hidden strokeWidth={1.75} /> En sala
                   </Link>
                 ) : (
                   !closed && a.isToday && a.status !== "DONE" && onCheckIn && (
                     <Button size="sm" variant="soft" onClick={() => onCheckIn(a)} aria-label={`Dar ingreso a ${a.petName}`}>
-                      <DoorOpen className="size-3.5" aria-hidden /> Dar ingreso
+                      <DoorOpen className="size-3.5" aria-hidden strokeWidth={1.75} /> Dar ingreso
                     </Button>
                   )
                 )}
                 {!closed && <WhatsAppNotice appt={a} />}
                 {!closed && (
-                  <Button size="icon" variant="ghost" className="!size-8" aria-label={`Registrar evento de ${a.petName}`} title="Registrar evento" onClick={() => onRegister(a)}>
-                    <ClipboardPlus className="size-[18px]" />
+                  <Button size="icon" variant="ghost" className="!size-10 sm:!size-8" aria-label={`Registrar evento de ${a.petName}`} title="Registrar evento" onClick={() => onRegister(a)}>
+                    <ClipboardPlus className="size-[18px]" strokeWidth={1.75} />
                   </Button>
                 )}
               </div>

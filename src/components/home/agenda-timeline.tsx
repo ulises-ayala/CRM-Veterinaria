@@ -23,8 +23,8 @@ export interface TimelineAppt {
 export function AgendaTimeline({ items, href, nowIndex, nowLabel }: { items: TimelineAppt[]; href: string; nowIndex: number | null; nowLabel: string }) {
   const marker = (
     <li key="now" aria-label={nowLabel} className="relative flex items-center gap-2 py-1 pl-[3.35rem]">
-      <span className="relative z-10 rounded-full bg-apricot px-2.5 py-0.5 text-[11px] font-semibold text-night tnum">{nowLabel}</span>
-      <span className="h-px flex-1 bg-apricot" aria-hidden />
+      <span className="relative z-10 rounded-full bg-night px-2.5 py-0.5 text-[12px] font-medium text-night-fg tnum">{nowLabel}</span>
+      <span className="h-px flex-1 bg-ink/25" aria-hidden />
     </li>
   );
   const out: React.ReactNode[] = [];
@@ -37,18 +37,18 @@ export function AgendaTimeline({ items, href, nowIndex, nowLabel }: { items: Tim
         <Link
           href={href}
           className={cn(
-            "group flex items-center gap-3 rounded-control py-2.5 pr-2 transition-colors duration-150 [@media(hover:hover)]:hover:bg-sunken/60",
+            "group flex items-center gap-3 rounded-control py-2.5 pr-2 transition-colors duration-150 [@media(hover:hover)]:hover:bg-sunken",
             past && "opacity-60",
           )}
         >
           <span className={cn("tnum w-[2.9rem] shrink-0 text-[15px] font-semibold", a.status === "CANCELLED" && "line-through decoration-1")}>{a.time}</span>
           <span className="relative z-10 grid w-3 shrink-0 place-items-center" aria-hidden>
             {a.phase === "next" ? (
-              <span className="size-3 rounded-full bg-apricot ring-4 ring-apricot-soft" />
+              <span className="size-3 rounded-full bg-brand ring-4 ring-brand-200" />
             ) : past ? (
               <span className="size-2 rounded-full bg-ink-3" />
             ) : (
-              <span className="size-2.5 rounded-full border-2 border-line-strong bg-surface" />
+              <span className="size-2.5 rounded-full border-2 border-line-strong bg-white" />
             )}
           </span>
           <PetPhoto species={a.species} photoUrl={a.photoUrl} name={a.petName} size="md" className="ml-1" />

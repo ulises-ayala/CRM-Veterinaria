@@ -68,9 +68,9 @@ function ExpenseForm({ expense, categories, suppliers, today, todayOnly, canDele
       <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
         <DialogBody className="space-y-5">
           <Field label="Monto" htmlFor="exp-amount" error={errors.amount?.[0]} hint={preview ? undefined : "En pesos. Ej: 25000 o 25.000,50"}>
-            <div className="flex items-center gap-2 rounded-control border border-line-strong bg-surface px-3.5 transition-[border-color,box-shadow] duration-150 focus-within:border-brand-700 focus-within:ring-[3px] focus-within:ring-brand/30" aria-invalid={!!errors.amount || undefined}>
-              <span className="font-display text-[26px] font-semibold text-ink-3" aria-hidden>$</span>
-              <input id="exp-amount" autoFocus inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className="tnum h-14 min-w-0 flex-1 bg-transparent font-display text-[34px] font-bold tracking-[-0.03em] outline-none! placeholder:text-line-strong" />
+            <div className="flex items-center gap-2 rounded-control border border-line-strong bg-field px-4 transition-[border-color,box-shadow,background-color] duration-150 hover:border-ink-3/50 focus-within:border-brand-700 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand/25" aria-invalid={!!errors.amount || undefined}>
+              <span className="display-num text-[28px] text-ink-3" aria-hidden>$</span>
+              <input id="exp-amount" autoFocus inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" className="display-num h-16 min-w-0 flex-1 bg-transparent text-[36px] outline-none! placeholder:text-line-strong" />
             </div>
             {preview && <p aria-live="polite" className="tnum mt-1.5 text-[13px] text-ink-3">Se registra <span className="font-semibold text-ink-2">{preview}</span></p>}
           </Field>
@@ -103,7 +103,7 @@ function ExpenseForm({ expense, categories, suppliers, today, todayOnly, canDele
         <DialogFooter>
           {editing && canDelete && (
             <Button variant="ghost" className="mr-auto text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setConfirm(true)}>
-              <Trash2 className="size-4" aria-hidden /> Eliminar
+              <Trash2 className="size-4" aria-hidden strokeWidth={1.75} /> Eliminar
             </Button>
           )}
           <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
@@ -182,7 +182,7 @@ export function NewExpenseButton({
   return (
     <>
       <Button variant={variant} onClick={() => setOpen(true)}>
-        <Plus className="size-4" aria-hidden /> {label}
+        <Plus className="size-4" aria-hidden strokeWidth={1.75} /> {label}
       </Button>
       <ExpenseDialog open={open} onOpenChange={onOpenChange} categories={categories} suppliers={suppliers} today={today} todayOnly={todayOnly} />
     </>

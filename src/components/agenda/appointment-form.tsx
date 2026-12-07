@@ -326,7 +326,7 @@ export function AppointmentFormDialog({
 
             {conflict && (
               <div role="alert" className="flex items-start gap-3 rounded-control border border-warn/50 bg-warn-soft px-3.5 py-3 text-sm text-warn-ink">
-                <TriangleAlert className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+                <TriangleAlert className="mt-0.5 size-[18px] shrink-0" aria-hidden strokeWidth={1.75} />
                 <div>
                   <p className="font-semibold">{conflict}</p>
                   <p className="mt-0.5">Elegí otro horario de los de arriba, o agendalo igual si es un sobreturno.</p>
@@ -367,7 +367,7 @@ export function NewAppointmentButton({
   return (
     <>
       <Button variant="secondary" size={size} onClick={() => setOpen(true)}>
-        <CalendarPlus className="size-3.5" aria-hidden /> Nuevo turno
+        <CalendarPlus className="size-3.5" aria-hidden strokeWidth={1.75} /> Nuevo turno
       </Button>
       <AppointmentFormDialog open={open} onOpenChange={setOpen} draft={{ date: today, time: "" }} fixedPet={pet} staff={staff} serviceTypes={serviceTypes} currentStaffId={currentStaffId} today={today} />
     </>

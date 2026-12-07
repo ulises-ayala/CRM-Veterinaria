@@ -118,7 +118,7 @@ export function PetPicker({
             {selected.hint && <span className="block truncate text-[13px] text-ink-3">{selected.hint}</span>}
           </span>
           <span className="flex items-center gap-1 text-[13px] font-medium text-ink-3">
-            Cambiar <ChevronsUpDown className="size-3.5" aria-hidden />
+            Cambiar <ChevronsUpDown className="size-3.5" aria-hidden strokeWidth={1.75} />
           </span>
         </button>
       ) : (
@@ -129,7 +129,7 @@ export function PetPicker({
             invalid ? "border-danger" : "border-line-strong",
           )}
         >
-          <Search className="size-4 shrink-0 text-ink-3" aria-hidden />
+          <Search className="size-4 shrink-0 text-ink-3" aria-hidden strokeWidth={1.75} />
           <input
             ref={inputRef}
             id={id}
@@ -156,7 +156,7 @@ export function PetPicker({
           id={listId}
           role="listbox"
           aria-label="Mascotas"
-          className="mt-1.5 max-h-60 overflow-y-auto rounded-card border border-line bg-surface p-1.5"
+          className="mt-1.5 max-h-60 overflow-y-auto rounded-card glass p-1.5"
         >
           {filtered.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-3">No encontramos esa mascota.</li>}
           {filtered.map((o, i) => (
@@ -174,7 +174,7 @@ export function PetPicker({
                 <span className="block truncate text-sm font-semibold">{o.label}</span>
                 {o.hint && <span className="block truncate text-xs text-ink-3">{o.hint}</span>}
               </span>
-              {o.value === value && <Check className="size-4 shrink-0 text-brand-700" aria-hidden />}
+              {o.value === value && <Check className="size-4 shrink-0 text-brand-700" aria-hidden strokeWidth={1.75} />}
             </li>
           ))}
         </ul>

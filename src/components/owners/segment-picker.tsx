@@ -72,7 +72,7 @@ export function SegmentPicker({ segments: initial, defaultSelected }: { segments
         })}
         {!adding && (
           <button type="button" onClick={() => setAdding(true)} className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-line-strong px-3 text-[13px] font-medium text-ink-3 transition-colors hover:bg-sunken hover:text-ink">
-            <Plus className="size-3.5" aria-hidden /> Nuevo segmento
+            <Plus className="size-3.5" aria-hidden strokeWidth={1.75} /> Nuevo segmento
           </button>
         )}
       </div>

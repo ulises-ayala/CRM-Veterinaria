@@ -29,8 +29,8 @@ export function TrendChart({ title, points, one, many }: { title: string; points
 
   return (
     <figure className="m-0 min-w-0">
-      <figcaption className="mb-2 flex items-baseline justify-between gap-3">
-        <span className="text-[15px] font-semibold">{title}</span>
+      <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="text-[20px] font-medium leading-tight tracking-[-0.02em]">{title}</span>
         <span className="tnum text-[13px] text-ink-3">{noun(stats.total)} en 12 meses</span>
       </figcaption>
       <AreaChart
@@ -39,32 +39,33 @@ export function TrendChart({ title, points, one, many }: { title: string; points
         yMax={stats.top}
         yTicks={stats.ticks}
         formatY={(v) => v.toLocaleString("es-AR")}
-        height={200}
+        height={190}
         padLeft={34}
         markers="none"
         callout={stats.peak >= 0 ? { index: stats.peak, label: String(stats.max) } : null}
         tooltipWidth={160}
         tooltipHeight={64}
+        tooltipTone="night"
         ariaLabel={`${summary} Usá las flechas para recorrer cada mes.`}
         describe={(i) => `${points[i].fullLabel}: ${noun(points[i].value)}`}
         tooltip={(i) => (
           <>
-            <p className="text-[12px] text-ink-3 first-letter:uppercase">{points[i].fullLabel}</p>
-            <p className="tnum mt-0.5 font-display text-[20px] font-bold leading-tight tracking-[-0.02em]">{noun(points[i].value)}</p>
+            <p className="text-[12px] text-night-fg-2 first-letter:uppercase">{points[i].fullLabel}</p>
+            <p className="display-num mt-1 text-[20px]">{noun(points[i].value)}</p>
           </>
         )}
       />
-      <details className="group mt-2">
-        <summary className="cursor-pointer list-none text-[13px] font-medium text-ink-2 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+      <details className="group mt-3 border-t border-line pt-3">
+        <summary className="inline-flex min-h-10 cursor-pointer list-none items-center text-[13px] font-medium text-ink-2 transition-colors hover:text-ink sm:min-h-0 [&::-webkit-details-marker]:hidden">
           <span className="underline decoration-line-strong underline-offset-4 group-open:no-underline">Ver como tabla</span>
         </summary>
-        <div className="mt-2 max-h-64 overflow-auto rounded-control border border-line">
+        <div className="mt-2 max-h-64 overflow-auto rounded-control border border-line bg-white/40">
           <table className="w-full text-left text-[13.5px]">
             <caption className="sr-only">{summary}</caption>
-            <thead className="sticky top-0 bg-sunken text-[12px] text-ink-2">
+            <thead className="sticky top-0 bg-surface-solid text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
               <tr>
-                <th scope="col" className="px-3 py-2 font-medium">Mes</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium capitalize">{many}</th>
+                <th scope="col" className="px-3 py-2">Mes</th>
+                <th scope="col" className="px-3 py-2 text-right">{many}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

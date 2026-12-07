@@ -56,32 +56,32 @@ export function CategoriesDialog({ categories }: { categories: CategoryOption[] 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary"><Tags className="size-4" aria-hidden /> Rubros</Button>
+        <Button variant="secondary"><Tags className="size-4" aria-hidden strokeWidth={1.75} /> Rubros</Button>
       </DialogTrigger>
       <DialogContent title="Rubros" description="Agrupan los productos y servicios del catálogo.">
         <DialogBody className="space-y-5">
           <form onSubmit={add} className="flex gap-2">
             <Input aria-label="Nombre del rubro nuevo" placeholder="Ej: Alimento balanceado" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-            <Button type="submit" loading={busy && !editing} disabled={!name.trim()}><Plus className="size-4" aria-hidden /> Agregar</Button>
+            <Button type="submit" loading={busy && !editing} disabled={!name.trim()}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Agregar</Button>
           </form>
           {categories.length === 0 ? (
             <p className="rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">Todavía no hay rubros. Creá el primero arriba.</p>
           ) : (
-            <ul className="divide-y divide-line/70">
+            <ul className="divide-y divide-line">
               {categories.map((c) => (
                 <li key={c.id} className="flex min-h-12 items-center gap-2 py-1.5">
                   {editing === c.id ? (
                     <form className="flex flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); rename(c.id); }}>
                       <Input aria-label="Nuevo nombre" autoFocus value={editName} maxLength={60} onChange={(e) => setEditName(e.target.value)} />
-                      <Button type="submit" size="sm" aria-label="Guardar nombre" loading={busy}><Check className="size-4" aria-hidden /></Button>
-                      <Button type="button" size="sm" variant="ghost" aria-label="Cancelar" onClick={() => setEditing(null)}><X className="size-4" aria-hidden /></Button>
+                      <Button type="submit" size="sm" aria-label="Guardar nombre" loading={busy}><Check className="size-4" aria-hidden strokeWidth={1.75} /></Button>
+                      <Button type="button" size="sm" variant="ghost" aria-label="Cancelar" onClick={() => setEditing(null)}><X className="size-4" aria-hidden strokeWidth={1.75} /></Button>
                     </form>
                   ) : (
                     <>
                       <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{c.name}</span>
                       <span className="tnum text-[13px] text-ink-3">{c.count === 1 ? "1 ítem" : `${c.count} ítems`}</span>
-                      <Button size="sm" variant="ghost" aria-label={`Renombrar ${c.name}`} onClick={() => { setEditing(c.id); setEditName(c.name); }}><Pencil className="size-4" aria-hidden /></Button>
-                      <Button size="sm" variant="ghost" aria-label={`Eliminar ${c.name}`} disabled={busy} onClick={() => remove(c)}><Trash2 className="size-4" aria-hidden /></Button>
+                      <Button size="sm" variant="ghost" aria-label={`Renombrar ${c.name}`} onClick={() => { setEditing(c.id); setEditName(c.name); }}><Pencil className="size-4" aria-hidden strokeWidth={1.75} /></Button>
+                      <Button size="sm" variant="ghost" aria-label={`Eliminar ${c.name}`} disabled={busy} onClick={() => remove(c)}><Trash2 className="size-4" aria-hidden strokeWidth={1.75} /></Button>
                     </>
                   )}
                 </li>

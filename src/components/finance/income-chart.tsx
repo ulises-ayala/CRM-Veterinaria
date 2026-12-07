@@ -68,15 +68,16 @@ export function IncomeChart({
         callout={stats.peak >= 0 && n > 1 ? { index: stats.peak, label: formatARSCompact(stats.max) } : null}
         tooltipWidth={188}
         tooltipHeight={92}
+        tooltipTone="night"
         ariaLabel={`${summary} Usá las flechas para recorrer cada valor.`}
         describe={describe}
         tooltip={(i) => {
           const p = points[i];
           return (
             <>
-              <p className="text-[12px] text-ink-3 first-letter:uppercase">{p.fullLabel}</p>
-              <p className="tnum mt-0.5 font-display text-[20px] font-bold leading-tight tracking-[-0.02em]">{formatARS(p.amountCents)}</p>
-              <p className="tnum mt-0.5 text-[12px] text-ink-2">
+              <p className="text-[12px] text-night-fg-2 first-letter:uppercase">{p.fullLabel}</p>
+              <p className="display-num mt-1 text-[22px]">{formatARS(p.amountCents)}</p>
+              <p className="tnum mt-1 text-[12px] text-night-fg-2">
                 {p.count === 1 ? "1 cobro" : `${p.count} cobros`}
                 {stats.total > 0 && p.amountCents > 0 && ` · ${Math.round((p.amountCents / stats.total) * 100)}% del total`}
               </p>
@@ -88,17 +89,17 @@ export function IncomeChart({
       <figcaption className="mt-3 text-[13px] text-ink-3">{granularityLabel}. Pasá el cursor, tocá o usá las flechas para ver cada valor.</figcaption>
 
       <details className="group mt-3 border-t border-line pt-3">
-        <summary className="cursor-pointer list-none text-[13px] font-medium text-ink-2 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex min-h-10 cursor-pointer list-none items-center text-[13px] font-medium text-ink-2 transition-colors hover:text-ink sm:min-h-0 [&::-webkit-details-marker]:hidden">
           <span className="underline decoration-line-strong underline-offset-4 group-open:no-underline">Ver como tabla</span>
         </summary>
-        <div className="mt-3 max-h-72 overflow-auto rounded-control border border-line">
+        <div className="mt-3 max-h-72 overflow-auto rounded-control border border-line bg-white/40">
           <table className="w-full text-left text-[13.5px]">
             <caption className="sr-only">{summary}</caption>
-            <thead className="sticky top-0 bg-sunken text-[12px] text-ink-2">
+            <thead className="sticky top-0 bg-surface-solid text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
               <tr>
-                <th scope="col" className="px-3 py-2 font-medium">Período</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">Cobros</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">Ingresos</th>
+                <th scope="col" className="px-3 py-2">Período</th>
+                <th scope="col" className="px-3 py-2 text-right">Cobros</th>
+                <th scope="col" className="px-3 py-2 text-right">Ingresos</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

@@ -59,27 +59,29 @@ export function ResourceDay({
             return (
               <div className="flex items-center justify-between gap-2 px-3 py-3">
                 <p className={cn("truncate text-[14px] font-semibold", col.staffId === null && "text-ink-2")}>{col.name}</p>
-                <span className="tnum shrink-0 rounded-full bg-sunken px-2 py-0.5 text-[11px] font-semibold text-ink-2" aria-label={`${col.items.length} turnos`}>{col.items.length}</span>
+                <span className="tnum shrink-0 rounded-full border border-edge bg-white/70 px-2 py-0.5 text-[12px] font-semibold text-ink-2" aria-label={`${col.items.length} turnos`}>{col.items.length}</span>
               </div>
             );
           }}
         />
       </div>
 
-      <div className="space-y-6 md:hidden">
+      <div className="space-y-3 md:hidden">
         {total === 0 ? (
-          <EmptyState
-            illustration={ILLUSTRATIONS.emptyAgenda}
-            title={emptyText}
-            description="Buen momento para un mate. Cuando agendes uno, aparece acá."
-            action={<Button onClick={() => onCreateAt(columns[0]?.date ?? "", "", columns[0]?.staffId)}><Plus className="size-4" aria-hidden /> Nuevo turno</Button>}
-          />
+          <div className="glass rounded-card">
+            <EmptyState
+              illustration={ILLUSTRATIONS.emptyAgenda}
+              title={emptyText}
+              description="Buen momento para un mate. Cuando agendes uno, aparece acá."
+              action={<Button onClick={() => onCreateAt(columns[0]?.date ?? "", "", columns[0]?.staffId)}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo turno</Button>}
+            />
+          </div>
         ) : (
           columns
             .filter((c) => c.items.length > 0)
             .map((c) => (
-              <section key={c.key} aria-label={c.name}>
-                <div className="mb-1 flex items-center gap-2.5">
+              <section key={c.key} aria-label={c.name} className="glass overflow-hidden rounded-card">
+                <div className="flex items-center gap-2.5 px-4 py-3">
                   <h3 className="text-[17px]">{c.name}</h3>
                   <span className="tnum text-[13px] text-ink-3">{c.items.length}</span>
                 </div>

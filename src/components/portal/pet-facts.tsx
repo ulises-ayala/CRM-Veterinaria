@@ -16,12 +16,12 @@ export interface PetFactsProps {
 
 function Tile({ icon, label, children, className }: { icon: React.ReactNode; label: string; children: React.ReactNode; className?: string }) {
   return (
-    <li className={cn("rounded-card border border-line bg-surface p-3.5 sm:p-4", className)}>
-      <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
-        <span aria-hidden className="text-ink-3 [&>svg]:size-4">{icon}</span>
+    <li className={cn("rounded-[24px] glass p-3 sm:p-3.5", className)}>
+      <p className="flex items-center gap-2 text-[13px] text-ink-2">
+        <span aria-hidden className="pill-white grid size-8 place-items-center rounded-full text-ink [&>svg]:size-4 [&>svg]:stroke-[1.75]">{icon}</span>
         {label}
       </p>
-      <div className="mt-1.5 text-[20px] font-semibold leading-tight tracking-[-0.015em] text-ink">{children}</div>
+      <div className="mt-2.5 px-1 text-[21px] font-medium leading-tight tracking-[-0.02em] text-ink">{children}</div>
     </li>
   );
 }
@@ -31,7 +31,7 @@ export function PetFacts({ age, sex, sexLabel, weightLabel, weightDeltaKg, weigh
   const female = sex === "FEMALE";
   const up = weightDeltaKg != null && weightDeltaKg > 0;
   return (
-    <ul className={cn("grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3", className)} aria-label="Datos de la mascota">
+    <ul className={cn("grid grid-cols-2 gap-2 sm:grid-cols-4", className)} aria-label="Datos de la mascota">
       <Tile icon={<Cake />} label="Edad">
         <div>{age ?? <span className="text-ink-3">Sin dato</span>}</div>
       </Tile>

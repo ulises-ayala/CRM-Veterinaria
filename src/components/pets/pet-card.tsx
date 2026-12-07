@@ -29,31 +29,32 @@ export function PetCard({
   return (
     <Link
       href={`/panel/mascotas/${pet.id}`}
-      className="rise group flex flex-col rounded-card border border-line bg-surface p-2 transition-[transform,border-color] duration-200 ease-snap active:scale-[0.99] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-line-strong"
+      className="@container rise group flex flex-col rounded-card glass p-2 transition-[transform,background-color] duration-200 ease-snap active:scale-[0.99] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:bg-white/80"
       style={{ ["--i" as string]: Math.min(index, 10) }}
     >
       <div className="relative aspect-[5/4] w-full">
-        <PetPhoto species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="fill" />
-        {pet.deceased && <Badge className="absolute left-2 top-2 bg-surface/90">En el recuerdo</Badge>}
+        {/* Radio concéntrico con la tarjeta (24px − 8px de margen). */}
+        <PetPhoto species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="fill" className="!rounded-[16px]" />
+        {pet.deceased && <Badge className="absolute left-2 top-2 border border-edge bg-white/85 text-ink">En el recuerdo</Badge>}
       </div>
-      <div className="flex flex-1 flex-col px-2.5 pb-2 pt-3.5">
-        <div className="flex items-center gap-2">
-          <h3 className="truncate font-display text-[23px] leading-none">{pet.name}</h3>
+      <div className="flex flex-1 flex-col px-2 pb-1.5 pt-3 @[15rem]:px-2.5 @[15rem]:pb-2 @[15rem]:pt-3.5">
+        <div className="flex items-center gap-1.5">
+          <h3 className="truncate !whitespace-nowrap text-[19px] font-medium leading-none tracking-[-0.025em] @[15rem]:text-[23px]">{pet.name}</h3>
           {pet.sex === "FEMALE" ? (
-            <Venus className="size-4 shrink-0 text-ink-3" aria-label="Hembra" />
+            <Venus className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-label="Hembra" />
           ) : (
-            <Mars className="size-4 shrink-0 text-ink-3" aria-label="Macho" />
+            <Mars className="size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-label="Macho" />
           )}
         </div>
-        <p className="mt-1.5 truncate text-[13.5px] text-ink-2">{detail}</p>
+        <p className="mt-1.5 truncate text-[13px] text-ink-2 @[15rem]:text-[13.5px]">{detail}</p>
         {ownerLine && <p className="truncate text-[13px] text-ink-3">{ownerLine}</p>}
         {!pet.deceased && (
-          <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-line pt-3 text-[13px]">
+          <div className="mt-3 flex flex-col items-start gap-1.5 border-t border-line pt-2.5 text-[13px] @[15rem]:mt-3.5 @[15rem]:flex-row @[15rem]:items-center @[15rem]:justify-between @[15rem]:gap-2 @[15rem]:pt-3">
             {next ? (
               <>
-                <span className="min-w-0 truncate text-ink-2">{next.title}</span>
-                <Badge tone={TONE[next.urgency]} dot className="shrink-0">
-                  {next.urgency === "OVERDUE" ? `${URGENCY_LABEL.OVERDUE} ${relativeDays(next.dueDate, today)}` : cap(relativeDays(next.dueDate, today))}
+                <span className="w-full min-w-0 truncate text-ink-2 @[15rem]:w-auto">{next.title}</span>
+                <Badge tone={TONE[next.urgency]} dot className="min-w-0 max-w-full shrink-0">
+                  <span className="truncate">{next.urgency === "OVERDUE" ? `${URGENCY_LABEL.OVERDUE} ${relativeDays(next.dueDate, today)}` : cap(relativeDays(next.dueDate, today))}</span>
                 </Badge>
               </>
             ) : (

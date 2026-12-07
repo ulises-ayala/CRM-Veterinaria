@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { CalendarClock, FileCheck2, MessageCircle } from "lucide-react";
+import { ArrowUpRight, CalendarClock, FileCheck2, MessageCircle } from "lucide-react";
 import { db } from "@/server/db";
 import { requireOwner } from "@/server/auth/owner-session";
 import { getOwnerPet } from "@/server/services/portal";
@@ -32,6 +32,9 @@ function capitalize(v: string) {
 }
 
 export const metadata: Metadata = { title: "Mi mascota" };
+
+/** Panel de vidrio para cada bloque de las pestañas (historia, peso, próximas citas). */
+const PANEL = "glass rounded-[28px] p-5 sm:p-6";
 
 export default async function PortalPetPage({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params;
@@ -82,7 +85,7 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
     const d = toDateOnly(nextAppt.startsAt, clinic.timezone);
     next = (
       <PetNextCard
-        className="rise mt-4"
+        className="rise mt-3"
         kind="appointment"
         day={format(d, "d")}
         month={format(d, "MMM", { locale: es }).replace(".", "")}
@@ -94,7 +97,7 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
   } else if (nextReminder) {
     next = (
       <PetNextCard
-        className="rise mt-4"
+        className="rise mt-3"
         kind="reminder"
         day={format(nextReminder.dueDate, "d")}
         month={format(nextReminder.dueDate, "MMM", { locale: es }).replace(".", "")}
@@ -107,11 +110,11 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
   }
 
   const upcoming = pet.deceased ? (
-    <p className="rounded-control bg-sunken px-4 py-3.5 text-[16px] text-ink-2">{pet.name} ya no tiene citas agendadas.</p>
+    <p className="glass rounded-[28px] px-5 py-4 text-[16px] text-ink-2">{pet.name} ya no tiene citas agendadas.</p>
   ) : (
-    <Section title="Próximas citas" description={<span className="text-[15px]">Turnos, vacunas y desparasitaciones que vienen.</span>}>
+    <Section className={PANEL} title="Próximas citas" description={<span className="text-[15px] text-ink-2">Turnos, vacunas y desparasitaciones que vienen.</span>}>
       {!hasUpcoming ? (
-        <p className="rounded-control bg-sunken px-4 py-3.5 text-[16px] text-ink-2">Por ahora no hay nada agendado. Cuando toque algo, te lo mostramos acá.</p>
+        <p className="rounded-[20px] bg-sunken px-4 py-3.5 text-[16px] text-ink-2">Por ahora no hay nada agendado. Cuando toque algo, te lo mostramos acá.</p>
       ) : (
         <div className="space-y-6">
           {pet.appointments.length > 0 && (
@@ -119,17 +122,17 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
               {pet.appointments.map((a) => {
                 const d = toDateOnly(a.startsAt, clinic.timezone);
                 return (
-                  <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-apricot-soft p-4 text-apricot-ink">
-                    <div className="w-14 shrink-0 text-center">
-                      <p className="display-num text-[40px]">{format(d, "d")}</p>
-                      <p className="mt-0.5 text-[13px] font-semibold uppercase tracking-[0.08em]">{format(d, "MMM", { locale: es }).replace(".", "")}</p>
+                  <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[24px] bg-apricot-soft p-2 pr-4 text-apricot-ink">
+                    <div className="grid size-[72px] shrink-0 place-content-center rounded-[20px] bg-white/75 text-center">
+                      <p className="display-num text-[32px] leading-none text-ink">{format(d, "d")}</p>
+                      <p className="mt-1 text-[12px] font-semibold uppercase tracking-[0.08em]">{format(d, "MMM", { locale: es }).replace(".", "")}</p>
                     </div>
-                    <div className="min-w-0 flex-1 basis-40 border-l border-apricot-ink/20 pl-4">
-                      <p className="text-[13px] font-semibold uppercase tracking-[0.08em]">Turno</p>
+                    <div className="min-w-0 flex-1 basis-40">
+                      <p className="text-[13px] font-semibold">Turno</p>
                       <p className="mt-0.5 text-[18px] font-semibold leading-snug text-ink"><span className="first-letter:uppercase">{format(d, "EEEE", { locale: es })}</span> · <span className="tnum">{formatTime(a.startsAt, clinic.timezone)} h</span></p>
                       <p className="text-[15px] leading-snug">{a.reason}</p>
                     </div>
-                    <Badge tone={a.status === "CONFIRMED" ? "ok" : "neutral"} className="shrink-0 bg-white/60">{a.status === "CONFIRMED" ? "Confirmado" : "Agendado"}</Badge>
+                    <Badge tone={a.status === "CONFIRMED" ? "ok" : "neutral"} className="shrink-0 bg-white/75">{a.status === "CONFIRMED" ? "Confirmado" : "Agendado"}</Badge>
                   </li>
                 );
               })}
@@ -156,8 +159,8 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
         </div>
       )}
       {bookHref && (
-        <a href={bookHref} target="_blank" rel="noopener noreferrer" className={buttonClass(needsAttention ? "primary" : "night", "lg", "mt-6 w-full")}>
-          <MessageCircle className="size-4" aria-hidden /> Pedir turno para {pet.name}
+        <a href={bookHref} target="_blank" rel="noopener noreferrer" className={buttonClass(needsAttention ? "primary" : "night", "lg", "mt-6 h-14 w-full text-[16px]")}>
+          <MessageCircle className="size-[18px]" strokeWidth={1.75} aria-hidden /> Pedir turno para {pet.name}
         </a>
       )}
     </Section>
@@ -165,15 +168,15 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
 
   const history = (
     <>
-      <Section title="Historia clínica" description={<span className="text-[15px]">Todo lo que se hizo en la veterinaria, de lo más nuevo a lo más viejo.</span>}>
+      <Section className={PANEL} title="Historia clínica" description={<span className="text-[15px] text-ink-2">Todo lo que se hizo en la veterinaria, de lo más nuevo a lo más viejo.</span>}>
         {timeline.length === 0 ? (
-          <EmptyState className="rounded-card bg-sunken py-10" icon={<CalendarClock />} title="Todavía no hay visitas" description={`Cuando ${pet.name} venga a la veterinaria, vas a ver todo acá.`} />
+          <EmptyState className="rounded-[22px] bg-sunken py-10" icon={<CalendarClock />} title="Todavía no hay visitas" description={`Cuando ${pet.name} venga a la veterinaria, vas a ver todo acá.`} />
         ) : (
           <EventTimeline items={timeline} size="lg" />
         )}
       </Section>
       {weightPoints.length > 0 && (last?.weightKg ?? 0) >= 0.1 && (
-        <Section title="Peso" description={<span className="text-[15px]">{weightPoints.length > 1 ? "Cómo fue cambiando con el tiempo." : "Último pesaje."}</span>}>
+        <Section className={PANEL} title="Peso" description={<span className="text-[15px] text-ink-2">{weightPoints.length > 1 ? "Cómo fue cambiando con el tiempo." : "Último pesaje."}</span>}>
           <WeightChart points={weightPoints} />
         </Section>
       )}
@@ -212,16 +215,21 @@ export default async function PortalPetPage({ params }: { params: Promise<{ slug
         href={`/imprimir/portal/${slug}/mascotas/${pet.id}/vacunacion`}
         target="_blank"
         rel="noopener noreferrer"
-        className={buttonClass("secondary", "lg", "rise mt-4 w-full !h-auto justify-start gap-3 !whitespace-normal !py-3.5 text-left")}
+        className="rise group glass mt-3 flex items-center gap-3.5 rounded-[28px] p-2 pr-3 text-left transition-[background-color,transform] duration-200 ease-snap active:scale-[0.985] [@media(hover:hover)]:hover:bg-white/85"
       >
-        <FileCheck2 className="size-5 shrink-0 text-brand-700" aria-hidden />
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-800">
+          <FileCheck2 className="size-5" strokeWidth={1.75} aria-hidden />
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold">Certificado de vacunación</span>
-          <span className="block text-[13px] font-normal text-ink-3">Para viajes, guarderías y hoteles. Lo imprimís o lo guardás en PDF.</span>
+          <span className="block text-[16px] font-semibold">Certificado de vacunación</span>
+          <span className="block text-[13.5px] text-ink-2">Para viajes, guarderías y hoteles. Lo imprimís o lo guardás en PDF.</span>
+        </span>
+        <span className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink" aria-hidden>
+          <ArrowUpRight className="size-[18px]" strokeWidth={1.75} />
         </span>
       </a>
 
-      <div className="rise mt-6" style={{ ["--i" as string]: 2 }}>
+      <div className="rise mt-5" style={{ ["--i" as string]: 2 }}>
         <PetTabs history={history} upcoming={upcoming} upcomingCount={pet.deceased ? 0 : upcomingCount} />
       </div>
     </main>

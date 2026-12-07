@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import { listOpenReminders } from "@/server/services/reminders";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
 import { ReminderInbox, type ReminderGroup } from "@/components/reminders/reminder-inbox";
 import type { ReminderRowData } from "@/components/reminders/reminder-row";
 import { NewReminderDialog } from "@/components/reminders/new-reminder-dialog";
@@ -63,6 +64,7 @@ export default async function RemindersPage() {
     <>
       <PageHeader
         title="Recordatorios"
+        titleMuted={rows.length > 0 ? <><span className="tnum">{rows.length}</span><span className="sr-only"> pendientes</span></> : undefined}
         description={
           rows.length === 0
             ? "No hay nada pendiente."
@@ -74,12 +76,14 @@ export default async function RemindersPage() {
       />
 
       {rows.length === 0 ? (
-        <EmptyState
-          illustration={ILLUSTRATIONS.emptyReminders}
-          title="Todo al día"
-          description="No hay recordatorios pendientes. Cuando registres una vacuna, el próximo aviso se agenda solo."
-          className="py-16"
-        />
+        <Card>
+          <EmptyState
+            illustration={ILLUSTRATIONS.emptyReminders}
+            title="Todo al día"
+            description="No hay recordatorios pendientes. Cuando registres una vacuna, el próximo aviso se agenda solo."
+            className="py-16"
+          />
+        </Card>
       ) : (
         <ReminderInbox groups={groups} today={todayInput} />
       )}

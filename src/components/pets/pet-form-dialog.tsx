@@ -143,7 +143,7 @@ export function EditPetButton({ pet }: { pet: PetFormValues }) {
       pet={pet}
       trigger={
         <Button variant="secondary" size="sm">
-          <Pencil className="size-3.5" aria-hidden /> Editar
+          <Pencil className="size-3.5" aria-hidden strokeWidth={1.75} /> Editar
         </Button>
       }
     />
@@ -169,18 +169,18 @@ export function PetActionsMenu({
       <DropdownMenu>
         <DropdownTrigger asChild>
           <Button variant="secondary" size="icon" aria-label="Más acciones" className="size-11">
-            <MoreHorizontal className="size-[18px]" aria-hidden />
+            <MoreHorizontal className="size-[18px]" aria-hidden strokeWidth={1.75} />
           </Button>
         </DropdownTrigger>
         <DropdownContent>
           <DropdownItem onSelect={() => setEdit(true)}>
-            <Pencil aria-hidden /> Editar ficha
+            <Pencil aria-hidden strokeWidth={1.75} /> Editar ficha
           </DropdownItem>
           {canDelete && (
             <>
               <DropdownSeparator />
               <DropdownItem danger onSelect={() => setDel(true)}>
-                <Trash2 aria-hidden /> Eliminar
+                <Trash2 aria-hidden strokeWidth={1.75} /> Eliminar
               </DropdownItem>
             </>
           )}

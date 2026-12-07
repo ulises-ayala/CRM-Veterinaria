@@ -44,8 +44,8 @@ export function AgendaSettingsForm({ hours: initial, noticeLeadHours }: { hours:
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-12">
-      <Section title="Horario de atención" description="Define las horas de la agenda y los horarios que se sugieren al agendar. Igual se puede agendar fuera de horario como sobreturno.">
+    <form onSubmit={onSubmit} className="space-y-3">
+      <Section className="glass rounded-card p-5 sm:p-6" title="Horario de atención" description="Define las horas de la agenda y los horarios que se sugieren al agendar. Igual se puede agendar fuera de horario como sobreturno.">
         <ul className="-mx-3 divide-y divide-line">
           {WEEKDAY_ORDER.map((wd) => {
             const d = hours[wd];
@@ -74,16 +74,18 @@ export function AgendaSettingsForm({ hours: initial, noticeLeadHours }: { hours:
         </ul>
       </Section>
 
-      <Section title="Aviso automático de turnos" description="Un email al dueño con links para confirmar o cancelar. Se manda una sola vez por turno.">
+      <Section className="glass rounded-card p-5 sm:p-6" title="Aviso automático de turnos" description="Un email al dueño con links para confirmar o cancelar. Se manda una sola vez por turno.">
         <Field label="¿Cuánto antes avisamos?" htmlFor="ag-lead" hint="El aviso sale en la primera corrida del job de avisos dentro de ese margen. Para anticipaciones cortas conviene que el job corra cada hora.">
-          <Select id="ag-lead" value={lead} onChange={(e) => setLead(e.target.value)} className="max-w-xs">
-            {NOTICE_LEAD_OPTIONS.map((h) => <option key={h} value={h}>{leadLabel(h)}</option>)}
-          </Select>
+          <div className="max-w-xs">
+            <Select id="ag-lead" value={lead} onChange={(e) => setLead(e.target.value)}>
+              {NOTICE_LEAD_OPTIONS.map((h) => <option key={h} value={h}>{leadLabel(h)}</option>)}
+            </Select>
+          </div>
         </Field>
       </Section>
 
       {error && <p role="alert" className={cn("rounded-control bg-danger-soft px-3.5 py-2.5 text-sm text-danger-ink")}>{error}</p>}
-      <div className="flex justify-end">
+      <div className="flex justify-end pt-2">
         <Button type="submit" size="lg" loading={pending} disabled={invalid}>Guardar cambios</Button>
       </div>
     </form>

@@ -1,7 +1,7 @@
 import { LogOut, PawPrint } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-/** Marca de la clínica, protagonista del portal: logo + nombre arriba. */
+/** Marca de la clínica, protagonista del portal: logo + nombre arriba, en una píldora de vidrio. */
 export function ClinicHeader({
   name,
   logoUrl,
@@ -13,23 +13,25 @@ export function ClinicHeader({
   logout?: () => Promise<void>;
 }) {
   return (
-    <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-5 pb-3 pt-5 sm:pt-8">
-      {logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt="" width={44} height={44} className="size-11 shrink-0 rounded-xl object-cover" />
-      ) : (
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-night text-brand">
-          <PawPrint className="size-[22px]" strokeWidth={2.1} aria-hidden />
-        </span>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-[17px] font-semibold leading-tight tracking-[-0.015em]">{name}</p>
-        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Portal de mascotas</p>
+    <header className="mx-auto flex w-full max-w-2xl items-center gap-2 px-3 pb-2 pt-3 sm:px-5 sm:pt-6">
+      <div className="glass-strong flex min-w-0 flex-1 items-center gap-3 rounded-full p-1.5 pr-4">
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt="" width={44} height={44} className="size-11 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg">
+            <PawPrint className="size-5" strokeWidth={1.75} aria-hidden />
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[16px] font-semibold leading-tight tracking-[-0.01em]">{name}</p>
+          <p className="text-[12.5px] leading-tight text-ink-2">Portal de mascotas</p>
+        </div>
       </div>
       {logout && (
         <form action={logout}>
-          <Button type="submit" variant="ghost" size="sm" aria-label="Salir del portal">
-            <LogOut className="size-4" aria-hidden /> Salir
+          <Button type="submit" variant="secondary" aria-label="Salir del portal" className="h-14 gap-1.5 px-4 sm:px-5">
+            <LogOut className="size-4" strokeWidth={1.75} aria-hidden /> Salir
           </Button>
         </form>
       )}

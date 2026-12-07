@@ -8,7 +8,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore, type RefObject 
  * "reduced" (prefers-reduced-motion: reduce) NO significa "sin animación": significa sin movimiento grande.
  * En modo reduced se mantienen fundidos de opacidad, ciclos de contenido (palabras que rotan, pasos de la
  * historia, mensajes que aparecen), rellenos de progreso, cambios de color/estado y escritura.
- * Se eliminan desplazamientos grandes (> ~8px), escalas, parallax y barridos de blur.
+ * Se eliminan desplazamientos grandes (> ~8px), escalas, parallax y barridos de blur, y las entradas
+ * al hacer scroll: el contenido ya está en su lugar.
  */
 export type MotionPreference = "full" | "reduced";
 

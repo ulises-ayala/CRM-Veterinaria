@@ -63,14 +63,14 @@ export function ReminderInbox({ groups, today }: { groups: ReminderGroup[]; toda
 
   return (
     <>
-      <div className="space-y-10">
+      <div className="space-y-3 sm:space-y-4">
         {groups.map((g, gi) => {
           const pendings = g.rows.filter((r) => r.status === "PENDING");
           const allOn = pendings.length > 0 && pendings.every((r) => selected.has(r.id));
           return (
             <Section
               key={g.key}
-              className="rise"
+              className="glass rise rounded-card px-5 pb-3 pt-5 sm:px-6 sm:pt-6"
               description={g.hint}
               title={
                 <span className="flex items-center gap-2.5">
@@ -101,17 +101,17 @@ export function ReminderInbox({ groups, today }: { groups: ReminderGroup[]; toda
         <div
           role="region"
           aria-label="Acciones sobre la selección"
-          className="night-scope rise fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-card bg-night px-4 py-3 text-night-fg shadow-pop"
+          className="night-scope rise fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-2 rounded-full bg-night py-2 pl-5 pr-2 text-night-fg shadow-pop"
         >
           <p className="flex-1 text-sm font-medium" aria-live="polite">
             <span className="tnum text-xl font-semibold tracking-[-0.015em]">{selected.size}</span>{" "}
             {selected.size === 1 ? "seleccionado" : "seleccionados"}
           </p>
-          <Button size="sm" variant="ghost" className="text-night-fg-2 hover:bg-night-2 hover:text-night-fg" onClick={() => setSelected(new Set())}>
-            <X className="size-3.5" aria-hidden /> Limpiar
+          <Button size="md" variant="ghost" className="text-night-fg-2 hover:bg-night-2 hover:text-night-fg max-sm:px-3" onClick={() => setSelected(new Set())}>
+            <X className="size-4" strokeWidth={1.75} aria-hidden /> Limpiar
           </Button>
-          <Button size="sm" loading={pending} onClick={markSelected}>
-            <BellRing className="size-3.5" aria-hidden /> Marcar como avisados
+          <Button size="md" variant="secondary" loading={pending} onClick={markSelected}>
+            <BellRing className="size-4" strokeWidth={1.75} aria-hidden /> Marcar como avisados
           </Button>
         </div>
       )}

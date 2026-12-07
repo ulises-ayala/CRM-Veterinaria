@@ -16,6 +16,9 @@ const eslintConfig = [
       "node_modules/**",
       ".next/**",
       ".next-e2e/**",
+      ".next-*/**",
+      // Worktrees de otras sesiones (cada una con su propio build y node_modules)
+      ".claude/**",
       "test-results/**",
       "playwright-report/**",
       "out/**",

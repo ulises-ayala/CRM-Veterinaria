@@ -20,8 +20,8 @@ export function SaleReceipt({ clinic, sale }: { clinic: Clinic; sale: SaleDetail
   return (
     <>
       <Letterhead clinic={clinic} title={`${SALE_SOURCE_LABEL[sale.source as SaleSource] === "Mostrador" ? "Comprobante de venta" : SALE_SOURCE_LABEL[sale.source as SaleSource]} ${formatSaleNumber(sale.number)}`} issued={when} />
-      <p className="mt-3 inline-block rounded border border-ink/40 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.1em]">Comprobante no fiscal</p>
-      {voided && <p className="mt-3 text-[15px] font-bold uppercase tracking-[0.1em] text-danger-ink">Anulado{sale.voidedAt ? ` el ${formatDateTime(sale.voidedAt, tz)}` : ""}</p>}
+      <p className="mt-3 inline-block rounded border border-ink/40 px-2 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.1em]">Comprobante no fiscal</p>
+      {voided && <p className="mt-3 text-[15px] font-semibold uppercase tracking-[0.1em] text-danger-ink">Anulado{sale.voidedAt ? ` el ${formatDateTime(sale.voidedAt, tz)}` : ""}</p>}
 
       <PrintHeading>Datos</PrintHeading>
       <Facts
@@ -35,7 +35,7 @@ export function SaleReceipt({ clinic, sale }: { clinic: Clinic; sale: SaleDetail
       <PrintHeading>Detalle</PrintHeading>
       <table className="w-full text-left text-[12.5px]">
         <thead>
-          <tr className="border-b border-ink/40 text-[10.5px] uppercase tracking-[0.08em] text-ink-3">
+          <tr className="border-b border-ink/40 text-[11.5px] uppercase tracking-[0.08em] text-ink-3">
             <th className="py-1.5 pr-2 font-semibold">Descripción</th>
             <th className="px-2 py-1.5 text-right font-semibold">Cant.</th>
             <th className="px-2 py-1.5 text-right font-semibold">Precio</th>
@@ -61,15 +61,15 @@ export function SaleReceipt({ clinic, sale }: { clinic: Clinic; sale: SaleDetail
             <div className="flex justify-between"><dt className="text-ink-3">Descuento{sale.discountPct ? ` ${sale.discountPct}%` : ""}</dt><dd className="tnum">-{formatARS(sale.discountCents)}</dd></div>
           </>
         )}
-        <div className="flex justify-between border-t border-ink/70 pt-1.5 text-[15px] font-bold"><dt>Total</dt><dd className="tnum">{formatARS(sale.totalCents)}</dd></div>
+        <div className="flex justify-between border-t border-ink/70 pt-1.5 text-[15px] font-semibold"><dt>Total</dt><dd className="tnum">{formatARS(sale.totalCents)}</dd></div>
         {!voided && [...byMethod.entries()].map(([m, c]) => (
           <div key={m} className="flex justify-between"><dt className="text-ink-3">Pagó con {(PAYMENT_METHOD_LABEL[m as PaymentMethod] ?? m).toLowerCase()}</dt><dd className="tnum">{formatARS(c)}</dd></div>
         ))}
-        {!voided && sale.balanceCents > 0 && <div className="flex justify-between font-bold"><dt>Saldo a cuenta</dt><dd className="tnum">{formatARS(sale.balanceCents)}</dd></div>}
+        {!voided && sale.balanceCents > 0 && <div className="flex justify-between font-semibold"><dt>Saldo a cuenta</dt><dd className="tnum">{formatARS(sale.balanceCents)}</dd></div>}
       </dl>
 
       {sale.note && <p className="mt-6 text-[12px] text-ink-2"><span className="font-semibold">Nota:</span> {sale.note}</p>}
-      <p className="mt-10 border-t border-line pt-3 text-center text-[11px] text-ink-3">Documento no válido como factura. Gracias por elegir {clinic.name}.</p>
+      <p className="mt-10 border-t border-line pt-3 text-center text-[12px] text-ink-3">Documento no válido como factura. Gracias por elegir {clinic.name}.</p>
     </>
   );
 }

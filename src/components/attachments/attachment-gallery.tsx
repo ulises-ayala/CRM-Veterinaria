@@ -54,7 +54,7 @@ export function AttachmentGallery({ items, canDelete, highlight }: { items: Atta
                 type="button"
                 onClick={() => setLightbox(i)}
                 aria-label={`Ver imagen ${img.fileName}`}
-                className="block size-[84px] overflow-hidden rounded-[10px] border border-line bg-sunken transition-[transform,border-color] duration-150 hover:border-line-strong active:scale-[0.97] sm:size-[92px]"
+                className="block size-[84px] overflow-hidden rounded-control border border-edge bg-sunken transition-[transform,border-color] duration-150 hover:border-line-strong active:scale-[0.97] sm:size-[92px]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url(img.id, true)} alt={img.fileName} loading="lazy" className="size-full object-cover" />
@@ -68,7 +68,7 @@ export function AttachmentGallery({ items, canDelete, highlight }: { items: Atta
       {others.map((a) => (
         <div key={a.id} className="group/att relative">
           {a.kind === "AUDIO" ? (
-            <div className="rounded-control border border-line bg-surface p-2.5">
+            <div className="rounded-control border border-edge bg-white/70 p-2.5">
               <p className="mb-1.5 flex items-center gap-2 truncate text-[13px] font-medium text-ink-2">
                 <FileIcon kind={a.kind} fileName={a.fileName} className="size-4 shrink-0 text-ink-3" />
                 <span className="truncate"><Highlight text={a.fileName} term={highlight} /></span>
@@ -79,7 +79,7 @@ export function AttachmentGallery({ items, canDelete, highlight }: { items: Atta
           ) : a.kind === "VIDEO" ? (
             <div className="max-w-md overflow-hidden rounded-control border border-line bg-night">
               <video controls preload="metadata" src={url(a.id)} className="aspect-video w-full bg-black" />
-              <p className="flex items-center gap-2 truncate bg-surface px-3 py-2 text-[13px] font-medium text-ink-2">
+              <p className="flex items-center gap-2 truncate bg-surface-solid px-3 py-2 text-[13px] font-medium text-ink-2">
                 <FileIcon kind={a.kind} fileName={a.fileName} className="size-4 shrink-0 text-ink-3" />
                 <span className="truncate"><Highlight text={a.fileName} term={highlight} /></span>
                 <span className="tnum shrink-0 font-normal text-ink-3">{a.sizeLabel}</span>
@@ -90,7 +90,7 @@ export function AttachmentGallery({ items, canDelete, highlight }: { items: Atta
               href={url(a.id)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-2.5 rounded-control border border-line bg-surface py-2 pl-3 pr-4 text-sm transition-[border-color,background-color,transform] duration-150 hover:border-line-strong hover:bg-sunken active:scale-[0.985]"
+              className="inline-flex max-w-full items-center gap-2.5 rounded-control border border-edge bg-white/70 py-2 pl-3 pr-4 text-sm transition-[border-color,background-color,transform] duration-150 hover:bg-white active:scale-[0.985]"
             >
               <FileIcon kind={a.kind} fileName={a.fileName} className="size-[18px] shrink-0 text-brand-700" />
               <span className="min-w-0 truncate font-medium"><Highlight text={a.fileName} term={highlight} /></span>
@@ -124,13 +124,13 @@ function DeleteChip({ name, onClick, className }: { name: string; onClick: () =>
       onClick={onClick}
       aria-label={`Eliminar ${name}`}
       className={cn(
-        "absolute -right-1.5 -top-1.5 grid size-7 place-items-center rounded-full border border-line bg-surface text-ink-3 shadow-pop transition-[opacity,color,transform] duration-150",
+        "absolute -right-1.5 -top-1.5 grid size-7 place-items-center rounded-full glass-pop text-ink-3 shadow-pop transition-[opacity,color,transform] duration-150",
         "hover:text-danger-ink focus-visible:opacity-100 active:scale-95",
         "opacity-0 group-hover/img:opacity-100 group-hover/att:opacity-100 [@media(hover:none)]:opacity-100",
         className,
       )}
     >
-      <Trash2 className="size-3.5" aria-hidden />
+      <Trash2 className="size-3.5" aria-hidden strokeWidth={1.75} />
     </button>
   );
 }
@@ -175,16 +175,16 @@ function Lightbox({
             <div className="flex items-center gap-1.5">
               {cur && (
                 <a href={url(cur.id)} download={cur.fileName} aria-label="Descargar" className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-white/10">
-                  <Download className="size-[18px]" aria-hidden />
+                  <Download className="size-[18px]" aria-hidden strokeWidth={1.75} />
                 </a>
               )}
               {cur && canDelete && (
                 <button type="button" aria-label="Eliminar imagen" onClick={() => onDelete(cur)} className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-white/10">
-                  <Trash2 className="size-[18px]" aria-hidden />
+                  <Trash2 className="size-[18px]" aria-hidden strokeWidth={1.75} />
                 </button>
               )}
               <RadixDialog.Close aria-label="Cerrar" className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-white/10">
-                <X className="size-5" />
+                <X className="size-5" strokeWidth={1.75} />
               </RadixDialog.Close>
             </div>
           </div>
@@ -196,10 +196,10 @@ function Lightbox({
             {images.length > 1 && (
               <>
                 <button type="button" onClick={() => go(-1)} aria-label="Imagen anterior" className="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-night-fg transition-[background-color,transform] hover:bg-white/20 active:scale-95">
-                  <ChevronLeft className="size-5" />
+                  <ChevronLeft className="size-5" strokeWidth={1.75} />
                 </button>
                 <button type="button" onClick={() => go(1)} aria-label="Imagen siguiente" className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-night-fg transition-[background-color,transform] hover:bg-white/20 active:scale-95">
-                  <ChevronRight className="size-5" />
+                  <ChevronRight className="size-5" strokeWidth={1.75} />
                 </button>
               </>
             )}

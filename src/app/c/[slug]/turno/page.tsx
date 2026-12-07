@@ -23,7 +23,7 @@ export default async function AppointmentLinkPage({ params, searchParams }: { pa
 
   return (
     <main className="rise mx-auto max-w-md py-12 sm:py-16">
-      <div className="rounded-card border border-line bg-surface p-6 sm:p-8">
+      <div className="rounded-card glass p-6 sm:p-8">
         {info.state === "ok" && !closed ? (
           <>
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{clinic.name}</p>

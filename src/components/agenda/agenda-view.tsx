@@ -128,9 +128,9 @@ export function AgendaView(p: Props) {
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[36px] leading-[1] sm:text-5xl">Agenda</h1>
+          <h1 className="text-[40px] leading-[1.02] sm:text-[52px]">Agenda</h1>
           <p className="mt-3 text-[15px] text-ink-2">
             {stats.total === 0
               ? p.view !== "week" ? "No hay turnos para este día." : "No hay turnos en esta semana."
@@ -139,69 +139,72 @@ export function AgendaView(p: Props) {
           </p>
         </div>
         <Button size="lg" onClick={() => newAt(defaultDate, "")}>
-          <Plus className="size-4" aria-hidden /> Nuevo turno
+          <Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo turno
         </Button>
       </header>
 
-      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-3 border-y border-line py-3">
-        <div className="order-1 flex items-center gap-1.5">
-          <Link href={q(p.view, p.prev)} aria-label={p.view !== "week" ? "Día anterior" : "Semana anterior"} scroll={false} className={buttonClass("ghost", "icon")}>
-            <ChevronLeft className="size-[18px]" />
-          </Link>
-          <Link href={q(p.view, p.next)} aria-label={p.view !== "week" ? "Día siguiente" : "Semana siguiente"} scroll={false} className={buttonClass("ghost", "icon")}>
-            <ChevronRight className="size-[18px]" />
-          </Link>
-          <Link href={q(p.view, p.today)} scroll={false} className={buttonClass("secondary", "sm")} aria-disabled={p.focus === p.today && p.view !== "week"}>
-            Hoy
-          </Link>
-        </div>
-        <h2 className="order-3 min-w-0 flex-1 basis-full font-display text-[24px] leading-tight first-letter:uppercase sm:order-2 sm:basis-48" aria-live="polite">{p.rangeLabel}</h2>
-        <label className="sr-only" htmlFor="ag-goto">Ir a una fecha</label>
-        <input
-          id="ag-goto"
-          type="date"
-          value={p.focus}
-          onChange={(e) => e.target.value && router.push(q(p.view, e.target.value), { scroll: false })}
-          className="tnum order-3 hidden h-9 rounded-control border border-line-strong bg-surface px-3 text-sm transition-[border-color,box-shadow] duration-150 hover:border-ink-3/50 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30 sm:block"
-        />
-        <Segmented
-          className="order-2 ml-auto sm:order-4 sm:ml-0"
-          label="Vista"
-          value={p.view}
-          onChange={(v) => router.push(q(v, p.focus), { scroll: false })}
-          options={[
-            { value: "day", label: "Día" },
-            { value: "week", label: "Semana" },
-            { value: "list", label: "Lista" },
-          ]}
-        />
-      </div>
-
-      <div className="-mt-2 mb-5 flex flex-wrap items-center gap-x-4 gap-y-2.5" role="group" aria-label="Filtros de la agenda">
-        <div className="flex items-center gap-2">
-          <label htmlFor="ag-prof" className="text-[13px] font-medium text-ink-2">Profesional</label>
-          <div className="w-52 max-sm:w-40">
-            <Select id="ag-prof" value={p.prof} onChange={(e) => router.push(q(p.view, p.focus, { prof: e.target.value }), { scroll: false })} className="h-9 text-sm">
-              <option value="">Todos</option>
-              {p.professionals.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              <option value="none">Sin asignar</option>
-            </Select>
+      {/* Barra de navegación y filtros: un panel de vidrio */}
+      <div className="glass mb-3 rounded-card sm:mb-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 p-3 sm:px-4">
+          <div className="order-1 flex items-center gap-1.5">
+            <Link href={q(p.view, p.prev)} aria-label={p.view !== "week" ? "Día anterior" : "Semana anterior"} scroll={false} className={buttonClass("secondary", "icon")}>
+              <ChevronLeft className="size-[18px]" strokeWidth={1.75} />
+            </Link>
+            <Link href={q(p.view, p.next)} aria-label={p.view !== "week" ? "Día siguiente" : "Semana siguiente"} scroll={false} className={buttonClass("secondary", "icon")}>
+              <ChevronRight className="size-[18px]" strokeWidth={1.75} />
+            </Link>
+            <Link href={q(p.view, p.today)} scroll={false} className={buttonClass("secondary", "md", "px-4")} aria-disabled={p.focus === p.today && p.view !== "week"}>
+              Hoy
+            </Link>
           </div>
+          <h2 className="order-3 min-w-0 flex-1 basis-full px-1 font-display text-[24px] leading-tight first-letter:uppercase sm:order-2 sm:basis-48 sm:px-0" aria-live="polite">{p.rangeLabel}</h2>
+          <label className="sr-only" htmlFor="ag-goto">Ir a una fecha</label>
+          <input
+            id="ag-goto"
+            type="date"
+            value={p.focus}
+            onChange={(e) => e.target.value && router.push(q(p.view, e.target.value), { scroll: false })}
+            className="tnum order-3 hidden h-10 rounded-full border border-line-strong bg-field px-4 text-sm transition-[border-color,box-shadow] duration-150 hover:border-ink-3/50 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30 sm:block"
+          />
+          <Segmented
+            className="order-2 ml-auto sm:order-4 sm:ml-0"
+            label="Vista"
+            value={p.view}
+            onChange={(v) => router.push(q(v, p.focus), { scroll: false })}
+            options={[
+              { value: "day", label: "Día" },
+              { value: "week", label: "Semana" },
+              { value: "list", label: "Lista" },
+            ]}
+          />
         </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="ag-area" className="text-[13px] font-medium text-ink-2">Área</label>
-          <div className="w-52 max-sm:w-40">
-            <Select id="ag-area" value={p.area} onChange={(e) => router.push(q(p.view, p.focus, { area: e.target.value }), { scroll: false })} className="h-9 text-sm">
-              <option value="">Todas</option>
-              {SERVICE_AREAS.map((a) => <option key={a} value={a}>{SERVICE_AREA_LABEL[a as ServiceArea]}</option>)}
-            </Select>
+  
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-line px-3 py-2.5 sm:px-4" role="group" aria-label="Filtros de la agenda">
+          <div className="flex items-center gap-2">
+            <label htmlFor="ag-prof" className="text-[13px] font-medium text-ink-2">Profesional</label>
+            <div className="w-52 max-sm:w-40">
+              <Select id="ag-prof" value={p.prof} onChange={(e) => router.push(q(p.view, p.focus, { prof: e.target.value }), { scroll: false })} className="h-9 text-sm max-sm:h-10">
+                <option value="">Todos</option>
+                {p.professionals.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                <option value="none">Sin asignar</option>
+              </Select>
+            </div>
           </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="ag-area" className="text-[13px] font-medium text-ink-2">Área</label>
+            <div className="w-52 max-sm:w-40">
+              <Select id="ag-area" value={p.area} onChange={(e) => router.push(q(p.view, p.focus, { area: e.target.value }), { scroll: false })} className="h-9 text-sm max-sm:h-10">
+                <option value="">Todas</option>
+                {SERVICE_AREAS.map((a) => <option key={a} value={a}>{SERVICE_AREA_LABEL[a as ServiceArea]}</option>)}
+              </Select>
+            </div>
+          </div>
+          {filtered && (
+            <Link href={q(p.view, p.focus, { prof: "", area: "" })} scroll={false} className="text-[13px] font-medium text-brand-800 underline-offset-4 hover:underline">
+              Quitar filtros
+            </Link>
+          )}
         </div>
-        {filtered && (
-          <Link href={q(p.view, p.focus, { prof: "", area: "" })} scroll={false} className="text-[13px] font-medium text-brand-700 underline-offset-4 hover:underline">
-            Quitar filtros
-          </Link>
-        )}
       </div>
 
       {p.view === "day" ? (
@@ -220,7 +223,7 @@ export function AgendaView(p: Props) {
           />
         </div>
       ) : p.view === "list" ? (
-        <div className="rise">
+        <div className="glass rise overflow-hidden rounded-card [&>ul]:border-t-0">
           <DayList
             appointments={p.appointments}
             isToday={p.focus === p.today}
@@ -246,17 +249,19 @@ export function AgendaView(p: Props) {
               onCreateAt={(d, t) => newAt(d, t)}
             />
           </div>
-          <div className="space-y-5 md:hidden">
+          <div className="space-y-3 md:hidden">
             {p.appointments.length === 0 && (
-              <EmptyState illustration={ILLUSTRATIONS.emptyAgenda} title="Semana libre" description="No hay turnos esta semana. Agendá el primero." action={<Button onClick={() => newAt(defaultDate, "")}><Plus className="size-4" aria-hidden /> Nuevo turno</Button>} />
+              <div className="glass rounded-card">
+                <EmptyState illustration={ILLUSTRATIONS.emptyAgenda} title="Semana libre" description="No hay turnos esta semana. Agendá el primero." action={<Button onClick={() => newAt(defaultDate, "")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo turno</Button>} />
+              </div>
             )}
             {p.days.map((d) => {
               const items = p.appointments.filter((a) => a.date === d.key);
               if (items.length === 0 && p.appointments.length === 0) return null;
               if (items.length === 0 && new Date(`${d.key}T12:00:00Z`).getUTCDay() === 0) return null;
               return (
-                <section key={d.key} aria-labelledby={`d-${d.key}`}>
-                  <div className="mb-2 flex items-center gap-2.5">
+                <section key={d.key} aria-labelledby={`d-${d.key}`} className="glass overflow-hidden rounded-card">
+                  <div className="flex items-center gap-2.5 px-4 py-3">
                     <h3 id={`d-${d.key}`} className="text-[17px] first-letter:uppercase">{d.long}</h3>
                     {d.isToday && <span className="rounded-full bg-night px-2 py-0.5 text-[11px] font-semibold text-night-fg">Hoy</span>}
                     <span className="tnum text-[13px] text-ink-3">{items.length}</span>

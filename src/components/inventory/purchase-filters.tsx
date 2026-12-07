@@ -9,7 +9,7 @@ import type { PeriodPreset } from "@/lib/periods";
 export function PurchaseFilters({ preset, from, to, today, supplierId, debt, suppliers }: { preset: PeriodPreset; from: string; to: string; today: string; supplierId: string; debt: boolean; suppliers: { id: string; name: string }[] }) {
   const { update, pending } = useUrlFilters();
   return (
-    <div className="mb-7 space-y-3" aria-busy={pending}>
+    <div className="mb-6 space-y-3" aria-busy={pending}>
       <PeriodBar preset={preset} from={from} to={to} today={today} pending={pending} />
       <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_240px_auto]">
         <SearchInput placeholder="Buscar por factura, proveedor o producto…" />

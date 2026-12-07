@@ -33,6 +33,8 @@ export interface AreaChartProps {
   callout?: { index: number; label: string } | null;
   tooltipWidth?: number;
   tooltipHeight?: number;
+  /** `night`: píldora de tinta con texto claro (DESIGN.md §7). `glass` (por defecto): vidrio casi opaco. */
+  tooltipTone?: "glass" | "night";
   className?: string;
 }
 
@@ -61,6 +63,7 @@ export function AreaChart({
   callout,
   tooltipWidth = 176,
   tooltipHeight = 88,
+  tooltipTone = "glass",
   className,
 }: AreaChartProps) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>();
@@ -189,7 +192,7 @@ export function AreaChart({
               d={geo.line}
               fill="none"
               stroke="var(--brand)"
-              strokeWidth={2.5}
+              strokeWidth={2}
               strokeLinecap="round"
               strokeLinejoin="round"
               initial={reduce ? { opacity: 0 } : { pathLength: 0, opacity: 0 }}
@@ -208,7 +211,7 @@ export function AreaChart({
                   cx={p.x}
                   cy={p.y}
                   r={active === i ? 5 : 3.5}
-                  fill="var(--surface)"
+                  fill="var(--surface-solid)"
                   stroke="var(--brand)"
                   strokeWidth={2}
                   initial={{ opacity: 0 }}
@@ -222,7 +225,7 @@ export function AreaChart({
           {markers === "all" && n >= 1 && (
             <motion.g initial={{ opacity: 0 }} animate={{ opacity: show ? 1 : 0 }} transition={fade(reduce ? 0 : 0.9)}>
               <circle cx={geo.pts[n - 1].x} cy={geo.pts[n - 1].y} r={10} fill="var(--brand)" fillOpacity={0.16} />
-              <circle cx={geo.pts[n - 1].x} cy={geo.pts[n - 1].y} r={5} fill="var(--brand)" stroke="var(--surface)" strokeWidth={2} />
+              <circle cx={geo.pts[n - 1].x} cy={geo.pts[n - 1].y} r={5} fill="var(--brand)" stroke="var(--surface-solid)" strokeWidth={2} />
             </motion.g>
           )}
 
@@ -230,7 +233,7 @@ export function AreaChart({
           {cur && (
             <g>
               <circle cx={cur.x} cy={cur.y} r={9} fill="var(--brand)" fillOpacity={0.18} />
-              <circle cx={cur.x} cy={cur.y} r={5} fill="var(--brand)" stroke="var(--surface)" strokeWidth={2} />
+              <circle cx={cur.x} cy={cur.y} r={5} fill="var(--brand)" stroke="var(--surface-solid)" strokeWidth={2} />
             </g>
           )}
 
@@ -243,7 +246,10 @@ export function AreaChart({
       {ready && cur && active !== null && (
         <div
           aria-hidden
-          className="pointer-events-none absolute z-10 rounded-control border border-line bg-surface px-3 py-2.5 shadow-pop"
+          className={cn(
+            "pointer-events-none absolute z-10 px-3 py-2.5 shadow-pop",
+            tooltipTone === "night" ? "night-scope rounded-[16px] bg-night text-night-fg" : "rounded-control glass-pop",
+          )}
           style={{
             width: tooltipWidth,
             left: Math.min(Math.max(cur.x - tooltipWidth / 2, 0), Math.max(width - tooltipWidth, 0)),
@@ -266,7 +272,7 @@ export function AreaChart({
 }
 
 function Callout({ x, y, label, min, max, show, reduce, dot }: { x: number; y: number; label: string; min: number; max: number; show: boolean; reduce: boolean; dot: boolean }) {
-  const w = label.length * 6.8 + 16;
+  const w = label.length * 6.8 + 20;
   const left = Math.min(Math.max(x - w / 2, min), max - w);
   const top = Math.max(y - 38, 0);
   return (
@@ -274,10 +280,10 @@ function Callout({ x, y, label, min, max, show, reduce, dot }: { x: number; y: n
       {dot && (
         <>
           <circle cx={x} cy={y} r={9} fill="var(--brand)" fillOpacity={0.16} />
-          <circle cx={x} cy={y} r={4.5} fill="var(--brand)" stroke="var(--surface)" strokeWidth={2} />
+          <circle cx={x} cy={y} r={4.5} fill="var(--brand)" stroke="var(--surface-solid)" strokeWidth={2} />
         </>
       )}
-      <rect x={left} y={top} width={w} height={24} rx={7} fill="var(--night)" />
+      <rect x={left} y={top} width={w} height={24} rx={12} fill="var(--night)" />
       <text x={left + w / 2} y={top + 16} textAnchor="middle" className="tnum text-[12px] font-semibold" fill="var(--night-fg)">
         {label}
       </text>

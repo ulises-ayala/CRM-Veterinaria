@@ -84,7 +84,7 @@ export function Certificate({
         <div className="-mx-1 overflow-x-auto px-1 print:mx-0 print:overflow-visible print:px-0">
         <table className="w-full min-w-[520px] border-collapse text-left print:min-w-0">
           <thead>
-            <tr className="border-b border-ink/70 text-[11px] uppercase tracking-[0.06em] text-ink-3">
+            <tr className="border-b border-ink/70 text-[11.5px] uppercase tracking-[0.06em] text-ink-3">
               <th className="py-1.5 pr-3 font-semibold">Fecha</th>
               <th className="py-1.5 pr-3 font-semibold">{vaccine ? "Vacuna" : "Producto"}</th>
               <th className="py-1.5 pr-3 font-semibold">Lote</th>
@@ -108,7 +108,7 @@ export function Certificate({
       )}
 
       <SignatureBlock name={signerName} role={signerName ? "Profesional responsable" : "Firma y matrícula"} />
-      <p className="mt-8 text-[11px] leading-relaxed text-ink-3">
+      <p className="mt-8 text-[12px] leading-relaxed text-ink-3">
         Documento emitido por {clinic.name} el {formatDate(today)}. La fecha de la próxima dosis es orientativa y surge del plan sanitario de la clínica.
       </p>
     </>

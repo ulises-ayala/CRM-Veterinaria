@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PetPhoto } from "@/components/ui/pet-photo";
+import { Figure } from "@/components/charts/panel-kit";
 import { cancelOpenSaleAction } from "@/server/actions/sales";
 import { formatARS } from "@/lib/money";
 import { formatSaleNumber } from "@/lib/sales-math";
@@ -35,7 +36,7 @@ export function PendingList({ rows }: { rows: PendingRow[] }) {
   const [pending, startTransition] = React.useTransition();
   return (
     <>
-      <ul className="divide-y divide-line/70 border-y border-line">
+      <ul className="glass divide-y divide-line rounded-card px-5 sm:px-6">
         {rows.map((r) => {
           const order = r.source === "ORDER";
           return (
@@ -44,12 +45,12 @@ export function PendingList({ rows }: { rows: PendingRow[] }) {
                 {r.pet ? (
                   <PetPhoto species={r.pet.species} photoUrl={r.pet.photoUrl} size="lg" />
                 ) : (
-                  <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-sunken text-ink-2" aria-hidden><Receipt className="size-6" /></span>
+                  <span className="pill-white grid size-14 shrink-0 place-items-center rounded-full text-ink-2" aria-hidden><Receipt className="size-6" strokeWidth={1.75} /></span>
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="truncate text-[16px] font-semibold leading-tight">{[r.pet?.name, r.ownerName].filter(Boolean).join(" · ") || "Consumidor final"}</p>
-                    <Badge tone="apricot">{order ? <><Stethoscope className="size-3" aria-hidden /> Comanda</> : <><Phone className="size-3" aria-hidden /> Preventa</>}</Badge>
+                    <Badge tone="apricot">{order ? <><Stethoscope className="size-3" aria-hidden strokeWidth={1.75} /> Comanda</> : <><Phone className="size-3" aria-hidden strokeWidth={1.75} /> Preventa</>}</Badge>
                   </div>
                   <p className="mt-0.5 truncate text-[13.5px] text-ink-2">{r.summary}{r.moreCount > 0 && ` y ${r.moreCount} más`}</p>
                   <p className="mt-0.5 truncate text-[12.5px] text-ink-3">
@@ -61,9 +62,9 @@ export function PendingList({ rows }: { rows: PendingRow[] }) {
                 </div>
               </div>
               <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                <p className="tnum font-display text-[24px] font-bold leading-none tracking-[-0.02em]">{formatARS(r.totalCents)}</p>
+                <p className="display-num text-[28px]"><Figure value={formatARS(r.totalCents)} /></p>
                 <div className="flex items-center gap-1.5">
-                  <button type="button" aria-label={`Descartar ${formatSaleNumber(r.number)}`} onClick={() => setDiscard(r)} className="grid size-10 place-items-center rounded-control text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-danger-soft hover:text-danger-ink active:scale-90"><Trash2 className="size-[18px]" aria-hidden /></button>
+                  <button type="button" aria-label={`Descartar ${formatSaleNumber(r.number)}`} onClick={() => setDiscard(r)} className="pill-white grid size-10 place-items-center rounded-full text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-danger-soft hover:text-danger-ink active:scale-90"><Trash2 className="size-[18px]" aria-hidden strokeWidth={1.75} /></button>
                   <Link href={`/panel/ventas/nueva?cobrar=${r.id}`} className={buttonClass("primary", "md")}>Cobrar</Link>
                 </div>
               </div>

@@ -93,21 +93,21 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           ]}
         />
       ) : (
-        <div className="mb-7" />
+        <div className="mb-6" />
       )}
       {groups.length === 0 ? (
         <EmptyState
-          icon={<TrendingDown />}
+          icon={<TrendingDown strokeWidth={1.75} />}
           title={filtered ? "No encontramos egresos con esos filtros" : admin ? "Todavía no hay egresos en este período" : "Hoy no se registraron egresos"}
           description={filtered ? "Probá con otro período o sacá algún filtro." : "Cuando cargues el primero, lo ves acá agrupado por día, con el subtotal de cada jornada."}
           action={filtered ? undefined : <NewExpenseButton categories={allowed} suppliers={suppliers} today={todayInput} todayOnly={!admin} />}
-          className="py-16"
+          className="glass rounded-card py-16"
         />
       ) : (
         <>
           <ExpensesList groups={groups} categories={allowed} suppliers={suppliers} today={todayInput} canEdit={admin} />
           {result.truncated && (
-            <p className="mt-8 rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">Mostramos los {result.items.length} egresos más recientes de {result.count}. Acotá el período para ver el resto.</p>
+            <p className="glass mt-3 rounded-card px-5 py-4 text-sm text-ink-2">Mostramos los {result.items.length} egresos más recientes de {result.count}. Acotá el período para ver el resto.</p>
           )}
         </>
       )}

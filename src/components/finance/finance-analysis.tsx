@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Wallet } from "lucide-react";
-import { Section } from "@/components/ui/section";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Figure, Panel, noteClass } from "@/components/charts/panel-kit";
 import { DeltaChip } from "@/components/charts/delta-chip";
 import { Sparkline } from "@/components/charts/sparkline";
 import { BarFill, RevealClip } from "@/components/charts/reveal";
@@ -23,7 +23,7 @@ const RAMP = ["var(--brand-800)", "var(--brand-600)", "var(--brand)", "var(--bra
 
 /** Variación contra el período anterior: dirección + color + texto (nunca solo color). */
 function Delta({ value, versus, dark }: { value: number | null; versus: string; dark?: boolean }) {
-  const muted = dark ? "text-night-fg-2" : "text-ink-3";
+  const muted = dark ? "text-night-fg-2" : "text-ink-2";
   if (value === null) {
     return (
       <p className={cn("mt-3 text-[13px]", muted)}>
@@ -55,23 +55,18 @@ function Tile({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col justify-between rounded-card p-5 sm:p-6",
-        hero ? "night-scope bg-night text-night-fg" : "border border-line bg-surface",
-      )}
-    >
+    <div className={cn("flex flex-col justify-between rounded-card p-5 sm:p-6", hero ? "glass-accent" : "glass")}>
       <div>
-        <p className={cn("text-[13px] font-medium", hero ? "text-night-fg-2" : "text-ink-2")}>{label}</p>
+        <p className="text-[13px] font-medium text-ink-2">{label}</p>
         {children}
       </div>
-      <Sparkline values={spark} tone={hero ? "onDark" : "brand"} label={sparkLabel} className="mt-5" />
+      <Sparkline values={spark} tone={hero ? "ink" : "brand"} label={sparkLabel} className="mt-6" />
     </div>
   );
 }
 
 function BreakdownRows({ rows }: { rows: BreakdownRow[] }) {
-  if (rows.length === 0) return <p className="rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">Sin datos en este período.</p>;
+  if (rows.length === 0) return <p className={noteClass}>Sin datos en este período.</p>;
   const top = rows[0].share || 1;
   return (
     <ul className="space-y-4">
@@ -79,8 +74,8 @@ function BreakdownRows({ rows }: { rows: BreakdownRow[] }) {
         const Icon = CATEGORY_ICON[r.key as PaymentCategory];
         return (
           <li key={r.key} className="flex items-center gap-3.5">
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-control bg-sunken text-ink-2">
-              {Icon && <Icon className="size-[18px]" />}
+            <span aria-hidden className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink-2">
+              {Icon && <Icon className="size-[18px]" strokeWidth={1.75} />}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -94,9 +89,9 @@ function BreakdownRows({ rows }: { rows: BreakdownRow[] }) {
                 role="img"
                 aria-label={`${r.label}: ${share(r.share)} del total, ${countLabel(r.count)}`}
                 title={countLabel(r.count)}
-                className="mt-1.5 h-2 overflow-hidden rounded-full bg-sunken"
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken"
               >
-                <BarFill ratio={Math.max(r.share / top, 0.03)} delay={i * 0.05} className="rounded-full bg-brand-600" />
+                <BarFill ratio={Math.max(r.share / top, 0.03)} delay={i * 0.05} className="rounded-full bg-night" />
               </div>
             </div>
           </li>
@@ -107,11 +102,11 @@ function BreakdownRows({ rows }: { rows: BreakdownRow[] }) {
 }
 
 function MethodStack({ rows }: { rows: BreakdownRow[] }) {
-  if (rows.length === 0) return <p className="rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">Sin datos en este período.</p>;
+  if (rows.length === 0) return <p className={noteClass}>Sin datos en este período.</p>;
   return (
     <div>
       <RevealClip>
-        <div role="img" aria-label={`Medios de pago: ${rows.map((r) => `${r.label} ${share(r.share)}`).join(", ")}`} className="flex h-5 gap-[2px] overflow-hidden rounded-full">
+        <div role="img" aria-label={`Medios de pago: ${rows.map((r) => `${r.label} ${share(r.share)}`).join(", ")}`} className="flex h-6 gap-[3px] overflow-hidden rounded-full">
           {rows.map((r, i) => (
             <div
               key={r.key}
@@ -129,10 +124,10 @@ function MethodStack({ rows }: { rows: BreakdownRow[] }) {
           ))}
         </div>
       </RevealClip>
-      <ul className="mt-5 divide-y divide-line">
+      <ul className="mt-5 divide-y divide-line border-t border-line">
         {rows.map((r, i) => (
           <li key={r.key} className="flex items-center gap-3 py-2.5 text-sm">
-            <span aria-hidden className="size-3 shrink-0 rounded-[4px]" style={{ background: RAMP[Math.min(i, RAMP.length - 1)] }} />
+            <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: RAMP[Math.min(i, RAMP.length - 1)] }} />
             <span className="min-w-0 flex-1 truncate font-medium">{r.label}</span>
             <span className="tnum hidden text-[13px] text-ink-3 sm:inline">{countLabel(r.count)}</span>
             <span className="tnum font-semibold">{formatARS(r.amountCents)}</span>
@@ -157,12 +152,14 @@ export function FinanceAnalysis({ s }: { s: FinanceSummary }) {
 
   if (s.count === 0) {
     return (
-      <EmptyState
-        icon={<Wallet />}
-        title="Todavía no hay cobros en este período"
-        description={`No hay cobros entre ${range}. Probá con otro período o registrá el primero desde "Registrar cobro".`}
-        className="py-16"
-      />
+      <div className="glass rounded-card">
+        <EmptyState
+          icon={<Wallet strokeWidth={1.75} />}
+          title="Todavía no hay cobros en este período"
+          description={`No hay cobros entre ${range}. Probá con otro período o registrá el primero desde "Registrar cobro".`}
+          className="py-16"
+        />
+      </div>
     );
   }
 
@@ -180,44 +177,44 @@ export function FinanceAnalysis({ s }: { s: FinanceSummary }) {
   const topClient = s.topClients[0]?.amountCents || 1;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr_1fr]">
         <Tile label="Ingresos del período" hero spark={sparkIncome} sparkLabel={`Evolución de los ingresos ${gran.toLowerCase()}`}>
-          <p className="tnum mt-2 font-display text-[44px] font-bold leading-none tracking-[-0.035em] sm:text-[54px]">{formatARS(s.totalCents)}</p>
-          <Delta value={s.changePct} versus={versus} dark />
+          <p className="display-num mt-3 text-[46px] sm:text-[56px]"><Figure value={formatARS(s.totalCents)} mutedClassName="text-ink-2" /></p>
+          <Delta value={s.changePct} versus={versus} />
         </Tile>
         <Tile label="Cantidad de cobros" spark={sparkCount} sparkLabel={`Cobros ${gran.toLowerCase()}`}>
-          <p className="tnum mt-2 font-display text-[34px] font-bold leading-none tracking-[-0.03em]">{s.count.toLocaleString("es-AR")}</p>
+          <p className="display-num mt-3 text-[38px]">{s.count.toLocaleString("es-AR")}</p>
           <Delta value={s.countChangePct} versus={versus} />
         </Tile>
         <Tile label="Ticket promedio" spark={sparkAvg} sparkLabel={`Ticket promedio ${gran.toLowerCase()}`}>
-          <p className="tnum mt-2 font-display text-[34px] font-bold leading-none tracking-[-0.03em]">{formatARS(s.averageCents)}</p>
+          <p className="display-num mt-3 text-[38px]"><Figure value={formatARS(s.averageCents)} /></p>
           <Delta value={s.averageChangePct} versus={versus} />
         </Tile>
       </div>
 
-      <Section title="Ingresos en el tiempo" description={`${gran} · ${range}`}>
+      <Panel title="Ingresos en el tiempo" description={`${gran} · ${range}`}>
         <IncomeChart points={points} summary={summary} granularityLabel={gran} unit={unit} />
-      </Section>
+      </Panel>
 
-      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-2">
-        <Section title="Por categoría" description="De dónde viene la plata.">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Panel title="Por categoría" description="De dónde viene la plata.">
           <BreakdownRows rows={s.byCategory} />
-        </Section>
+        </Panel>
 
-        <Section title="Mejores clientes" description="Quiénes más gastaron en el período.">
+        <Panel title="Mejores clientes" description="Quiénes más gastaron en el período." headerClassName="mb-3">
             {s.topClients.length === 0 ? (
-              <p className="rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">Los cobros de este período no tienen un cliente asociado.</p>
+              <p className={noteClass}>Los cobros de este período no tienen un cliente asociado.</p>
             ) : (
-              <ol className="-mx-3">
+              <ol className="-mx-3 divide-y divide-line">
                 {s.topClients.map((c, i) => (
                   <li key={c.ownerId}>
-                    <Link href={`/panel/duenos/${c.ownerId}`} className="group flex items-center gap-3.5 rounded-control px-3 py-2.5 transition-colors hover:bg-sunken/70">
+                    <Link href={`/panel/duenos/${c.ownerId}`} className="group flex items-center gap-3.5 rounded-control px-3 py-3 transition-colors hover:bg-sunken">
                       <span className="relative shrink-0">
                         <span aria-hidden className="grid size-10 place-items-center rounded-full text-[13px] font-semibold" style={personTint(c.name)}>
                           {initials(c.name)}
                         </span>
-                        <span className="tnum absolute -bottom-1 -left-1 grid size-[18px] place-items-center rounded-full bg-ink text-[10.5px] font-bold text-white ring-2 ring-paper">{i + 1}</span>
+                        <span className="tnum absolute -bottom-1 -left-1 grid size-[18px] place-items-center rounded-full bg-ink text-[10.5px] font-bold text-white ring-2 ring-surface-solid">{i + 1}</span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-3">
@@ -226,7 +223,7 @@ export function FinanceAnalysis({ s }: { s: FinanceSummary }) {
                         </span>
                         <span className="mt-1.5 flex items-center gap-3">
                           <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
-                            <BarFill ratio={c.amountCents / topClient} delay={i * 0.05} className="rounded-full bg-brand" />
+                            <BarFill ratio={c.amountCents / topClient} delay={i * 0.05} className="rounded-full bg-brand-600" />
                           </span>
                           <span className="tnum w-16 shrink-0 whitespace-nowrap text-right text-[12.5px] text-ink-3">{countLabel(c.count)}</span>
                         </span>
@@ -241,12 +238,12 @@ export function FinanceAnalysis({ s }: { s: FinanceSummary }) {
                 Además, {formatARS(s.anonymousCents)} en ventas sin cliente asociado (mostrador).
               </p>
             )}
-        </Section>
+        </Panel>
       </div>
 
-      <Section title="Por medio de pago" description="Cómo te pagan.">
+      <Panel title="Por medio de pago" description="Cómo te pagan.">
         <MethodStack rows={s.byMethod} />
-      </Section>
+      </Panel>
     </div>
   );
 }

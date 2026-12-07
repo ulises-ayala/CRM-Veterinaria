@@ -28,7 +28,7 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
 
   if (!ctx) {
     return (
-      <main className="py-8 sm:py-12">
+      <main className="py-3 sm:py-6">
         <LoginCard slug={slug} clinicName={clinic.name} demo={process.env.DEMO_MODE === "true"} />
       </main>
     );
@@ -38,11 +38,22 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
   const today = todayDate(clinic.timezone);
   const hour = Number(new Intl.DateTimeFormat("es-AR", { timeZone: clinic.timezone, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   const active = pets.filter((p) => !p.deceased);
+  // Saludo en dos tonos (DESIGN.md §4): "Buenas tardes," en tinta y el nombre en gris.
+  const hello = greeting(ctx.owner.firstName, hour);
+  const comma = hello.indexOf(", ");
 
   return (
-    <main className="py-6 sm:py-8">
-      <div className="rise">
-        <h1 className="text-[48px] leading-[0.95] tracking-[-0.04em] sm:text-[60px]">{greeting(ctx.owner.firstName, hour)}</h1>
+    <main className="py-5 sm:py-8">
+      <div className="rise px-2 sm:px-0">
+        <h1 className="text-[48px] leading-[0.95] tracking-[-0.05em] sm:text-[64px]">
+          {comma > 0 ? (
+            <>
+              {hello.slice(0, comma + 1)} <span className="text-ink-2">{hello.slice(comma + 2)}</span>
+            </>
+          ) : (
+            hello
+          )}
+        </h1>
         <p className="mt-3 text-[17px] text-ink-2">
           {active.length === 0 ? "Todavía no hay mascotas en tu cuenta." : `Acá están ${plural(active.length, "mascota", "mascotas")} de tu familia.`}
         </p>
@@ -52,13 +63,13 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
 
       {pets.length === 0 ? (
         <EmptyState
-          className="mt-6 rounded-card bg-sunken"
+          className="glass mt-6 rounded-[30px]"
           illustration={ILLUSTRATIONS.portalEmpty}
           title="Aún no tenés mascotas cargadas"
           description={`Cuando ${clinic.name} las registre, las vas a ver acá con sus vacunas y turnos.`}
         />
       ) : (
-        <ul className="mt-7 grid gap-4 sm:grid-cols-2 sm:gap-5">
+        <ul className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2">
           {pets.map((p, i) => {
             const age = ageLabel(p.birthDate, today);
             const subtitle = [SPECIES_LABEL[p.species as Species], p.breed, age].filter(Boolean).join(" · ");

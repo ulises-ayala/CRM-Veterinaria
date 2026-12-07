@@ -106,10 +106,10 @@ export function TicketSheet({ ticket, onClose, canHospitalize = false }: { ticke
         </div>
 
         <div className="flex flex-wrap gap-2 border-b border-line px-6 py-3.5">
-          <Link href={`/panel/mascotas/${t.petId}`} className={buttonClass("secondary", "sm")}><ExternalLink className="size-3.5" aria-hidden /> Ver ficha</Link>
-          <Link href={`/panel/mascotas/${t.petId}?evento=1`} className={buttonClass("secondary", "sm")}><ClipboardPlus className="size-3.5" aria-hidden /> Registrar evento</Link>
-          {canHospitalize && <Link href={`/panel/internacion?nuevo=hospitalizacion&mascota=${t.petId}&ticket=${t.id}`} className={buttonClass("secondary", "sm")}><BedDouble className="size-3.5" aria-hidden /> Internar</Link>}
-          <Link href={`/panel/internacion?nuevo=guarderia&mascota=${t.petId}&ticket=${t.id}`} className={buttonClass("secondary", "sm")}><Bone className="size-3.5" aria-hidden /> Guardería</Link>
+          <Link href={`/panel/mascotas/${t.petId}`} className={buttonClass("secondary", "sm")}><ExternalLink className="size-3.5" aria-hidden strokeWidth={1.75} /> Ver ficha</Link>
+          <Link href={`/panel/mascotas/${t.petId}?evento=1`} className={buttonClass("secondary", "sm")}><ClipboardPlus className="size-3.5" aria-hidden strokeWidth={1.75} /> Registrar evento</Link>
+          {canHospitalize && <Link href={`/panel/internacion?nuevo=hospitalizacion&mascota=${t.petId}&ticket=${t.id}`} className={buttonClass("secondary", "sm")}><BedDouble className="size-3.5" aria-hidden strokeWidth={1.75} /> Internar</Link>}
+          <Link href={`/panel/internacion?nuevo=guarderia&mascota=${t.petId}&ticket=${t.id}`} className={buttonClass("secondary", "sm")}><Bone className="size-3.5" aria-hidden strokeWidth={1.75} /> Guardería</Link>
         </div>
         {(t.note || t.staffName) && (
           <dl className="grid gap-2 border-b border-line px-6 py-3.5 text-sm">
@@ -176,7 +176,7 @@ export function TicketSheet({ ticket, onClose, canHospitalize = false }: { ticke
                   placeholder="Escribí un mensaje…"
                   className="max-h-28 min-h-10 w-full resize-none rounded-control border border-line-strong bg-surface px-3.5 py-2 text-[15px] placeholder:text-ink-3 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30"
                 />
-                <Button type="submit" loading={sending} disabled={!text.trim()} aria-label="Enviar mensaje" className="shrink-0"><Send className="size-4" aria-hidden /></Button>
+                <Button type="submit" loading={sending} disabled={!text.trim()} aria-label="Enviar mensaje" className="shrink-0"><Send className="size-4" aria-hidden strokeWidth={1.75} /></Button>
               </div>
             </form>
           )}

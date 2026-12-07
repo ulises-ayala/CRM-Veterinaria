@@ -110,7 +110,7 @@ export function TransferPetDialog({
           <DialogFooter>
             <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
             <Button type="submit" loading={pending}>
-              <ArrowRightLeft className="size-4" aria-hidden /> Transferir
+              <ArrowRightLeft className="size-4" aria-hidden strokeWidth={1.75} /> Transferir
             </Button>
           </DialogFooter>
         </form>

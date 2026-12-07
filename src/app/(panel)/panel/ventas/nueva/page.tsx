@@ -50,8 +50,8 @@ export default async function NewSalePage({ searchParams }: { searchParams: Prom
   const title = preload ? "Cobrar" : presale ? "Nueva preventa" : "Nueva venta";
   return (
     <>
-      <Link href={presale ? "/panel/ventas?vista=pendientes" : "/panel/ventas"} className="mb-4 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
-        <ChevronLeft className="size-4" aria-hidden /> Ventas
+      <Link href={presale ? "/panel/ventas?vista=pendientes" : "/panel/ventas"} className="mb-3 inline-flex min-h-10 items-center gap-1 rounded-full pr-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
+        <ChevronLeft className="size-4" aria-hidden strokeWidth={1.75} /> Ventas
       </Link>
       <PageHeader title={title} description={presale ? "Armala por teléfono o en el local y dejala lista: se cobra después en el mostrador." : preload ? undefined : "Escaneá o buscá, elegí cómo paga y listo. El stock se descuenta solo."} />
       <PosScreen

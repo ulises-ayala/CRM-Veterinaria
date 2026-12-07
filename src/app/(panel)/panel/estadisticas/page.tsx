@@ -100,49 +100,58 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
     return (
       <>
         {header("Listados listos para trabajar: filtrá, ordená, exportá a Excel o imprimí.")}
-        <nav aria-label="Reporte" className="-mx-4 mb-6 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+        <nav aria-label="Reporte" className="-mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {available.map((k) => (
-            <Link key={k} href={reportHref(k)} replace aria-current={k === key ? "page" : undefined} className={chipClass(k === key, "h-9 shrink-0")}>
+            <Link key={k} href={reportHref(k)} replace aria-current={k === key ? "page" : undefined} className={chipClass(k === key, "h-10 shrink-0 sm:h-9")}>
               {REPORTS[k].label}
             </Link>
           ))}
         </nav>
-        <p className="mb-6 max-w-2xl text-[14px] text-ink-2">{def.description}</p>
         {def.usesPeriod && filters}
         <ReportFilters report={key} params={params} eventTypes={options.eventTypes} professionals={options.professionals} />
 
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <p className="text-[14px] font-medium text-ink-2" aria-live="polite">{table.summary}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {key === "vencidos" && table.rows.length > 0 && (
-              <Link href="/panel/recordatorios" className="text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
-                Avisar a todos desde Recordatorios
-              </Link>
-            )}
-            <ExportLink href={exportHref} disabled={table.rows.length === 0} />
-            <PrintLink href={printHref} />
-          </div>
-        </div>
+        <section aria-labelledby="reporte-titulo" className="glass min-w-0 rounded-card">
+          <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-line px-5 py-5 sm:px-6">
+            <div className="min-w-0 max-w-2xl">
+              <h2 id="reporte-titulo" className="text-[22px] leading-tight">{def.label}</h2>
+              <p className="mt-1 text-[14px] text-ink-2">{def.description}</p>
+              <p className="tnum mt-2 text-[13px] font-medium text-ink-3" aria-live="polite">{table.summary}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {key === "vencidos" && table.rows.length > 0 && (
+                <Link href="/panel/recordatorios" className="inline-flex min-h-10 items-center px-1 text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink sm:min-h-0">
+                  Avisar a todos desde Recordatorios
+                </Link>
+              )}
+              <ExportLink href={exportHref} disabled={table.rows.length === 0} />
+              <PrintLink href={printHref} />
+            </div>
+          </header>
 
-        {table.rows.length === 0 ? (
-          <EmptyState
-            icon={<FileSearch />}
-            title={key === "vencidos" ? "No hay nada vencido" : key === "deuda" ? "Nadie te debe nada" : "No hay resultados"}
-            description={key === "vencidos" ? "Todas las vacunas y controles están al día." : key === "deuda" ? "Cuando una venta quede a cuenta, el cliente aparece acá." : "Probá con otro período o sacá algún filtro."}
-            className="py-14"
-          />
-        ) : (
-          <>
-            <ReportTableView table={table} sortKey={sortKey} sortDir={sortDir} sortHref={sortHref} />
-            {table.truncated && (
-              <p className="mt-6 flex items-start gap-2 rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">
-                <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-                Mostramos las primeras {table.rows.length.toLocaleString("es-AR")} de {table.totalRows.toLocaleString("es-AR")}. Acotá el período o sumá filtros para ver el resto.
-              </p>
-            )}
-            {table.note && <p className="mt-4 max-w-3xl text-[13px] text-ink-3">{table.note}</p>}
-          </>
-        )}
+          {table.rows.length === 0 ? (
+            <EmptyState
+              icon={<FileSearch strokeWidth={1.75} />}
+              title={key === "vencidos" ? "No hay nada vencido" : key === "deuda" ? "Nadie te debe nada" : "No hay resultados"}
+              description={key === "vencidos" ? "Todas las vacunas y controles están al día." : key === "deuda" ? "Cuando una venta quede a cuenta, el cliente aparece acá." : "Probá con otro período o sacá algún filtro."}
+              className="py-14"
+            />
+          ) : (
+            <>
+              <ReportTableView table={table} sortKey={sortKey} sortDir={sortDir} sortHref={sortHref} />
+              {(table.truncated || table.note) && (
+                <div className="space-y-3 border-t border-line px-5 py-4 sm:px-6">
+                  {table.truncated && (
+                    <p className="flex items-start gap-2 rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">
+                      <Info className="mt-0.5 size-4 shrink-0" aria-hidden strokeWidth={1.75} />
+                      Mostramos las primeras {table.rows.length.toLocaleString("es-AR")} de {table.totalRows.toLocaleString("es-AR")}. Acotá el período o sumá filtros para ver el resto.
+                    </p>
+                  )}
+                  {table.note && <p className="max-w-3xl text-[13px] text-ink-3">{table.note}</p>}
+                </div>
+              )}
+            </>
+          )}
+        </section>
       </>
     );
   }
@@ -166,37 +175,39 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       {header("Armá tu propia tabla: elegí qué mirar, cómo abrirlo y qué medir. La URL guarda tu armado para compartirlo.")}
       {filters}
       <CubeBuilder config={cfg} facts={facts} />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p className="text-[14px] font-medium text-ink-2" aria-live="polite">
-          {out.result.empty ? "No hay datos en este período." : `${out.result.rows.length} ${out.result.rows.length === 1 ? "fila" : "filas"} · ${formatDate(out.range.from)} – ${formatDate(out.range.to)}`}
-        </p>
-        <ExportLink href={`/panel/estadisticas/exportar?${carry}`} label="Exportar CSV" disabled={out.result.empty} />
-      </div>
-      {out.clamped && (
-        <p className="mb-4 flex items-start gap-2 rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          El análisis abarca hasta {CUBE_MAX_MONTHS} meses: recortamos el período para empezar el {formatDate(out.range.from)}.
-        </p>
-      )}
-      {out.result.empty ? (
-        <EmptyState icon={<ChartColumn />} title="No hay datos para armar la tabla" description={`No encontramos ${def.rowNoun} entre el ${formatDate(out.range.from)} y el ${formatDate(out.range.to)}. Probá con otro período.`} className="py-14" />
-      ) : (
-        <>
-          <PivotTable result={out.result} config={cfg} />
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-ink-3">
-            <span className="flex items-center gap-2">
-              Menos
-              <span aria-hidden className="h-2.5 w-24 rounded-full" style={{ background: "linear-gradient(90deg, color-mix(in oklch, var(--brand) 8%, var(--surface)), color-mix(in oklch, var(--brand) 54%, var(--surface)))" }} />
-              más
-            </span>
-            {(out.result.foldedRows > 0 || out.result.foldedCols > 0) && (
-              <span>
-                &ldquo;Otros&rdquo; junta {[out.result.foldedRows > 0 && `${out.result.foldedRows} filas`, out.result.foldedCols > 0 && `${out.result.foldedCols} columnas`].filter(Boolean).join(" y ")} menores. Los meses van en orden cronológico.
+      <section aria-label="Resultado del análisis" className="glass min-w-0 rounded-card">
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line px-5 py-4 sm:px-6">
+          <p className="tnum text-[14px] font-medium text-ink-2" aria-live="polite">
+            {out.result.empty ? "No hay datos en este período." : `${out.result.rows.length} ${out.result.rows.length === 1 ? "fila" : "filas"} · ${formatDate(out.range.from)} – ${formatDate(out.range.to)}`}
+          </p>
+          <ExportLink href={`/panel/estadisticas/exportar?${carry}`} label="Exportar CSV" disabled={out.result.empty} />
+        </header>
+        {out.clamped && (
+          <p className="mx-5 mt-4 flex items-start gap-2 rounded-control bg-sunken px-4 py-3 text-sm text-ink-2 sm:mx-6">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden strokeWidth={1.75} />
+            El análisis abarca hasta {CUBE_MAX_MONTHS} meses: recortamos el período para empezar el {formatDate(out.range.from)}.
+          </p>
+        )}
+        {out.result.empty ? (
+          <EmptyState icon={<ChartColumn strokeWidth={1.75} />} title="No hay datos para armar la tabla" description={`No encontramos ${def.rowNoun} entre el ${formatDate(out.range.from)} y el ${formatDate(out.range.to)}. Probá con otro período.`} className="py-14" />
+        ) : (
+          <>
+            <PivotTable result={out.result} config={cfg} />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line px-5 py-4 text-[13px] text-ink-3 sm:px-6">
+              <span className="flex items-center gap-2">
+                Menos
+                <span aria-hidden className="h-2 w-24 rounded-full" style={{ background: "linear-gradient(90deg, color-mix(in oklch, var(--brand) 8%, var(--surface-solid)), color-mix(in oklch, var(--brand) 54%, var(--surface-solid)))" }} />
+                más
               </span>
-            )}
-          </div>
-        </>
-      )}
+              {(out.result.foldedRows > 0 || out.result.foldedCols > 0) && (
+                <span>
+                  &ldquo;Otros&rdquo; junta {[out.result.foldedRows > 0 && `${out.result.foldedRows} filas`, out.result.foldedCols > 0 && `${out.result.foldedCols} columnas`].filter(Boolean).join(" y ")} menores. Los meses van en orden cronológico.
+                </span>
+              )}
+            </div>
+          </>
+        )}
+      </section>
     </>
   );
 }

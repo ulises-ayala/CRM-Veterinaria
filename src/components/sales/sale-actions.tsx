@@ -42,7 +42,7 @@ export function SaleActions({
 
   const printBtn = (
     <Link href={`/imprimir/ventas/${saleId}`} target="_blank" className={buttonClass("secondary", "md")}>
-      <Printer className="size-4" aria-hidden /> Imprimir comprobante
+      <Printer className="size-4" aria-hidden strokeWidth={1.75} /> Imprimir comprobante
     </Link>
   );
 
@@ -50,7 +50,7 @@ export function SaleActions({
     return (
       <div className="flex flex-wrap items-center gap-2.5">
         <Link href={`/panel/ventas/nueva?cobrar=${saleId}`} className={buttonClass("primary", "md")}>Cobrar</Link>
-        <Button variant="ghost" className="text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setDiscardOpen(true)}><Trash2 className="size-4" aria-hidden /> Descartar</Button>
+        <Button variant="ghost" className="text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setDiscardOpen(true)}><Trash2 className="size-4" aria-hidden strokeWidth={1.75} /> Descartar</Button>
         <ConfirmDialog
           open={discardOpen}
           onOpenChange={setDiscardOpen}
@@ -76,11 +76,11 @@ export function SaleActions({
     <div className="flex flex-wrap items-center gap-2.5">
       {printBtn}
       {status === "COMPLETED" && balanceCents > 0 && (
-        <Button variant="soft" onClick={() => { setAmount(centsToInput(balanceCents)); setPayOpen(true); }}><HandCoins className="size-4" aria-hidden /> Cobrar saldo</Button>
+        <Button variant="soft" onClick={() => { setAmount(centsToInput(balanceCents)); setPayOpen(true); }}><HandCoins className="size-4" aria-hidden strokeWidth={1.75} /> Cobrar saldo</Button>
       )}
-      <Link href="/panel/ventas/nueva" className={buttonClass("ghost", "md")}><Plus className="size-4" aria-hidden /> Nueva venta</Link>
+      <Link href="/panel/ventas/nueva" className={buttonClass("ghost", "md")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nueva venta</Link>
       {status === "COMPLETED" && canVoid && (
-        <Button variant="ghost" className="ml-auto text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setVoidOpen(true)}><Ban className="size-4" aria-hidden /> Anular</Button>
+        <Button variant="ghost" className="ml-auto text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setVoidOpen(true)}><Ban className="size-4" aria-hidden strokeWidth={1.75} /> Anular</Button>
       )}
 
       <Dialog open={payOpen} onOpenChange={setPayOpen}>

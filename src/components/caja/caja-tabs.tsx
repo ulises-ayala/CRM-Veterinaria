@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/format";
+import { tabClass } from "@/components/charts/panel-kit";
 
 const TABS = [
   { href: "/panel/caja", label: "Resumen", match: (p: string) => p === "/panel/caja", finance: true },
@@ -19,16 +19,13 @@ export function CajaTabs({ canFinance }: { canFinance: boolean }) {
   const active = tabs.find((t) => t.match(path));
   return (
     <nav aria-label="Caja" className="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <div className="inline-flex gap-0.5 rounded-full bg-sunken p-1">
+      <div className="inline-flex gap-0.5 rounded-full border border-edge bg-white/45 p-1">
         {tabs.map((t) => (
           <Link
             key={t.href}
             href={t.href}
             aria-current={active?.href === t.href ? "page" : undefined}
-            className={cn(
-              "inline-flex h-8 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.97] sm:px-4",
-              active?.href === t.href ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:text-ink",
-            )}
+            className={tabClass(active?.href === t.href)}
           >
             {t.label}
           </Link>

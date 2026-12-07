@@ -28,27 +28,27 @@ export function SettingsTabs({ clinica, plan, agenda, internacion, equipo }: { c
         setValue(v);
         history.replaceState(null, "", `#${v}`);
       }}
-      className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-14"
+      className="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-6"
     >
       <Tabs.List
         aria-label="Secciones de configuración"
-        className="-mx-1 mb-8 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:mb-0 lg:flex-col lg:gap-0.5 lg:self-start lg:overflow-visible lg:px-0"
+        className="mb-6 flex max-w-full gap-0.5 overflow-x-auto rounded-full border border-edge bg-white/45 p-1 lg:glass lg:sticky lg:top-24 lg:mb-0 lg:flex-col lg:gap-0.5 lg:self-start lg:overflow-visible lg:rounded-card lg:p-2"
       >
         {ITEMS.map(({ value: v, label, hint, icon: Icon }) => (
           <Tabs.Trigger
             key={v}
             value={v}
             className={cn(
-              "flex shrink-0 items-center gap-3 rounded-control px-3.5 py-2.5 text-left text-sm font-medium text-ink-2",
+              "flex h-10 shrink-0 items-center gap-2.5 rounded-full px-4 text-left text-sm font-medium text-ink-2 lg:h-auto lg:gap-3 lg:rounded-[16px] lg:px-3.5 lg:py-2.5",
               "transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.98]",
-              "[@media(hover:hover)]:hover:bg-sunken [@media(hover:hover)]:hover:text-ink",
+              "[@media(hover:hover)]:hover:bg-white/75 [@media(hover:hover)]:hover:text-ink",
               "data-[state=active]:bg-night data-[state=active]:text-night-fg",
             )}
           >
-            <Icon className="size-[18px] shrink-0" aria-hidden />
+            <Icon className="size-[18px] shrink-0" aria-hidden strokeWidth={1.75} />
             <span className="min-w-0">
               <span className="block">{label}</span>
-              <span className="mt-0.5 hidden text-xs font-normal opacity-70 lg:block">{hint}</span>
+              <span className="mt-0.5 hidden text-xs font-normal opacity-80 lg:block">{hint}</span>
             </span>
           </Tabs.Trigger>
         ))}

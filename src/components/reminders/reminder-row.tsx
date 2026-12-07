@@ -105,7 +105,7 @@ export function ReminderRow({
   return (
     <li
       className={cn(
-        "flex items-center gap-x-4 gap-y-3 px-2 transition-[opacity,background-color] duration-200 sm:px-3",
+        "flex items-center gap-x-4 gap-y-3 rounded-control px-2 transition-[opacity,background-color] duration-200 sm:px-3",
         // En compacto (inicio) todo va en una línea: la urgencia baja debajo del texto
         // para que el botón de WhatsApp quede siempre en el mismo lugar.
         compact ? "flex-nowrap" : "flex-wrap",
@@ -129,7 +129,7 @@ export function ReminderRow({
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <p className="font-semibold leading-snug">{r.title}</p>
           {r.status === "NOTIFIED" && (
-            <Badge tone="info"><BellRing className="size-3" aria-hidden /> Avisado</Badge>
+            <Badge tone="info"><BellRing className="size-3" aria-hidden strokeWidth={1.75} /> Avisado</Badge>
           )}
         </div>
         <p className="mt-0.5 text-[13px] text-ink-3">
@@ -155,29 +155,29 @@ export function ReminderRow({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => markNotified("WHATSAPP")}
-            className={buttonClass("secondary", "sm")}
+            className={buttonClass("secondary", "sm", "max-sm:h-10 max-sm:px-4")}
           >
-            <MessageCircle className="size-3.5 text-[oklch(0.5_0.14_150)]" aria-hidden /> WhatsApp
+            <MessageCircle className="size-3.5 text-[oklch(0.5_0.14_150)]" strokeWidth={1.75} aria-hidden /> WhatsApp
           </a>
         ) : (
-          <Button size="sm" variant="secondary" disabled title="El dueño no tiene teléfono cargado">
-            <MessageCircle className="size-3.5" aria-hidden /> WhatsApp
+          <Button size="sm" variant="secondary" disabled title="El dueño no tiene teléfono cargado" className="max-sm:h-10 max-sm:px-4">
+            <MessageCircle className="size-3.5" strokeWidth={1.75} aria-hidden /> WhatsApp
           </Button>
         )}
         {r.status === "PENDING" && !compact && (
-          <Button size="icon" variant="ghost" className="!size-8" aria-label={`Marcar como avisado: ${r.title} de ${r.petName}`} title="Marcar como avisado" onClick={() => markNotified(null)}>
-            <Check className="size-[18px]" />
+          <Button size="icon" variant="ghost" className="!size-10 sm:!size-8" aria-label={`Marcar como avisado: ${r.title} de ${r.petName}`} title="Marcar como avisado" onClick={() => markNotified(null)}>
+            <Check className="size-[18px]" strokeWidth={1.75} />
           </Button>
         )}
         <DropdownMenu modal={false}>
           <DropdownTrigger asChild>
-            <Button size="icon" variant="ghost" aria-label={`Más acciones para ${r.title} de ${r.petName}`} className="!size-8">
-              <MoreHorizontal className="size-[18px]" />
+            <Button size="icon" variant="ghost" aria-label={`Más acciones para ${r.title} de ${r.petName}`} className="!size-10 sm:!size-8">
+              <MoreHorizontal className="size-[18px]" strokeWidth={1.75} />
             </Button>
           </DropdownTrigger>
           <DropdownContent>
             {r.status === "PENDING" && (
-              <DropdownItem onSelect={() => markNotified(null)}><Check /> Marcar como avisado</DropdownItem>
+              <DropdownItem onSelect={() => markNotified(null)}><Check  strokeWidth={1.75} /> Marcar como avisado</DropdownItem>
             )}
             <DropdownSeparator />
             <p className="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">Posponer</p>
@@ -185,13 +185,13 @@ export function ReminderRow({
               const target = addDaysInput(base, n);
               return (
                 <DropdownItem key={n} onSelect={() => postponeTo(target)}>
-                  <CalendarClock /> <span className="flex-1">{n} días</span> <span className="tnum text-xs text-ink-3">{shortDate(target)}</span>
+                  <CalendarClock  strokeWidth={1.75} /> <span className="flex-1">{n} días</span> <span className="tnum text-xs text-ink-3">{shortDate(target)}</span>
                 </DropdownItem>
               );
             })}
-            <DropdownItem onSelect={() => setPostponeOpen(true)}><CalendarClock /> Elegir otra fecha…</DropdownItem>
+            <DropdownItem onSelect={() => setPostponeOpen(true)}><CalendarClock  strokeWidth={1.75} /> Elegir otra fecha…</DropdownItem>
             <DropdownSeparator />
-            <DropdownItem danger onSelect={() => setCancelOpen(true)}><XCircle /> Cancelar recordatorio</DropdownItem>
+            <DropdownItem danger onSelect={() => setCancelOpen(true)}><XCircle  strokeWidth={1.75} /> Cancelar recordatorio</DropdownItem>
           </DropdownContent>
         </DropdownMenu>
       </div>

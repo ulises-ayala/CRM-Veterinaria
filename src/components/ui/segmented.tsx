@@ -51,7 +51,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={cn("inline-flex gap-0.5 rounded-full bg-sunken p-1", className)}
+      className={cn("inline-flex gap-0.5 rounded-full border border-edge bg-white/40 p-1", className)}
     >
       {name && <input type="hidden" name={name} value={value} />}
       {options.map((o, i) => {
@@ -72,7 +72,7 @@ export function Segmented<T extends string>({
               "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium",
               "transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.97] disabled:opacity-50",
               size === "sm" ? "h-7 px-3 text-[13px]" : "h-8 px-4 text-sm",
-              on ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:text-ink",
+              on ? "bg-night text-night-fg" : "text-ink-2 hover:bg-white/70 hover:text-ink",
             )}
           >
             {o.label}

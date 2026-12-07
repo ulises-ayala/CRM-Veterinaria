@@ -24,8 +24,8 @@ export interface LinkedSale {
 export function SalesLinkList({ sales, emptyText }: { sales: LinkedSale[]; emptyText: string }) {
   if (sales.length === 0) {
     return (
-      <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-        <Receipt className="size-5 shrink-0 text-ink-3" aria-hidden /> {emptyText}
+      <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-3.5 text-sm text-ink-2">
+        <Receipt className="size-5 shrink-0 text-ink-3" aria-hidden strokeWidth={1.75} /> {emptyText}
       </p>
     );
   }
@@ -34,7 +34,7 @@ export function SalesLinkList({ sales, emptyText }: { sales: LinkedSale[]; empty
       <ul className="divide-y divide-line">
         {sales.map((s) => (
           <li key={s.id}>
-            <Link href={`/panel/ventas/${s.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-control px-2 py-3 transition-colors hover:bg-sunken/60">
+            <Link href={`/panel/ventas/${s.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-control px-2 py-3 transition-colors hover:bg-sunken">
               <div className="min-w-0">
                 <p className="flex items-center gap-2 truncate text-sm font-semibold">
                   <span className={`truncate ${s.status === "VOIDED" ? "text-ink-3 line-through" : ""}`}>{itemsSummary(s.items.map((i) => ({ description: i.description, qtyMilli: 1000, unitLabel: "u" })))}{s._count.items > s.items.length ? ` y ${s._count.items - s.items.length} más` : ""}</span>

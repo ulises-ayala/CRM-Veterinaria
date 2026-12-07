@@ -3,9 +3,9 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/format";
 
 const control =
-  "w-full rounded-control border border-line-strong bg-surface px-3.5 text-[15px] text-ink " +
-  "placeholder:text-ink-3 transition-[border-color,box-shadow] duration-150 " +
-  "hover:border-ink-3/60 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30 " +
+  "w-full rounded-control border border-line-strong bg-field px-3.5 text-[15px] text-ink " +
+  "placeholder:text-ink-3 transition-[border-color,box-shadow,background-color] duration-150 " +
+  "hover:border-ink-3/50 focus:border-brand-700 focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-brand/25 " +
   "disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-3 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/15";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(

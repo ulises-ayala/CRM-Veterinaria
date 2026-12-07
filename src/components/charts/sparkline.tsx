@@ -16,7 +16,8 @@ export function Sparkline({
   label,
 }: {
   values: number[];
-  tone?: "brand" | "onDark";
+  /** `ink`: trazo de tinta, para la tarjeta de acento (sobre marca, la marca no contrasta). */
+  tone?: "brand" | "onDark" | "ink";
   className?: string;
   /** Descripción para lectores de pantalla; si falta, el gráfico se oculta (decorativo). */
   label?: string;
@@ -34,18 +35,18 @@ export function Sparkline({
   const area = `${line}L${W} ${H}L0 ${H}Z`;
   const last = pts[pts.length - 1];
   const id = `sp${values.length}${Math.round(values[0])}${Math.round(values[values.length - 1])}${tone}`;
-  const stroke = tone === "onDark" ? "var(--brand)" : "var(--brand-600)";
+  const stroke = tone === "onDark" ? "var(--brand)" : tone === "ink" ? "var(--ink)" : "var(--brand-600)";
   return (
     <div className={cn("relative", className)} style={{ height: H }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={stroke} stopOpacity={tone === "onDark" ? 0.4 : 0.26} />
+            <stop offset="0%" stopColor={stroke} stopOpacity={tone === "onDark" ? 0.4 : tone === "ink" ? 0.14 : 0.26} />
             <stop offset="100%" stopColor={stroke} stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={area} fill={`url(#${id})`} className="area-in" />
-        <path d={line} pathLength={1} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="draw-in" />
+        <path d={line} pathLength={1} fill="none" stroke={stroke} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="draw-in" />
       </svg>
       <span
         aria-hidden
@@ -54,7 +55,7 @@ export function Sparkline({
           left: `${(last.x / W) * 100}%`,
           top: `${(last.y / H) * 100}%`,
           background: stroke,
-          ["--tw-ring-color" as string]: tone === "onDark" ? "color-mix(in oklch, var(--brand) 30%, transparent)" : "color-mix(in oklch, var(--brand) 22%, transparent)",
+          ["--tw-ring-color" as string]: tone === "onDark" ? "color-mix(in oklch, var(--brand) 30%, transparent)" : tone === "ink" ? "color-mix(in oklch, var(--ink) 14%, transparent)" : "color-mix(in oklch, var(--brand) 22%, transparent)",
         }}
       />
     </div>

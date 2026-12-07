@@ -172,7 +172,7 @@ export function DischargeDialog({
                 </div>
               ) : (
                 <div className="p-4">
-                  <ul className="divide-y divide-line/70 text-sm">
+                  <ul className="divide-y divide-line text-sm">
                     {preview.rate && (
                       <li className="flex items-baseline justify-between gap-3 py-2">
                         <span className="min-w-0">
@@ -198,7 +198,7 @@ export function DischargeDialog({
                     <>
                       <p className="mt-2 flex items-baseline justify-between border-t border-ink/70 pt-3">
                         <span className="font-semibold">Total</span>
-                        <span className="tnum font-display text-[26px] font-bold tracking-[-0.03em]">{formatARS(total)}</span>
+                        <span className="display-num text-[30px]">{formatARS(total)}</span>
                       </p>
                       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr]">
                         <Field label="Cobrar ahora" htmlFor="dc-amt">
@@ -229,7 +229,7 @@ export function DischargeDialog({
           <DialogFooter>
             <DialogClose asChild><Button variant="ghost">Volver</Button></DialogClose>
             <Button type="submit" loading={pending} disabled={!preview || amountInvalid} className="h-11 sm:h-10">
-              <LogOut className="size-4" aria-hidden /> {hospital ? "Dar el alta" : "Registrar salida"}
+              <LogOut className="size-4" aria-hidden strokeWidth={1.75} /> {hospital ? "Dar el alta" : "Registrar salida"}
             </Button>
           </DialogFooter>
         </form>

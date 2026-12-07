@@ -25,7 +25,7 @@ export function EmptyState({
         <Image src={illustration} alt="" width={200} height={160} className="mb-5 h-auto w-44 select-none sm:w-52" />
       ) : (
         icon && (
-          <div className="mb-5 grid size-16 place-items-center rounded-2xl bg-apricot-soft text-apricot-ink">
+          <div className="pill-white mb-5 grid size-16 place-items-center rounded-full text-ink-2">
             <span className="[&>svg]:size-7">{icon}</span>
           </div>
         )

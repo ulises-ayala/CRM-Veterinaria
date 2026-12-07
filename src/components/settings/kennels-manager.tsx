@@ -101,16 +101,17 @@ export function KennelsManager({ kennels }: { kennels: KennelRow[] }) {
 
   return (
     <Section
+      className="glass rounded-card p-5 sm:p-6"
       title="Jaulas y boxes"
       description={`${kennels.length} ${kennels.length === 1 ? "jaula" : "jaulas"}. Se ofrecen al internar o ingresar a la guardería y arman el mapa del tablero.`}
-      action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden /> Nueva jaula</Button>}
+      action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nueva jaula</Button>}
     >
       {kennels.length === 0 ? (
-        <EmptyState icon={<BedDouble />} title="Todavía no hay jaulas" description="Cargá las jaulas y boxes de tu clínica para saber qué lugares están libres." action={<Button onClick={() => setEditing("new")}>Agregar la primera</Button>} />
+        <EmptyState icon={<BedDouble strokeWidth={1.75} />} title="Todavía no hay jaulas" description="Cargá las jaulas y boxes de tu clínica para saber qué lugares están libres." action={<Button onClick={() => setEditing("new")}>Agregar la primera</Button>} />
       ) : (
         <ul className="-mx-3 divide-y divide-line">
           {kennels.map((k, i) => (
-            <li key={k.id} className="flex items-center gap-3 rounded-control px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/60">
+            <li key={k.id} className="flex items-center gap-3 rounded-control px-3 py-3 transition-colors [@media(hover:hover)]:hover:bg-sunken">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <p className={cn("font-semibold leading-snug", !k.active && "text-ink-3")}>{k.name}</p>
@@ -119,15 +120,15 @@ export function KennelsManager({ kennels }: { kennels: KennelRow[] }) {
                 <p className="mt-0.5 text-[13px] text-ink-3">{KENNEL_AREA_LABEL[k.area as KennelArea] ?? k.area} · {KENNEL_SIZE_LABEL[k.size as KennelSize] ?? k.size}{k.usage > 0 ? ` · usada en ${k.usage} ${k.usage === 1 ? "estadía" : "estadías"}` : ""}</p>
               </div>
               <div className="flex shrink-0 items-center">
-                <Button variant="ghost" size="icon" aria-label={`Subir ${k.name}`} disabled={i === 0 || pending} onClick={() => move(k, "up")}><ArrowUp className="size-4" /></Button>
-                <Button variant="ghost" size="icon" aria-label={`Bajar ${k.name}`} disabled={i === kennels.length - 1 || pending} onClick={() => move(k, "down")}><ArrowDown className="size-4" /></Button>
+                <Button variant="ghost" size="icon" aria-label={`Subir ${k.name}`} disabled={i === 0 || pending} onClick={() => move(k, "up")}><ArrowUp className="size-4" strokeWidth={1.75} /></Button>
+                <Button variant="ghost" size="icon" aria-label={`Bajar ${k.name}`} disabled={i === kennels.length - 1 || pending} onClick={() => move(k, "down")}><ArrowDown className="size-4" strokeWidth={1.75} /></Button>
                 <DropdownMenu>
                   <DropdownTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={`Acciones para ${k.name}`}><MoreHorizontal className="size-[18px]" /></Button>
+                    <Button variant="ghost" size="icon" aria-label={`Acciones para ${k.name}`}><MoreHorizontal className="size-[18px]" strokeWidth={1.75} /></Button>
                   </DropdownTrigger>
                   <DropdownContent>
-                    <DropdownItem onSelect={() => setEditing(k)}><Pencil /> Editar</DropdownItem>
-                    <DropdownItem danger onSelect={() => setRemoving(k)}><Trash2 /> Eliminar</DropdownItem>
+                    <DropdownItem onSelect={() => setEditing(k)}><Pencil strokeWidth={1.75} /> Editar</DropdownItem>
+                    <DropdownItem danger onSelect={() => setRemoving(k)}><Trash2 strokeWidth={1.75} /> Eliminar</DropdownItem>
                   </DropdownContent>
                 </DropdownMenu>
               </div>

@@ -36,7 +36,7 @@ export function RoomCardBody({ items, serverNow }: { items: RoomItem[]; serverNo
         illustration={ILLUSTRATIONS.emptyAgenda}
         title="No hay nadie en la sala"
         description="Cuando llegue un paciente, dale ingreso desde la agenda o la sala."
-        action={<Link href="/panel/sala" className={buttonClass("secondary", "sm")}><DoorOpen className="size-3.5" aria-hidden /> Abrir la sala</Link>}
+        action={<Link href="/panel/sala" className={buttonClass("secondary", "sm")}><DoorOpen className="size-3.5" strokeWidth={1.75} aria-hidden /> Abrir la sala</Link>}
         className="px-0 py-4"
       />
     );
@@ -49,19 +49,19 @@ export function RoomCardBody({ items, serverNow }: { items: RoomItem[]; serverNo
         const tone = t.status === "WAITING" ? waitTone(min, t.priority) : "ok";
         return (
           <li key={t.id}>
-            <Link href={`/panel/sala?ticket=${t.id}`} className="flex items-center gap-3 py-2.5 transition-colors [@media(hover:hover)]:hover:bg-sunken/50">
+            <Link href={`/panel/sala?ticket=${t.id}`} className="-mx-2 flex items-center gap-3 rounded-control px-2 py-2.5 transition-colors duration-150 [@media(hover:hover)]:hover:bg-sunken">
               <PetPhoto species={t.species} photoUrl={t.photoUrl} name={t.petName} size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold leading-tight">
                   {t.petName}
-                  {t.priority === "URGENT" && <span className="ml-2 rounded-full bg-danger px-1.5 py-0.5 align-middle text-[10px] font-semibold text-white">Urgente</span>}
+                  {t.priority === "URGENT" && <span className="ml-2 rounded-full bg-danger px-2 py-0.5 align-middle text-[12px] font-semibold text-white">Urgente</span>}
                 </p>
-                <p className="truncate text-[12.5px] text-ink-3">{t.serviceName ?? SERVICE_AREA_LABEL[t.area as ServiceArea] ?? t.area}</p>
+                <p className="truncate text-[13px] text-ink-3">{t.serviceName ?? SERVICE_AREA_LABEL[t.area as ServiceArea] ?? t.area}</p>
               </div>
               <Badge tone={TICKET_TONE[t.status]} className="max-sm:hidden"><Icon className="size-3" aria-hidden />{TICKET_STATUS_LABEL[t.status]}</Badge>
               {t.status === "WAITING" && (
                 <span className={cn("tnum inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold", WAIT_STYLE[tone])}>
-                  <Clock className="size-3" aria-hidden /> {waitLabel(min)}
+                  <Clock className="size-3" aria-hidden strokeWidth={1.75} /> {waitLabel(min)}
                 </span>
               )}
             </Link>

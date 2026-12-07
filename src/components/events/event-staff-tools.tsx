@@ -106,7 +106,7 @@ export function EventStaffTools({
       {children}
       {order && (
         <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-3">
-          <ShoppingCart className="size-3.5" aria-hidden />
+          <ShoppingCart className="size-3.5" aria-hidden strokeWidth={1.75} />
           {order.status === "OPEN" ? (
             <>
               <span className="tnum font-medium text-apricot-ink">{formatARS(order.totalCents)} pendientes de cobro</span>
@@ -143,15 +143,15 @@ export function EventStaffTools({
 
       <div className={cn("mt-2.5 flex flex-wrap items-center gap-1 transition-opacity duration-150 print:hidden", !panel && "opacity-0 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100")}>
         <Button variant="ghost" size="sm" className="-ml-2 text-ink-3" onClick={() => setPanel((v) => !v)} aria-expanded={panel}>
-          <Paperclip className="size-3.5" aria-hidden /> Adjuntar
+          <Paperclip className="size-3.5" aria-hidden strokeWidth={1.75} /> Adjuntar
         </Button>
         {catalog && (
           <Button variant="ghost" size="sm" className="text-ink-3" onClick={() => setOrderOpen(true)}>
-            <ShoppingCart className="size-3.5" aria-hidden /> Productos
+            <ShoppingCart className="size-3.5" aria-hidden strokeWidth={1.75} /> Productos
           </Button>
         )}
         <Button variant="ghost" size="sm" className="text-ink-3" onClick={() => setEdit(true)}>
-          <Pencil className="size-3.5" aria-hidden /> Editar notas
+          <Pencil className="size-3.5" aria-hidden strokeWidth={1.75} /> Editar notas
         </Button>
       </div>
 

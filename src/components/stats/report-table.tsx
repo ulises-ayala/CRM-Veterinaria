@@ -37,11 +37,11 @@ export function ReportTableView({
   sortHref: (key: string, dir: "asc" | "desc") => string;
 }) {
   return (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <div className="overflow-x-auto">
       <table className="w-full min-w-max border-collapse text-left text-[14px]">
         <caption className="sr-only">{table.summary}</caption>
         <thead>
-          <tr className="border-b border-line-strong text-[12px] text-ink-2">
+          <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
             {table.columns.map((c) => {
               const active = c.key === sortKey;
               const nextDir = active ? (sortDir === "asc" ? "desc" : "asc") : isRight(c) || c.kind === "date" ? "desc" : "asc";
@@ -51,7 +51,7 @@ export function ReportTableView({
                   key={c.key}
                   scope="col"
                   aria-sort={active ? (sortDir === "asc" ? "ascending" : "descending") : undefined}
-                  className={cn("whitespace-nowrap px-2.5 py-2.5 font-medium first:pl-0 last:pr-0", isRight(c) && "text-right")}
+                  className={cn("whitespace-nowrap px-3 py-3 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6", isRight(c) && "text-right")}
                 >
                   {c.fixed ? (
                     c.label
@@ -60,7 +60,7 @@ export function ReportTableView({
                       href={sortHref(c.key, nextDir)}
                       replace
                       scroll={false}
-                      className={cn("inline-flex items-center gap-1 rounded-sm transition-colors hover:text-ink", active && "text-ink", isRight(c) && "flex-row-reverse")}
+                      className={cn("inline-flex items-center gap-1 rounded-sm uppercase transition-colors hover:text-ink", active && "text-ink", isRight(c) && "flex-row-reverse")}
                     >
                       {c.label}
                       <Icon className={cn("size-3", !active && "opacity-40")} aria-hidden />
@@ -71,14 +71,14 @@ export function ReportTableView({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/70">
+        <tbody className="divide-y divide-line">
           {table.rows.map((row, i) => (
-            <tr key={i} className="transition-colors hover:bg-sunken/50">
+            <tr key={i} className="transition-colors hover:bg-sunken">
               {table.columns.map((c, ci) => (
                 <td
                   key={c.key}
                   className={cn(
-                    "px-2.5 py-2.5 align-top first:pl-0 last:pr-0",
+                    "px-3 py-3 align-top first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6",
                     isRight(c) && "tnum text-right",
                     c.kind === "date" && "tnum whitespace-nowrap",
                     c.kind === "text" && ci > 0 && c.key === "notes" && "min-w-[16rem] max-w-md text-ink-2",
@@ -93,9 +93,9 @@ export function ReportTableView({
         </tbody>
         {table.totals && (
           <tfoot>
-            <tr className="border-t-2 border-ink/70 font-semibold">
+            <tr className="border-t border-line-strong bg-sunken font-semibold">
               {table.columns.map((c, ci) => (
-                <td key={c.key} className={cn("px-2.5 py-3 first:pl-0 last:pr-0", isRight(c) && "tnum text-right")}>
+                <td key={c.key} className={cn("px-3 py-3.5 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6", isRight(c) && "tnum text-right")}>
                   {ci === 0 ? "Total" : table.totals![c.key] !== undefined ? formatCell(c.kind, table.totals![c.key]) : ""}
                 </td>
               ))}

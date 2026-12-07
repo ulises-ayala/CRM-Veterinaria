@@ -52,12 +52,12 @@ export function SpeciesPicker({
             tabIndex={on || (current < 0 && i === 0) ? 0 : -1}
             onClick={() => onChange(s)}
             className={cn(
-              "group flex flex-col items-stretch gap-2 rounded-card border bg-surface p-2 text-center",
+              "group flex flex-col items-stretch gap-2 rounded-[20px] border bg-white/60 p-2 text-center",
               "transition-[transform,border-color,background-color] duration-150 ease-snap active:scale-[0.97]",
-              on ? "border-night bg-brand-50 outline outline-2 -outline-offset-1 outline-night" : "border-line hover:border-line-strong",
+              on ? "border-night bg-white outline outline-2 -outline-offset-1 outline-night" : "border-edge hover:bg-white",
             )}
           >
-            <span className={cn("relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[10px]", speciesTone(s))}>
+            <span className={cn("relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[14px]", speciesTone(s))}>
               <Icon className="size-9 transition-transform duration-200 ease-snap group-hover:scale-110" aria-hidden />
             </span>
             <span className={cn("pb-0.5 text-[13px] font-semibold", on ? "text-ink" : "text-ink-2")}>{SPECIES_LABEL[s]}</span>

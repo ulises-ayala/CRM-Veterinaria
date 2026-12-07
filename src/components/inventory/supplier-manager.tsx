@@ -77,7 +77,7 @@ function SupplierForm({ supplier, onClose }: { supplier: SupplierRow | null; onC
         </DialogBody>
         <DialogFooter>
           {supplier && (
-            <Button variant="ghost" className="mr-auto text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setConfirm(true)}><Trash2 className="size-4" aria-hidden /> Eliminar</Button>
+            <Button variant="ghost" className="mr-auto text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setConfirm(true)}><Trash2 className="size-4" aria-hidden strokeWidth={1.75} /> Eliminar</Button>
           )}
           <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
           <Button type="submit" loading={pending}>{supplier ? "Guardar cambios" : "Agregar proveedor"}</Button>
@@ -118,29 +118,29 @@ export function SupplierManager({ suppliers }: { suppliers: SupplierRow[] }) {
   return (
     <>
       <div className="mb-5 flex justify-end">
-        <Button onClick={() => show(null)}><Plus className="size-4" aria-hidden /> Nuevo proveedor</Button>
+        <Button onClick={() => show(null)}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo proveedor</Button>
       </div>
       {suppliers.length > 0 && (
-        <ul className="divide-y divide-line/70">
+        <ul className="glass divide-y divide-line rounded-card px-2 py-1.5 sm:px-3">
           {suppliers.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 py-3.5">
+            <li key={s.id} className="flex items-center gap-3 rounded-control px-3 py-3.5 transition-colors hover:bg-sunken">
               <div className="min-w-0 flex-1">
                 <p className="flex min-w-0 items-center gap-2 text-[15px] font-medium"><span className="truncate">{s.name}</span>{!s.active && <Badge>Inactivo</Badge>}</p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-ink-3">
                   {s.contact && <span>{s.contact}</span>}
-                  {s.phone && <span className="tnum inline-flex items-center gap-1"><Phone className="size-3" aria-hidden />{s.phone}</span>}
-                  {s.email && <span className="inline-flex items-center gap-1"><Mail className="size-3" aria-hidden />{s.email}</span>}
+                  {s.phone && <span className="tnum inline-flex items-center gap-1"><Phone className="size-3" aria-hidden strokeWidth={1.75} />{s.phone}</span>}
+                  {s.email && <span className="inline-flex items-center gap-1"><Mail className="size-3" aria-hidden strokeWidth={1.75} />{s.email}</span>}
                   <span>{s.products === 1 ? "1 producto" : `${s.products} productos`}</span>
                 </p>
               </div>
               <div className="shrink-0 text-right">
                 {s.debtCents > 0 ? (
-                  <Link href={`/panel/inventario/compras?proveedor=${s.id}&deuda=1`} className="tnum block text-[15px] font-semibold text-warn-ink hover:underline">Debés {formatARS(s.debtCents)}</Link>
+                  <Link href={`/panel/inventario/compras?proveedor=${s.id}&deuda=1`} className="tnum block text-[15px] font-medium text-warn-ink underline-offset-2 hover:underline">Debés {formatARS(s.debtCents)}</Link>
                 ) : (
                   <span className="text-[13px] text-ink-3">{s.purchases === 1 ? "1 compra" : `${s.purchases} compras`}</span>
                 )}
               </div>
-              <Button size="sm" variant="ghost" aria-label={`Editar ${s.name}`} className="w-9 px-0" onClick={() => show(s)}><Pencil className="size-4" aria-hidden /></Button>
+              <Button size="icon" variant="ghost" aria-label={`Editar ${s.name}`} onClick={() => show(s)}><Pencil className="size-4" aria-hidden strokeWidth={1.75} /></Button>
             </li>
           ))}
         </ul>

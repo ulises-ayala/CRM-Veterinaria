@@ -284,7 +284,7 @@ export function CommandPalette({
             document.getElementById(`${uid}-input`)?.focus();
           }}
           className={cn(
-            "fixed left-1/2 top-[12vh] z-[80] w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-hidden rounded-[18px] border border-line bg-surface shadow-pop focus:outline-none",
+            "fixed left-1/2 top-[12vh] z-[80] w-[calc(100vw-1.5rem)] -translate-x-1/2 overflow-hidden rounded-[24px] glass-pop shadow-pop focus:outline-none",
             pick ? "max-w-[720px]" : "max-w-[600px]",
           )}
         >

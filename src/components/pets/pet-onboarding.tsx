@@ -272,7 +272,7 @@ function Wizard({
       }
       toast.success(`${res.petName} ya tiene ficha`, {
         description: res.next ? `Próxima: ${res.next.title} el ${res.next.dueLabel}.` : "Registrá su primera vacuna o consulta cuando quieras.",
-        icon: res.next ? <CalendarCheck2 className="size-5" /> : undefined,
+        icon: res.next ? <CalendarCheck2 className="size-5" strokeWidth={1.75} /> : undefined,
         duration: 6000,
       });
       onDone();
@@ -343,13 +343,13 @@ function Wizard({
 
               {ownerMode === "existing" ? (
                 picked ? (
-                  <div className="flex items-center gap-3.5 rounded-card border border-line bg-surface p-3.5">
+                  <div className="flex items-center gap-3.5 rounded-card glass p-3.5">
                     <PersonAvatar name={picked.name} size="lg" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-xl font-semibold leading-tight">{picked.name}</p>
+                      <p className="truncate !whitespace-nowrap font-display text-xl font-semibold leading-tight">{picked.name}</p>
                       {picked.phone && (
                         <p className="tnum mt-0.5 flex items-center gap-1.5 text-sm text-ink-3">
-                          <Phone className="size-3.5" aria-hidden />
+                          <Phone className="size-3.5" aria-hidden strokeWidth={1.75} />
                           {picked.phone}
                         </p>
                       )}
@@ -362,7 +362,7 @@ function Wizard({
                   <div>
                     <Field label="Buscar dueño" htmlFor="ob-search" error={errors.ownerId}>
                       <div className="relative">
-                        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ink-3" aria-hidden />
+                        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ink-3" aria-hidden strokeWidth={1.75} />
                         <Input
                           id="ob-search"
                           data-field="ownerId"
@@ -431,7 +431,7 @@ function Wizard({
                       )}
                       {query.trim() && hits && hits.length === 0 && !searching && (
                         <div className="flex flex-wrap items-center gap-3 rounded-card bg-sunken px-4 py-3.5 text-sm">
-                          <SearchX className="size-5 shrink-0 text-ink-3" aria-hidden />
+                          <SearchX className="size-5 shrink-0 text-ink-3" aria-hidden strokeWidth={1.75} />
                           <p className="min-w-0 flex-1 text-ink-2">No encontramos a nadie con “{query.trim()}”.</p>
                           <Button size="sm" variant="secondary" onClick={startNewFromQuery}>
                             Cargar dueño nuevo
@@ -627,7 +627,7 @@ function Wizard({
                             <span className="block text-[15px] font-semibold leading-snug">{p.name}</span>
                             <span className="block text-[13px] text-ink-3">{repeatLabel(p.repeatEveryDays)}</span>
                           </span>
-                          <Syringe className={cn("size-[18px] shrink-0", on ? "text-ink" : "text-ink-3/60")} aria-hidden />
+                          <Syringe className={cn("size-[18px] shrink-0", on ? "text-ink" : "text-ink-3/60")} aria-hidden strokeWidth={1.75} />
                         </label>
                         {on && (
                           <div className="step-in flex flex-wrap items-end gap-x-5 gap-y-2 border-t border-line px-4 pb-3.5 pt-3">
@@ -645,7 +645,7 @@ function Wizard({
                             </Field>
                             {base && (
                               <p className="tnum pb-2.5 text-sm text-brand-800">
-                                <CalendarCheck2 className="mr-1.5 inline size-4 align-[-3px]" aria-hidden />
+                                <CalendarCheck2 className="mr-1.5 inline size-4 align-[-3px]" aria-hidden strokeWidth={1.75} />
                                 Próxima: <span className="font-semibold">{formatDate(addDays(base, p.repeatEveryDays))}</span>
                               </p>
                             )}
@@ -661,7 +661,7 @@ function Wizard({
                 <PetPhoto species={species ?? "OTHER"} size="lg" className="!size-16 !rounded-2xl" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">Resumen</p>
-                  <p className="truncate font-display text-xl font-semibold leading-tight">{name.trim()}</p>
+                  <p className="truncate !whitespace-nowrap font-display text-xl font-semibold leading-tight">{name.trim()}</p>
                   <p className="truncate text-[13px] text-ink-2">{petLine}</p>
                   <p className="truncate text-[13px] text-ink-3">
                     Dueño/a: {ownerName} · {chosen.length === 0 ? "sin vacunas cargadas por ahora" : `${chosen.length} ${chosen.length === 1 ? "aplicación cargada" : "aplicaciones cargadas"}`}
@@ -681,7 +681,7 @@ function Wizard({
             </Button>
           ) : (
             <Button variant="ghost" onClick={() => go(step - 1)} disabled={pending}>
-              <ArrowLeft className="size-4" aria-hidden /> <span className="max-sm:sr-only">Atrás</span>
+              <ArrowLeft className="size-4" aria-hidden strokeWidth={1.75} /> <span className="max-sm:sr-only">Atrás</span>
             </Button>
           )}
         </div>
@@ -701,11 +701,11 @@ function Wizard({
           <Button type="submit" loading={pending}>
             {step === 2 ? (
               <>
-                <Check className="size-4" aria-hidden /> Crear ficha
+                <Check className="size-4" aria-hidden strokeWidth={1.75} /> Crear ficha
               </>
             ) : (
               <>
-                Continuar <ArrowRight className="size-4" aria-hidden />
+                Continuar <ArrowRight className="size-4" aria-hidden strokeWidth={1.75} />
               </>
             )}
           </Button>
@@ -827,7 +827,7 @@ export function NewPetLauncher({
         trigger(() => setOpen(true))
       ) : (
         <Button variant={variant} onClick={() => setOpen(true)}>
-          <Plus className="size-4" aria-hidden /> {label}
+          <Plus className="size-4" aria-hidden strokeWidth={1.75} /> {label}
         </Button>
       )}
       <PetOnboardingSheet open={open} onOpenChange={change} plan={plan} today={today} initialOwner={initialOwner} />

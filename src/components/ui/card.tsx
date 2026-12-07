@@ -1,9 +1,9 @@
 import * as React from "react";
 import { cn } from "@/lib/format";
 
-/** Solo para objetos (una mascota, un turno, un dueño). Plana, borde fino, sin sombra. */
+/** Panel de vidrio (DESIGN.md §5): objetos y secciones. Canto blanco, sin sombra. */
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-card border border-line bg-surface", className)} {...props} />;
+  return <div className={cn("glass rounded-card", className)} {...props} />;
 }
 
 export function CardHeader({

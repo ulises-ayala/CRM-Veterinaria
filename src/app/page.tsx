@@ -17,7 +17,7 @@ export default function Landing() {
   return (
     <MotionConfig reducedMotion="never">
     {/* El landing maneja el movimiento reducido por su cuenta (ver bits/motion-preference.ts): fundidos sí, desplazamientos no */}
-    <div className="landing min-h-dvh overflow-x-clip bg-paper">
+    <div className="landing min-h-dvh overflow-x-clip">
       <LandingNav />
       <main>
         <Hero />

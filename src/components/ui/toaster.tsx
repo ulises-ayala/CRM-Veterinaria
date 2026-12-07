@@ -12,12 +12,12 @@ export function Toaster() {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-card !border !border-line !bg-surface !text-ink !shadow-pop !font-sans !text-sm !p-4",
+            "!rounded-[20px] !border !border-edge !bg-[oklch(0.975_0.003_250/0.9)] !backdrop-blur-xl !text-ink !shadow-pop !font-sans !text-sm !p-4",
           title: "!font-semibold",
           description: "!text-ink-2",
           success: "[&_[data-icon]]:!text-ok",
           error: "[&_[data-icon]]:!text-danger",
-          closeButton: "!bg-surface !border-line !text-ink-3",
+          closeButton: "!bg-white !border-edge !text-ink-2",
         },
       }}
     />

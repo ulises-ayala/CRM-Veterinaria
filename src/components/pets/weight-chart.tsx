@@ -71,11 +71,11 @@ export function WeightChart({ points, showRange = true }: { points: WeightPoint[
     <div>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
-          <p className="tnum font-display text-[36px] font-bold leading-none tracking-[-0.035em]">
+          <p className="display-num text-[44px]">
             {fmt(last.kg)}
-            <span className="ml-1.5 text-[17px] font-semibold tracking-normal text-ink-3">kg</span>
+            <span className="ml-1 text-[22px] tracking-[-0.02em] text-ink-3">kg</span>
           </p>
-          <p className="tnum mt-1.5 text-[12.5px] text-ink-3">{n === 1 ? "Único pesaje" : "Último pesaje"} · {last.label}</p>
+          <p className="tnum mt-2 text-[12.5px] text-ink-2">{n === 1 ? "Único pesaje" : "Último pesaje"} · {last.label}</p>
         </div>
         {prev && <Change delta={last.kg - prev.kg} refKg={last.kg} suffix="vs. anterior" />}
       </div>
@@ -105,7 +105,7 @@ export function WeightChart({ points, showRange = true }: { points: WeightPoint[
             return (
               <>
                 <p className="tnum text-[12px] text-ink-3">{p.label}</p>
-                <p className="tnum mt-0.5 font-display text-[20px] font-bold leading-tight tracking-[-0.02em]">{kg(p.kg)}</p>
+                <p className="tnum mt-0.5 font-display text-[20px] font-medium leading-tight tracking-[-0.02em]">{kg(p.kg)}</p>
                 <p className="tnum mt-0.5 text-[12px] text-ink-2">
                   {d === null ? "Primer registro" : Math.abs(d) < flatEps(p.kg) ? "Sin cambios vs. anterior" : `${signed(d)} vs. anterior`}
                 </p>
@@ -118,7 +118,7 @@ export function WeightChart({ points, showRange = true }: { points: WeightPoint[
 
       {n === 1 ? (
         <p className="mt-3 flex items-start gap-2.5 rounded-control bg-sunken px-3.5 py-3 text-[13px] leading-snug text-ink-2">
-          <Scale className="mt-px size-4 shrink-0 text-ink-3" aria-hidden />
+          <Scale className="mt-px size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden />
           Con el próximo pesaje vas a ver cómo evoluciona la curva.
         </p>
       ) : (

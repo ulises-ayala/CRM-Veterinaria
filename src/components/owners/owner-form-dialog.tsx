@@ -63,7 +63,7 @@ export function OwnerFormDialog({ owner, trigger, segments = [], localities = []
       <DialogTrigger asChild>
         {trigger ?? (
           <Button>
-            <Plus className="size-4" aria-hidden /> Nuevo dueño
+            <Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo dueño
           </Button>
         )}
       </DialogTrigger>
@@ -137,7 +137,7 @@ export function EditOwnerButton({ owner, segments, localities }: { owner: OwnerF
       localities={localities}
       trigger={
         <Button variant="secondary" size="sm">
-          <Pencil className="size-3.5" aria-hidden /> Editar
+          <Pencil className="size-3.5" aria-hidden strokeWidth={1.75} /> Editar
         </Button>
       }
     />

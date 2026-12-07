@@ -52,7 +52,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
               <NewProductButton categories={catOpts} suppliers={supOpts} />
             </>
           ) : (
-            <Link href="/panel/ventas/nueva" className={buttonClass("secondary", "md")}><ShoppingCart className="size-4" aria-hidden /> Nueva venta</Link>
+            <Link href="/panel/ventas/nueva" className={buttonClass("secondary", "md")}><ShoppingCart className="size-4" aria-hidden strokeWidth={1.75} /> Nueva venta</Link>
           )
         }
       />
@@ -60,11 +60,11 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
       <CatalogFilters kind={kind} categoryId={sp.rubro ?? ""} status={status} low={low} categories={catOpts} />
       {products.length === 0 ? (
         <EmptyState
-          icon={<Boxes />}
+          icon={<Boxes strokeWidth={1.75} />}
           title={filtered ? "No encontramos ítems con esos filtros" : "Todavía no cargaste nada al catálogo"}
           description={filtered ? "Probá con otra búsqueda o sacá algún filtro." : "Agregá tu primer producto o servicio. Con eso ya podés venderlo desde el mostrador."}
           action={!filtered && canManage ? <NewProductButton categories={catOpts} suppliers={supOpts} /> : undefined}
-          className="py-16"
+          className="glass rounded-card py-16"
         />
       ) : (
         <CatalogList rows={products.map(toProductRow)} categories={catOpts} suppliers={supOpts} canManage={canManage} showCost={canManage} />

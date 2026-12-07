@@ -105,7 +105,7 @@ function TypeForm({ type, products, onDone }: { type?: ServiceTypeRow; products:
                 onClick={() => setColor(c)}
                 className={cn(
                   "inline-flex h-9 items-center gap-2 rounded-full border px-3 text-[13px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.96]",
-                  color === c ? "border-night bg-night text-night-fg" : "border-line-strong bg-surface text-ink-2 hover:bg-sunken",
+                  color === c ? "border-night bg-night text-night-fg" : "border-line-strong bg-field text-ink-2 hover:bg-white",
                 )}
               >
                 <span className={cn("size-3 rounded-full", serviceDot(c))} aria-hidden />
@@ -154,16 +154,17 @@ export function ServiceTypesManager({ types, products }: { types: ServiceTypeRow
 
   return (
     <Section
+      className="glass rounded-card p-5 sm:p-6"
       title="Tipos de servicio"
       description={`${types.length} ${types.length === 1 ? "tipo" : "tipos"}. Es la lista que ves al agendar un turno; el orden es el de esta lista.`}
-      action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden /> Nuevo servicio</Button>}
+      action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo servicio</Button>}
     >
       {types.length === 0 ? (
-        <EmptyState icon={<CalendarClock />} title="Todavía no hay tipos de servicio" description="Cargá lo que ofrece tu clínica (consulta, baño, radiografía…) para agendar más rápido y armar las colas de la sala." action={<Button onClick={() => setEditing("new")}>Agregar el primero</Button>} />
+        <EmptyState icon={<CalendarClock strokeWidth={1.75} />} title="Todavía no hay tipos de servicio" description="Cargá lo que ofrece tu clínica (consulta, baño, radiografía…) para agendar más rápido y armar las colas de la sala." action={<Button onClick={() => setEditing("new")}>Agregar el primero</Button>} />
       ) : (
         <ul className="-mx-3 divide-y divide-line">
           {types.map((t, i) => (
-            <li key={t.id} className="flex items-center gap-3 rounded-control px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/60">
+            <li key={t.id} className="flex items-center gap-3 rounded-control px-3 py-3 transition-colors [@media(hover:hover)]:hover:bg-sunken">
               <span className={cn("size-3 shrink-0 rounded-full", serviceDot(t.color))} aria-hidden />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -176,15 +177,15 @@ export function ServiceTypesManager({ types, products }: { types: ServiceTypeRow
                 </p>
               </div>
               <div className="flex shrink-0 items-center">
-                <Button variant="ghost" size="icon" aria-label={`Subir ${t.name}`} disabled={i === 0 || pending} onClick={() => move(t, "up")}><ArrowUp className="size-4" /></Button>
-                <Button variant="ghost" size="icon" aria-label={`Bajar ${t.name}`} disabled={i === types.length - 1 || pending} onClick={() => move(t, "down")}><ArrowDown className="size-4" /></Button>
+                <Button variant="ghost" size="icon" aria-label={`Subir ${t.name}`} disabled={i === 0 || pending} onClick={() => move(t, "up")}><ArrowUp className="size-4" strokeWidth={1.75} /></Button>
+                <Button variant="ghost" size="icon" aria-label={`Bajar ${t.name}`} disabled={i === types.length - 1 || pending} onClick={() => move(t, "down")}><ArrowDown className="size-4" strokeWidth={1.75} /></Button>
                 <DropdownMenu>
                   <DropdownTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={`Acciones para ${t.name}`}><MoreHorizontal className="size-[18px]" /></Button>
+                    <Button variant="ghost" size="icon" aria-label={`Acciones para ${t.name}`}><MoreHorizontal className="size-[18px]" strokeWidth={1.75} /></Button>
                   </DropdownTrigger>
                   <DropdownContent>
-                    <DropdownItem onSelect={() => setEditing(t)}><Pencil /> Editar</DropdownItem>
-                    <DropdownItem danger onSelect={() => setRemoving(t)}><Trash2 /> Eliminar</DropdownItem>
+                    <DropdownItem onSelect={() => setEditing(t)}><Pencil strokeWidth={1.75} /> Editar</DropdownItem>
+                    <DropdownItem danger onSelect={() => setRemoving(t)}><Trash2 strokeWidth={1.75} /> Eliminar</DropdownItem>
                   </DropdownContent>
                 </DropdownMenu>
               </div>

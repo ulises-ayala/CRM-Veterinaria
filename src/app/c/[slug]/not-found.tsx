@@ -5,8 +5,9 @@ import { buttonClass } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md items-center px-6">
+    <main className="mx-auto flex min-h-[60dvh] w-full max-w-md items-center py-6">
       <EmptyState
+        className="glass w-full rounded-[30px]"
         icon={<PawPrint />}
         title="No encontramos esa página"
         description="Puede que el enlace esté incompleto o que la mascota no figure en tu cuenta."

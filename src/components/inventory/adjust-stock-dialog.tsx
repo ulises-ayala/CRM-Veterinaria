@@ -66,7 +66,7 @@ export function AdjustStockDialog({ product, label = "Ajustar stock", variant = 
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
       <DialogTrigger asChild>
         <Button variant={variant} size={size} aria-label={iconOnly ? `${label}: ${product.name}` : undefined}>
-          <SlidersHorizontal className="size-4" aria-hidden />{!iconOnly && ` ${label}`}
+          <SlidersHorizontal className="size-4" aria-hidden strokeWidth={1.75} />{!iconOnly && ` ${label}`}
         </Button>
       </DialogTrigger>
       <DialogContent title="Ajustar stock" description={`${product.name} · hay ${formatQty(product.stockMilli, unit)}`}>

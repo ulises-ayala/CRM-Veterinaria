@@ -28,7 +28,7 @@ export function CatalogFilters({ kind, categoryId, status, low, categories }: { 
         </Select>
       </div>
       <div className="flex gap-1.5">
-        <button type="button" aria-pressed={low} onClick={() => update({ filtro: low ? null : "bajo" })} className={chipClass(low, "h-9")}>
+        <button type="button" aria-pressed={low} onClick={() => update({ filtro: low ? null : "bajo" })} className={chipClass(low, "h-10 sm:h-9")}>
           Stock bajo
         </button>
       </div>

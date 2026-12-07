@@ -14,32 +14,33 @@ export function PickPetButton({ className, children }: { className?: string; chi
   );
 }
 
-const mobile = "flex h-14 flex-col items-center justify-center gap-1 rounded-control text-[13px] font-medium transition-[transform,background-color] duration-150 ease-snap active:scale-[0.97]";
+const mobile =
+  "flex h-12 items-center justify-center gap-1.5 rounded-full text-[14px] font-medium transition-[transform,background-color] duration-150 ease-snap active:scale-[0.97]";
 
-/** Tres acciones rápidas: fila de 3 columnas en mobile, botones en desktop. */
+/** Tres acciones rápidas: fila de 3 píldoras en mobile, botones en desktop. */
 export function QuickActions() {
   return (
     <>
       <div className="grid grid-cols-3 gap-2 sm:hidden">
         <PickPetButton className={cn(mobile, "bg-night text-night-fg")}>
-          <ClipboardPlus className="size-[18px]" aria-hidden /> Evento
+          <ClipboardPlus className="size-[18px]" strokeWidth={1.75} aria-hidden /> Evento
         </PickPetButton>
-        <Link href="/panel/agenda?nuevo=1" className={cn(mobile, "border border-line-strong bg-surface text-ink")}>
-          <CalendarPlus className="size-[18px]" aria-hidden /> Turno
+        <Link href="/panel/agenda?nuevo=1" className={cn(mobile, "pill-white text-ink")}>
+          <CalendarPlus className="size-[18px]" strokeWidth={1.75} aria-hidden /> Turno
         </Link>
-        <Link href="/panel/mascotas?nuevo=1" className={cn(mobile, "border border-line-strong bg-surface text-ink")}>
-          <PawPrint className="size-[18px]" aria-hidden /> Mascota
+        <Link href="/panel/mascotas?nuevo=1" className={cn(mobile, "pill-white text-ink")}>
+          <PawPrint className="size-[18px]" strokeWidth={1.75} aria-hidden /> Mascota
         </Link>
       </div>
       <div className="hidden shrink-0 items-center gap-2 sm:flex">
         <PickPetButton className={buttonClass("night", "md")}>
-          <ClipboardPlus className="size-4" aria-hidden /> Registrar evento
+          <ClipboardPlus className="size-4" strokeWidth={1.75} aria-hidden /> Registrar evento
         </PickPetButton>
         <Link href="/panel/agenda?nuevo=1" className={buttonClass("secondary", "md")}>
-          <CalendarPlus className="size-4" aria-hidden /> Nuevo turno
+          <CalendarPlus className="size-4" strokeWidth={1.75} aria-hidden /> Nuevo turno
         </Link>
         <Link href="/panel/mascotas?nuevo=1" className={buttonClass("secondary", "md")}>
-          <PawPrint className="size-4" aria-hidden /> Nueva mascota
+          <PawPrint className="size-4" strokeWidth={1.75} aria-hidden /> Nueva mascota
         </Link>
       </div>
     </>

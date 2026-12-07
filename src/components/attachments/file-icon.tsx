@@ -2,11 +2,11 @@ import { File, FileAudio, FileSpreadsheet, FileText, FileVideo, ImageIcon } from
 import { extensionOf } from "@/lib/file-type";
 
 export function FileIcon({ kind, fileName, className }: { kind: string; fileName: string; className?: string }) {
-  if (kind === "IMAGE") return <ImageIcon className={className} aria-hidden />;
-  if (kind === "VIDEO") return <FileVideo className={className} aria-hidden />;
-  if (kind === "AUDIO") return <FileAudio className={className} aria-hidden />;
+  if (kind === "IMAGE") return <ImageIcon className={className} aria-hidden strokeWidth={1.75} />;
+  if (kind === "VIDEO") return <FileVideo className={className} aria-hidden strokeWidth={1.75} />;
+  if (kind === "AUDIO") return <FileAudio className={className} aria-hidden strokeWidth={1.75} />;
   const ext = extensionOf(fileName);
-  if (["xls", "xlsx", "ods", "csv"].includes(ext)) return <FileSpreadsheet className={className} aria-hidden />;
-  if (["pdf", "doc", "docx", "odt", "txt"].includes(ext)) return <FileText className={className} aria-hidden />;
-  return <File className={className} aria-hidden />;
+  if (["xls", "xlsx", "ods", "csv"].includes(ext)) return <FileSpreadsheet className={className} aria-hidden strokeWidth={1.75} />;
+  if (["pdf", "doc", "docx", "odt", "txt"].includes(ext)) return <FileText className={className} aria-hidden strokeWidth={1.75} />;
+  return <File className={className} aria-hidden strokeWidth={1.75} />;
 }

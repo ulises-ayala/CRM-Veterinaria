@@ -42,7 +42,7 @@ export function AccountStatement({
         </div>
         <div>
           <PrintHeading>Saldo</PrintHeading>
-          <p className="tnum font-display text-[30px] font-bold leading-none tracking-[-0.02em]">{formatARS(balanceCents)}</p>
+          <p className="tnum font-display text-[32px] font-medium leading-none tracking-[-0.03em]">{formatARS(balanceCents)}</p>
           <p className="mt-1.5 text-[12px] text-ink-3">{balanceCents > 0 ? "Saldo pendiente de pago a la fecha." : "La cuenta está al día."}</p>
         </div>
       </div>
@@ -52,7 +52,7 @@ export function AccountStatement({
           <dl className="print-avoid grid grid-cols-4 gap-3">
             {AGING_BUCKETS.map((b) => (
               <div key={b}>
-                <dt className="text-[11px] text-ink-3">{AGING_LABEL[b]}</dt>
+                <dt className="text-[12px] text-ink-3">{AGING_LABEL[b]}</dt>
                 <dd className="tnum text-[14px] font-semibold">{formatARS(aging[b])}</dd>
               </div>
             ))}
@@ -65,7 +65,7 @@ export function AccountStatement({
       ) : (
         <table className="w-full text-left text-[12.5px]">
           <thead>
-            <tr className="border-b border-ink/40 text-[11px] text-ink-3">
+            <tr className="border-b border-ink/40 text-[12px] text-ink-3">
               <th className="w-[22mm] py-1.5 font-medium">Fecha</th>
               <th className="py-1.5 font-medium">Detalle</th>
               <th className="w-[26mm] py-1.5 text-right font-medium">Debe</th>

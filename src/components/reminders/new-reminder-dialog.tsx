@@ -46,8 +46,8 @@ export function NewReminderDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setErrors({}); }}>
       <DialogTrigger asChild>
-        <Button variant={variant} size="sm">
-          <Plus className="size-3.5" aria-hidden /> Nuevo recordatorio
+        <Button variant={variant} size={variant === "primary" ? "md" : "sm"} className={variant === "secondary" ? "max-sm:h-10 max-sm:px-4" : undefined}>
+          <Plus className={variant === "primary" ? "size-4" : "size-3.5"} strokeWidth={1.75} aria-hidden /> Nuevo recordatorio
         </Button>
       </DialogTrigger>
       <DialogContent title="Nuevo recordatorio" description={petName ? `Para ${petName}` : "Para recordar algo puntual, como un control post-cirugía."} className="max-w-[460px]">

@@ -148,9 +148,9 @@ export function EventTypesManager({ types }: { types: EventTypeRow[] }) {
   const [pending, startTransition] = React.useTransition();
 
   return (
-    <div className="space-y-6">
-      <div className="flex gap-3.5 rounded-card bg-apricot-soft p-4 text-[14px] leading-relaxed text-ink-2 sm:p-5">
-        <Info className="mt-0.5 size-5 shrink-0 text-apricot-ink" aria-hidden />
+    <div className="space-y-3">
+      <div className="glass-accent flex gap-3.5 rounded-card p-5 text-[14px] leading-relaxed text-ink-2 sm:p-6">
+        <Info className="mt-0.5 size-5 shrink-0 text-ink" aria-hidden strokeWidth={1.75} />
         <div>
           <p className="font-semibold text-ink">¿Qué significa “se repite”?</p>
           <p className="mt-1">
@@ -160,12 +160,13 @@ export function EventTypesManager({ types }: { types: EventTypeRow[] }) {
       </div>
 
       <Section
+        className="glass rounded-card p-5 sm:p-6"
         title="Plan sanitario"
         description={`${types.length} tipos de evento. Es la lista que ves al registrar algo en la ficha de una mascota.`}
-        action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden /> Nuevo tipo</Button>}
+        action={<Button size="sm" onClick={() => setEditing("new")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo tipo</Button>}
       >
         {types.length === 0 ? (
-          <EmptyState icon={<ShieldPlus />} title="Todavía no hay plan sanitario" description="Agregá las vacunas y controles que ofrece tu clínica y cada cuánto se repiten." action={<Button onClick={() => setEditing("new")}>Agregar el primero</Button>} />
+          <EmptyState icon={<ShieldPlus strokeWidth={1.75} />} title="Todavía no hay plan sanitario" description="Agregá las vacunas y controles que ofrece tu clínica y cada cuánto se repiten." action={<Button onClick={() => setEditing("new")}>Agregar el primero</Button>} />
         ) : (
           <div className="space-y-8">
             {EVENT_CATEGORIES.map((cat) => {
@@ -176,24 +177,24 @@ export function EventTypesManager({ types }: { types: EventTypeRow[] }) {
                   <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{EVENT_CATEGORY_LABEL[cat as EventCategory] ?? cat}</h3>
                   <ul className="-mx-3 divide-y divide-line">
                     {items.map((t) => (
-                      <li key={t.id} className="flex items-center gap-3 rounded-control px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/60">
+                      <li key={t.id} className="flex items-center gap-3 rounded-control px-3 py-3 transition-colors [@media(hover:hover)]:hover:bg-sunken">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                            <p className={`font-semibold leading-snug ${t.active ? "" : "text-ink-3"}`}>{t.name}</p>
+                            <p className={`font-medium leading-snug ${t.active ? "" : "text-ink-3"}`}>{t.name}</p>
                             {!t.active && <Badge tone="warn">Desactivado</Badge>}
                           </div>
                           <p className="mt-0.5 text-[13px] text-ink-3">{speciesLabel(t.species)}</p>
                         </div>
                         <Badge tone={t.repeatEveryDays != null ? "brand" : "neutral"} className="shrink-0">
-                          <Repeat className="size-3" aria-hidden />{repeatLabel(t.repeatEveryDays)}
+                          <Repeat className="size-3" aria-hidden strokeWidth={1.75} />{repeatLabel(t.repeatEveryDays)}
                         </Badge>
                         <DropdownMenu>
                           <DropdownTrigger asChild>
-                            <Button variant="ghost" size="icon" aria-label={`Acciones para ${t.name}`}><MoreHorizontal className="size-[18px]" /></Button>
+                            <Button variant="ghost" size="icon" aria-label={`Acciones para ${t.name}`}><MoreHorizontal className="size-[18px]" strokeWidth={1.75} /></Button>
                           </DropdownTrigger>
                           <DropdownContent>
-                            <DropdownItem onSelect={() => setEditing(t)}><Pencil /> Editar</DropdownItem>
-                            <DropdownItem danger onSelect={() => setRemoving(t)}><Trash2 /> Eliminar</DropdownItem>
+                            <DropdownItem onSelect={() => setEditing(t)}><Pencil strokeWidth={1.75} /> Editar</DropdownItem>
+                            <DropdownItem danger onSelect={() => setRemoving(t)}><Trash2 strokeWidth={1.75} /> Eliminar</DropdownItem>
                           </DropdownContent>
                         </DropdownMenu>
                       </li>

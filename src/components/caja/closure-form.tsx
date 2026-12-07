@@ -61,9 +61,9 @@ export function ClosureForm({ expectedCents, openingCents, canEditOpening }: { e
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       <Field label="Efectivo contado en el cajón" htmlFor="cl-counted" error={errors.counted?.[0]} hint="Contá billetes y monedas, incluido el fondo.">
-        <div className="flex items-center gap-2 rounded-control border border-line-strong bg-surface px-3.5 focus-within:border-brand-700 focus-within:ring-[3px] focus-within:ring-brand/30">
-          <span className="font-display text-[26px] font-semibold text-ink-3" aria-hidden>$</span>
-          <input id="cl-counted" inputMode="decimal" autoComplete="off" value={counted} onChange={(e) => setCounted(e.target.value)} placeholder="0" className="tnum h-14 min-w-0 flex-1 bg-transparent font-display text-[34px] font-bold tracking-[-0.03em] outline-none! placeholder:text-line-strong" />
+        <div className="flex items-center gap-2 rounded-control border border-line-strong bg-field px-4 transition-[border-color,box-shadow,background-color] duration-150 hover:border-ink-3/50 focus-within:border-brand-700 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand/25">
+          <span className="display-num text-[28px] text-ink-3" aria-hidden>$</span>
+          <input id="cl-counted" inputMode="decimal" autoComplete="off" value={counted} onChange={(e) => setCounted(e.target.value)} placeholder="0" className="display-num h-16 min-w-0 flex-1 bg-transparent text-[36px] outline-none! placeholder:text-line-strong" />
         </div>
       </Field>
 
@@ -81,7 +81,7 @@ export function ClosureForm({ expectedCents, openingCents, canEditOpening }: { e
         <Textarea id="cl-note" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej: faltó un vuelto de $ 500" aria-invalid={!!errors.note || undefined} />
       </Field>
 
-      <Button type="submit" loading={pending}><Lock className="size-4" aria-hidden /> Cerrar caja</Button>
+      <Button type="submit" loading={pending}><Lock className="size-4" aria-hidden strokeWidth={1.75} /> Cerrar caja</Button>
 
       <ConfirmDialog
         open={confirm}

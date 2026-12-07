@@ -16,7 +16,7 @@ export function PetDocumentsMenu({ petId }: { petId: string }) {
     <DropdownMenu>
       <DropdownTrigger asChild>
         <Button variant="secondary" size="md">
-          <FileText className="size-4" aria-hidden /> Documentos <ChevronDown className="size-3.5 text-ink-3" aria-hidden />
+          <FileText className="size-4" aria-hidden strokeWidth={1.75} /> Documentos <ChevronDown className="size-3.5 text-ink-3" aria-hidden strokeWidth={1.75} />
         </Button>
       </DropdownTrigger>
       <DropdownContent className="min-w-[280px]">

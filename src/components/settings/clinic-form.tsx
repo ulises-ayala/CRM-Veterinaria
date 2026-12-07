@@ -59,9 +59,9 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid grid-cols-1 gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="space-y-12">
-        <Section title="Datos de la clínica" description="Aparecen en el portal de los dueños y en los avisos.">
+    <form onSubmit={onSubmit} className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="min-w-0 space-y-3">
+        <Section className="glass rounded-card p-5 sm:p-6" title="Datos de la clínica" description="Aparecen en el portal de los dueños y en los avisos.">
           <div className="space-y-4">
             {formError && <p role="alert" className="rounded-control bg-danger-soft px-3.5 py-2.5 text-sm text-danger-ink">{formError}</p>}
             <Field label="Nombre" htmlFor="c-name" error={errors.name?.[0]}>
@@ -84,14 +84,14 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
           </div>
         </Section>
 
-        <Section title="Marca" description="El color se usa en botones, selecciones y detalles; nunca como fondo de pantalla.">
+        <Section className="glass rounded-card p-5 sm:p-6" title="Marca" description="El color se usa en botones, selecciones y detalles; nunca como fondo de pantalla.">
           <div className="space-y-5">
             <div>
               <p className="mb-2 text-[13px] font-medium text-ink-2" id="presets-label">Color principal</p>
               <div className="flex flex-wrap gap-x-7 gap-y-3.5" role="group" aria-labelledby="presets-label">
                 {PRESETS.map((g) => (
                   <div key={g.group}>
-                    <p className="mb-1.5 text-xs text-ink-3">{g.group}</p>
+                    <p className="mb-1.5 text-xs text-ink-2">{g.group}</p>
                     <div className="flex flex-wrap gap-2">
                       {g.items.map((p) => {
                         const on = color.toLowerCase() === p.hex;
@@ -104,12 +104,12 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
                             aria-pressed={on}
                             title={p.name}
                             className={cn(
-                              "grid size-9 place-items-center rounded-full border-2 transition-[transform,box-shadow] duration-150 ease-snap active:scale-90",
+                              "grid size-10 place-items-center rounded-full border-2 transition-[transform,box-shadow] duration-150 ease-snap active:scale-90 sm:size-9",
                               on ? "border-ink shadow-sm" : "border-transparent ring-1 ring-inset ring-black/10 [@media(hover:hover)]:hover:scale-110",
                             )}
                             style={{ background: p.hex }}
                           >
-                            {on && <Check className="size-4 text-white drop-shadow" aria-hidden />}
+                            {on && <Check className="size-4 text-white drop-shadow" aria-hidden strokeWidth={1.75} />}
                           </button>
                         );
                       })}
@@ -125,7 +125,7 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
                   type="color"
                   value={validColor ? color : "#4aa3e8"}
                   onChange={(e) => setColor(e.target.value)}
-                  className="h-10 w-16 cursor-pointer rounded-control border border-line-strong bg-surface p-1"
+                  className="h-10 w-16 cursor-pointer rounded-control border border-line-strong bg-field p-1"
                 />
               </Field>
               <Field label="Código" htmlFor="c-color" error={errors.primaryColor?.[0]} className="flex-1">
@@ -156,7 +156,7 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
       </div>
 
       <div className="xl:sticky xl:top-24 xl:self-start">
-        <Section title="Así se ve" description="Se actualiza mientras elegís.">
+        <Section className="glass rounded-card p-5 sm:p-6" title="Así se ve" description="Se actualiza mientras elegís.">
           <BrandPreview color={color} name={name} logoUrl={logo && !logoBroken ? logo : null} />
         </Section>
         <div className="mt-5 flex justify-end">

@@ -136,22 +136,22 @@ export function PetPhotoMenu({
               aria-hidden
               className="absolute bottom-2.5 right-2.5 z-20 grid size-11 place-items-center rounded-full bg-surface text-ink shadow-pop ring-1 ring-black/5 transition-transform duration-150 group-hover:scale-105"
             >
-              <Camera className="size-5" />
+              <Camera className="size-5" strokeWidth={1.75} />
             </span>
           </button>
         </DropdownTrigger>
         <DropdownContent align="start" className="min-w-[230px]">
           <DropdownItem className="min-h-11 sm:min-h-0" onSelect={p.openCamera}>
-            <Camera aria-hidden /> Sacar foto
+            <Camera aria-hidden strokeWidth={1.75} /> Sacar foto
           </DropdownItem>
           <DropdownItem className="min-h-11 sm:min-h-0" onSelect={p.openGallery}>
-            <ImagePlus aria-hidden /> Elegir de la galería
+            <ImagePlus aria-hidden strokeWidth={1.75} /> Elegir de la galería
           </DropdownItem>
           {p.hasPhoto && (
             <>
               <DropdownSeparator />
               <DropdownItem danger className="min-h-11 sm:min-h-0" onSelect={() => void p.remove()}>
-                <Trash2 aria-hidden /> Quitar foto
+                <Trash2 aria-hidden strokeWidth={1.75} /> Quitar foto
               </DropdownItem>
             </>
           )}
@@ -175,14 +175,14 @@ export function PetPhotoPicker({ petId, name, species, photoUrl }: { petId: stri
         <p className="mb-2 text-[13px] font-medium text-ink-2">Foto</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="md" className={TOUCH} disabled={p.busy} onClick={p.openCamera}>
-            <Camera className="size-4" aria-hidden /> Sacar foto
+            <Camera className="size-4" aria-hidden strokeWidth={1.75} /> Sacar foto
           </Button>
           <Button variant="secondary" size="md" className={TOUCH} disabled={p.busy} onClick={p.openGallery}>
-            <ImagePlus className="size-4" aria-hidden /> Elegir de la galería
+            <ImagePlus className="size-4" aria-hidden strokeWidth={1.75} /> Elegir de la galería
           </Button>
           {p.hasPhoto && (
             <Button variant="ghost" size="md" className={TOUCH} disabled={p.busy} onClick={() => void p.remove()}>
-              <Trash2 className="size-4" aria-hidden /> Quitar foto
+              <Trash2 className="size-4" aria-hidden strokeWidth={1.75} /> Quitar foto
             </Button>
           )}
         </div>
@@ -234,14 +234,14 @@ export function NewPetPhotoField({
         <p className="mb-2 text-[13px] font-medium text-ink-2">Foto (opcional)</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="md" className={TOUCH} disabled={disabled || processing} onClick={() => cameraRef.current?.click()}>
-            <Camera className="size-4" aria-hidden /> Sacar foto
+            <Camera className="size-4" aria-hidden strokeWidth={1.75} /> Sacar foto
           </Button>
           <Button variant="secondary" size="md" className={TOUCH} disabled={disabled || processing} onClick={() => galleryRef.current?.click()}>
-            <ImagePlus className="size-4" aria-hidden /> Elegir de la galería
+            <ImagePlus className="size-4" aria-hidden strokeWidth={1.75} /> Elegir de la galería
           </Button>
           {file && (
             <Button variant="ghost" size="md" className={cn(TOUCH)} disabled={disabled || processing} onClick={() => onChange(null)}>
-              <Trash2 className="size-4" aria-hidden /> Quitar foto
+              <Trash2 className="size-4" aria-hidden strokeWidth={1.75} /> Quitar foto
             </Button>
           )}
         </div>

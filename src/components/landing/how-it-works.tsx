@@ -8,8 +8,7 @@ import { PetPhoto } from "@/components/ui/pet-photo";
 import { petPhotoPath } from "@/lib/assets";
 import { cn } from "@/lib/format";
 import { type MotionPreference, travel, useElapsed, useMotionPreference, usePlayback } from "./bits/motion-preference";
-import { BlurTitle } from "./bits/title";
-import { Container, Sheet } from "./sheet";
+import { Container, Sheet, SheetHeader } from "./sheet";
 
 /*
  * Cada paso es una miniatura de la interfaz dibujada en HTML/CSS y con su propia microanimación,
@@ -20,7 +19,7 @@ import { Container, Sheet } from "./sheet";
 
 type ChipProps = { active: boolean; runKey: number; pref: MotionPreference; upcoming: boolean };
 
-const FIELD = "flex items-center justify-between rounded-control border bg-paper px-3 py-2 transition-colors duration-200";
+const FIELD = "flex items-center justify-between rounded-control border bg-field px-3 py-2 transition-colors duration-200";
 
 /** Texto que se escribe: reserva el ancho final (invisible) y superpone lo tipeado. */
 function Typed({ text, n, caret }: { text: string; n: number; caret: boolean }) {
@@ -49,17 +48,17 @@ function RegisterChip({ active, runKey, pref, upcoming }: ChipProps) {
   const saved = t >= 2250;
   return (
     <div className="space-y-2 text-[13px]" aria-hidden>
-      <p className="font-display text-[15px] font-semibold tracking-[-0.02em]">Registrar evento · Luna</p>
-      <div className={cn(FIELD, typingVac ? "border-brand" : "border-line")}>
+      <p className="font-display text-[15px] font-semibold tracking-[-0.015em]">Registrar evento · Luna</p>
+      <div className={cn(FIELD, typingVac ? "border-brand" : "border-line-strong")}>
         <span className="text-ink-3">Vacuna</span><span className="font-medium"><Typed text={vac} n={nVac} caret={typingVac} /></span>
       </div>
-      <div className={cn(FIELD, typingDate ? "border-brand" : "border-line")}>
+      <div className={cn(FIELD, typingDate ? "border-brand" : "border-line-strong")}>
         <span className="text-ink-3">Fecha</span><span className="tnum font-medium"><Typed text={date} n={nDate} caret={typingDate} /></span>
       </div>
       <span
         className={cn(
-          "flex h-9 items-center justify-center gap-1.5 rounded-control text-[13px] font-semibold transition-[background-color,transform] duration-150",
-          saved ? "bg-ok text-white" : pressed ? "bg-brand-600 text-brand-fg" : "bg-brand text-brand-fg",
+          "flex h-9 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-[background-color,transform] duration-150",
+          saved ? "bg-ok text-white" : pressed ? "bg-night-2 text-night-fg" : "bg-night text-night-fg",
           pressed && pref === "full" && "scale-[0.97]",
         )}
       >
@@ -83,12 +82,12 @@ function ScheduleChip({ active, runKey, pref, upcoming }: ChipProps) {
   return (
     <div className="space-y-2.5" aria-hidden>
       <div className="flex items-center gap-2.5">
-        <span className="grid size-9 place-items-center rounded-xl bg-brand-100 text-brand-800"><Syringe className="size-[18px]" /></span>
+        <span className="grid size-9 place-items-center rounded-full bg-brand-100 text-brand-800"><Syringe className="size-[18px]" strokeWidth={1.75} /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold leading-tight">Antirrábica</p>
           <p className="text-[12.5px] text-ink-2">Próxima dosis</p>
         </div>
-        <span className={cn("rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-ink-2", slide(pill))}>+12 meses</span>
+        <span className={cn("rounded-full bg-field px-2 py-0.5 text-[11px] font-medium text-ink-2", slide(pill))}>+12 meses</span>
       </div>
       <p className="display-num tnum text-[30px] leading-none">{chars.join("")}</p>
       <div className={slide(badge)}>
@@ -116,7 +115,7 @@ function NoticeChip({ active, runKey, pref, upcoming }: ChipProps) {
           Hola Carolina, a Luna le toca la antirrábica el 04/12. ¿Te reservamos turno?
         </p>
       </div>
-      <p className="grid h-4 text-[12px] text-ink-3">
+      <p className="grid h-4 text-[12px] text-ink-2">
         <span className={cn("col-start-1 row-start-1 flex items-center gap-1 transition-opacity duration-300", sent && !seen ? "opacity-100" : "opacity-0")}><Check className="size-3.5" strokeWidth={3} /> Enviado</span>
         <span className={cn("col-start-1 row-start-1 flex items-center gap-1 transition-opacity duration-300", seen ? "opacity-100" : "opacity-0")}><CheckCheck className="size-3.5 text-info" strokeWidth={3} /> Visto</span>
       </p>
@@ -135,10 +134,10 @@ function PortalChip({ active, runKey, pref, upcoming }: ChipProps) {
   return (
     <div className="space-y-2.5" aria-hidden>
       <p className="flex items-center gap-1.5 text-[12px] font-semibold text-ink-3"><Bell className="size-3.5" /> Portal de Carolina</p>
-      <div className={cn("flex items-center gap-3 rounded-card border border-line bg-paper p-2.5 transition-[opacity,transform] duration-500 ease-out", card ? "opacity-100" : "opacity-0", !card && pref === "full" && "translate-y-2")}>
+      <div className={cn("flex items-center gap-3 rounded-[18px] border border-edge bg-field p-2.5 transition-[opacity,transform] duration-500 ease-out", card ? "opacity-100" : "opacity-0", !card && pref === "full" && "translate-y-2")}>
         <PetPhoto species="DOG" photoUrl={petPhotoPath("Luna")} size="md" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[17px] font-semibold leading-none tracking-[-0.03em]">Luna</p>
+          <p className="font-display text-[17px] font-medium leading-none tracking-[-0.03em]">Luna</p>
           <p className="mt-1 truncate text-[12.5px] text-ink-2">Antirrábica · <span className="tnum">04/12</span></p>
         </div>
         <ChevronRight className="size-4 text-ink-3" />
@@ -149,8 +148,8 @@ function PortalChip({ active, runKey, pref, upcoming }: ChipProps) {
       <div className={cn("relative transition-opacity duration-300", button ? "opacity-100" : "opacity-0")}>
         <span
           className={cn(
-            "flex h-9 items-center justify-center gap-1.5 rounded-control text-[13px] font-semibold transition-[background-color,transform] duration-150",
-            done ? "bg-ok text-white" : pressed ? "bg-brand-600 text-brand-fg" : "bg-brand text-brand-fg",
+            "flex h-9 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-[background-color,transform] duration-150",
+            done ? "bg-ok text-white" : pressed ? "bg-night-2 text-night-fg" : "bg-night text-night-fg",
             pressed && pref === "full" && "scale-[0.97]",
           )}
         >
@@ -209,29 +208,26 @@ export function HowItWorks() {
   const fillTransition = { duration: leaving ? LEAD / 1000 : wrapping ? 0.5 : 0.4, ease: leaving ? ("linear" as const) : ("easeOut" as const) };
 
   return (
-    <Sheet tone="paper" id="como-funciona" labelledBy="como-titulo">
+    <Sheet id="como-funciona" labelledBy="como-titulo">
       <Container>
-        <div className="max-w-[46rem]">
-          <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-brand-800">Cómo funciona</p>
-          <h2 id="como-titulo" className="text-[36px] leading-[1] tracking-[-0.045em] sm:text-[56px]">
-            <BlurTitle text="Registrás una vacuna. Huella se acuerda del resto." />
-          </h2>
-        </div>
+        <SheetHeader id="como-titulo" eyebrow="Cómo funciona" title="Registrás una vacuna." muted="Huella se acuerda del resto.">
+          Cuatro pasos que pasan solos, desde el consultorio hasta el celular del dueño. Tocá uno para verlo de nuevo.
+        </SheetHeader>
 
         <div ref={ref} {...bind} className="mt-14 sm:mt-20">
-          <ol className="relative grid grid-cols-1 gap-5 lg:grid-cols-4 lg:gap-6">
+          <ol className="relative grid grid-cols-1 gap-4 lg:grid-cols-4 lg:gap-3">
             {/* Hilo que se llena: horizontal en desktop, vertical en mobile */}
-            <span aria-hidden className="absolute bottom-5 left-[19px] top-5 w-0.5 rounded-full bg-line lg:bottom-auto lg:left-5 lg:right-[calc(25%-38px)] lg:h-0.5 lg:w-auto" />
+            <span aria-hidden className="absolute bottom-5 left-[19px] top-5 w-0.5 rounded-full bg-line-strong lg:bottom-auto lg:left-5 lg:right-[calc(25%-38px)] lg:h-0.5 lg:w-auto" />
             <motion.span
               aria-hidden
-              className="absolute bottom-5 left-[19px] top-5 w-0.5 origin-top rounded-full bg-brand lg:hidden"
+              className="absolute bottom-5 left-[19px] top-5 w-0.5 origin-top rounded-full bg-night lg:hidden"
               initial={false}
               animate={{ scaleY: fill / LAST }}
               transition={fillTransition}
             />
             <motion.span
               aria-hidden
-              className="absolute left-5 right-[calc(25%-38px)] top-5 hidden h-0.5 origin-left rounded-full bg-brand lg:block"
+              className="absolute left-5 right-[calc(25%-38px)] top-5 hidden h-0.5 origin-left rounded-full bg-night lg:block"
               initial={false}
               animate={{ scaleX: fill / LAST }}
               transition={fillTransition}
@@ -241,11 +237,11 @@ export function HowItWorks() {
               const done = i < index;
               return (
                 <motion.li
-                  key={title}
-                  className="relative pl-12 lg:pl-0 lg:pt-14"
-                  initial={{ opacity: 0, y: travel(pref, 12) }}
+                  key={`${title}-${pref}`}
+                  className="relative flex flex-col pl-12 lg:pl-0 lg:pt-16"
+                  initial={pref === "reduced" ? false : { opacity: 0, y: travel(pref, 12) }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+                  viewport={{ once: true, margin: "0px 0px -8% 0px" }}
                   transition={{ duration: 0.5, delay: i * 0.08, ease: [0.23, 1, 0.32, 1] }}
                 >
                   <button
@@ -254,34 +250,38 @@ export function HowItWorks() {
                     aria-hidden
                     onClick={() => jump(i)}
                     className={cn(
-                      "absolute left-0 top-0 grid size-10 place-items-center rounded-full font-display text-[15px] font-bold transition-[background-color,color,box-shadow] duration-300 active:scale-95",
-                      isActive ? "bg-brand text-brand-fg shadow-[0_0_0_5px_color-mix(in_oklch,var(--brand)_18%,transparent)]" : done ? "bg-brand-100 text-brand-800" : "bg-sunken text-ink-3",
+                      "absolute left-0 top-0 grid size-10 place-items-center rounded-full font-display text-[15px] font-semibold transition-[background-color,color,box-shadow] duration-300 active:scale-95",
+                      isActive ? "bg-night text-night-fg shadow-[0_0_0_5px_color-mix(in_oklch,var(--night)_12%,transparent)]" : done ? "pill-white text-ink" : "pill-white text-ink-3",
                     )}
                   >
                     {i + 1}
                   </button>
-                  {/* Click en la miniatura: salta a ese paso (conveniencia para mouse; el teclado usa el título) */}
-                  <div
-                    aria-hidden
-                    onClick={() => jump(i)}
-                    className={cn(
-                      "soft-card soft-card-lift cursor-pointer rounded-card p-4",
-                      isActive ? "ring-2 ring-brand/30" : "opacity-75",
-                    )}
-                  >
-                    <Chip active={isActive && started} runKey={runKey} pref={pref} upcoming={started && i > index} />
-                  </div>
-                  <h3 className="mt-4 text-[21px] leading-tight tracking-[-0.03em]">
-                    <button
-                      type="button"
-                      aria-current={isActive ? "step" : undefined}
+                  <div className={cn("glass flex flex-1 flex-col rounded-[28px] p-2 transition-colors duration-300", isActive && "bg-white/85")}>
+                    {/* Click en la miniatura: salta a ese paso (conveniencia para mouse; el teclado usa el título) */}
+                    <div
+                      aria-hidden
                       onClick={() => jump(i)}
-                      className="rounded-md text-left outline-offset-4 focus-visible:outline-2 focus-visible:outline-brand"
+                      className={cn(
+                        "min-h-[212px] cursor-pointer rounded-[22px] bg-sunken p-4 transition-opacity duration-300",
+                        !isActive && "opacity-70",
+                      )}
                     >
-                      <span className="sr-only">Paso {i + 1}: </span>{title}
-                    </button>
-                  </h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{text}</p>
+                      <Chip active={isActive && started} runKey={runKey} pref={pref} upcoming={started && i > index} />
+                    </div>
+                    <div className="px-3 pb-3 pt-4">
+                      <h3 className="text-[20px] font-medium leading-tight tracking-[-0.025em]">
+                        <button
+                          type="button"
+                          aria-current={isActive ? "step" : undefined}
+                          onClick={() => jump(i)}
+                          className="rounded-md text-left outline-offset-4"
+                        >
+                          <span className="sr-only">Paso {i + 1}: </span>{title}
+                        </button>
+                      </h3>
+                      <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{text}</p>
+                    </div>
+                  </div>
                 </motion.li>
               );
             })}

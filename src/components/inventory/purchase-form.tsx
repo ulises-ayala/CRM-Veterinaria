@@ -11,6 +11,7 @@ import { createPurchaseAction } from "@/server/actions/sales";
 import type { PosProduct } from "@/server/services/catalog";
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABEL } from "@/lib/constants";
 import { cn } from "@/lib/format";
+import { Figure } from "@/components/charts/panel-kit";
 import { centsToInput, formatARS, parseAmountToCents } from "@/lib/money";
 import { lineAmount, marginPct, parseQty, qtyToInput } from "@/lib/sales-math";
 
@@ -130,9 +131,9 @@ export function PurchaseForm({
   const setLine = (key: string, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="min-w-0 space-y-7">
-        <section className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px_170px]" aria-label="Datos de la factura">
+    <form onSubmit={submit} noValidate className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0 space-y-3">
+        <section className="glass grid gap-4 rounded-card p-5 sm:grid-cols-[minmax(0,1fr)_200px_170px] sm:p-6" aria-label="Datos de la factura">
           <Field label="Proveedor" htmlFor="pu-sup">
             <Select id="pu-sup" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="h-11">
               <option value="">Elegí un proveedor</option>
@@ -147,16 +148,17 @@ export function PurchaseForm({
           </Field>
         </section>
 
+        <div className="glass rounded-card p-5 sm:p-6">
         <section aria-label="Productos comprados" className="space-y-4">
           <ProductSearch products={products.filter((p) => p.kind === "PRODUCT")} onAdd={add} placeholder="Escaneá o buscá el producto que compraste…" />
           {lines.length === 0 ? (
-            <div className="rounded-control border border-dashed border-line-strong px-6 py-10 text-center">
-              <PackagePlus className="mx-auto size-6 text-ink-3" aria-hidden />
+            <div className="rounded-control border border-dashed border-line-strong bg-white/30 px-6 py-10 text-center">
+              <PackagePlus className="mx-auto size-6 text-ink-3" aria-hidden strokeWidth={1.75} />
               <p className="mt-3 text-[15px] font-medium">Agregá lo que viene en la factura</p>
-              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-3">Escaneá el código de barras o buscá por nombre. Después cargá cantidad y costo de cada renglón.</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-ink-2">Escaneá el código de barras o buscá por nombre. Después cargá cantidad y costo de cada renglón.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-line/70">
+            <ul className="divide-y divide-line">
               {lines.map((l, i) => {
                 const p = parsed[i];
                 const newMargin = p.costCents && p.priceCents ? marginPct(p.costCents, p.priceCents) : null;
@@ -168,8 +170,8 @@ export function PurchaseForm({
                         <p className="truncate text-[15px] font-medium">{l.product.name}</p>
                         <p className="tnum flex flex-wrap items-center gap-x-2 text-[13px] text-ink-3">{l.product.code} · <StockChip p={l.product} /></p>
                       </div>
-                      <p className="tnum w-28 shrink-0 pt-0.5 text-right text-[15px] font-semibold">{formatARS(p.total)}</p>
-                      <Button type="button" size="sm" variant="ghost" aria-label={`Quitar ${l.product.name}`} className="w-9 shrink-0 px-0" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><X className="size-4" aria-hidden /></Button>
+                      <p className="tnum w-28 shrink-0 pt-0.5 text-right text-[15px] font-medium">{formatARS(p.total)}</p>
+                      <Button type="button" size="icon" variant="ghost" aria-label={`Quitar ${l.product.name}`} className="-mt-1.5 shrink-0" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><X className="size-4" aria-hidden strokeWidth={1.75} /></Button>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                       <Field label={`Cantidad${unit !== "u" ? ` (${unit})` : ""}`} htmlFor={`q-${l.key}`}>
@@ -193,13 +195,14 @@ export function PurchaseForm({
             </ul>
           )}
         </section>
-        <Field label="Nota" htmlFor="pu-note" hint="Opcional.">
+        <Field label="Nota" htmlFor="pu-note" hint="Opcional." className="mt-5 border-t border-line pt-5">
           <Input id="pu-note" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
         </Field>
+        </div>
       </div>
 
-      <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Resumen de la compra">
-        <div className="space-y-5 rounded-card border border-line bg-surface p-5">
+      <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Resumen de la compra">
+        <div className="space-y-5 rounded-card glass p-5 sm:p-6">
           <dl className="space-y-2 text-[15px]">
             <div className="flex justify-between gap-3"><dt className="text-ink-2">Suma de renglones</dt><dd className="tnum font-medium">{formatARS(itemsTotal)}</dd></div>
           </dl>
@@ -217,9 +220,9 @@ export function PurchaseForm({
               )}
             </div>
           )}
-          <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4">
+          <div className="flex items-baseline justify-between gap-3 rounded-control bg-sunken px-4 py-3.5">
             <span className="text-sm font-medium text-ink-2">Total a pagar</span>
-            <span className="tnum font-display text-[30px] font-semibold leading-none tracking-[-0.02em]">{formatARS(Math.max(total, 0))}</span>
+            <span className="display-num text-[32px]"><Figure value={formatARS(Math.max(total, 0))} /></span>
           </div>
           <div className="grid grid-cols-[minmax(0,1fr)_130px] gap-3">
             <Field label="Pagado ahora" htmlFor="pu-paid">

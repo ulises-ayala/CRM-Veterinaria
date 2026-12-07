@@ -88,7 +88,7 @@ function Phone({ beat, pref, started }: { beat: number; pref: MotionPreference; 
           )}
          
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-night text-brand"><PawPrint className="size-4" /></span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-brand-fg"><PawPrint className="size-4" strokeWidth={1.75} /></span>
           <div className="min-w-0">
             <p className="flex items-baseline justify-between gap-2 text-[11px] font-semibold">San Roque <span className="font-normal text-ink-3">ahora</span></p>
             <p className="mt-0.5 text-[12px] leading-snug text-ink-2">A Luna le toca la desparasitación. ¿Te reservamos turno?</p>
@@ -120,22 +120,37 @@ export function Owners() {
   const lit = BEATS[beat].benefit;
 
   return (
-    <Sheet tone="sunken" id="para-los-duenos" labelledBy="duenos-titulo">
+    <Sheet tone="stage" id="para-los-duenos" labelledBy="duenos-titulo">
       <Container>
         <div ref={ref} className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[auto_1fr] lg:gap-24">
           <FadeIn className="order-2 lg:order-1">
             <Phone beat={beat} pref={pref} started={started} />
           </FadeIn>
           <div className="order-1 lg:order-2">
-            <SheetHeader id="duenos-titulo" eyebrow="Para los dueños" title="Los dueños ven todo desde el celular.">
+            <SheetHeader id="duenos-titulo" eyebrow="Para los dueños" title="Los dueños ven todo" muted="desde el celular.">
               Es el portal de tu clínica: con tu nombre, tu logo y tu color.
             </SheetHeader>
-            <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+            <ul className="mt-10 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {BENEFITS.map(({ Icon, title, text }, i) => (
-                <FadeIn as="li" key={title} delay={i * 0.08} className={cn("-m-3 flex gap-4 rounded-card p-3 transition-[background-color,box-shadow] duration-500", lit === i ? "bg-surface shadow-[0_1px_2px_rgb(10_20_35/0.04),0_8px_24px_-12px_rgb(10_20_35/0.18)]" : "")}>
-                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl transition-colors duration-500", lit === i ? "bg-brand text-brand-fg" : "bg-brand-100 text-brand-800")}><Icon className="size-5" aria-hidden /></span>
+                <FadeIn
+                  as="li"
+                  key={title}
+                  delay={i * 0.08}
+                  className={cn(
+                    "flex gap-4 rounded-[24px] border p-4 transition-[background-color,border-color] duration-500",
+                    lit === i ? "border-edge bg-white/85" : "border-transparent",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-500",
+                      lit === i ? "bg-night text-night-fg" : "pill-white text-ink",
+                    )}
+                  >
+                    <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                  </span>
                   <div>
-                    <h3 className="text-[17px] tracking-[-0.02em]">{title}</h3>
+                    <h3 className="text-[17px] tracking-[-0.015em]">{title}</h3>
                     <p className="mt-1 text-[14.5px] leading-relaxed text-ink-2">{text}</p>
                   </div>
                 </FadeIn>

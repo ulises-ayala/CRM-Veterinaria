@@ -20,8 +20,8 @@ export function PetTabs({
 }) {
   const [tab, setTab] = React.useState<TabId>(defaultTab);
   const tabs: { id: TabId; label: string; icon: React.ReactNode; count?: number }[] = [
-    { id: "historia", label: "Historia clínica", icon: <ClipboardList className="size-[18px]" aria-hidden /> },
-    { id: "citas", label: "Próximas citas", icon: <CalendarClock className="size-[18px]" aria-hidden />, count: upcomingCount },
+    { id: "historia", label: "Historia clínica", icon: <ClipboardList className="hidden size-[18px] sm:block" strokeWidth={1.75} aria-hidden /> },
+    { id: "citas", label: "Próximas citas", icon: <CalendarClock className="hidden size-[18px] sm:block" strokeWidth={1.75} aria-hidden />, count: upcomingCount },
   ];
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -38,7 +38,7 @@ export function PetTabs({
         role="tablist"
         aria-label="Información de la mascota"
         onKeyDown={onKeyDown}
-        className="sticky top-0 z-10 -mx-5 grid grid-cols-2 border-b border-line bg-paper/95 px-5 backdrop-blur"
+        className="glass-strong sticky top-3 z-10 grid grid-cols-2 gap-1 rounded-full p-1.5"
       >
         {tabs.map((t) => {
           const active = tab === t.id;
@@ -53,9 +53,8 @@ export function PetTabs({
               tabIndex={active ? 0 : -1}
               onClick={() => setTab(t.id)}
               className={cn(
-                "relative inline-flex h-14 items-center justify-center gap-2 text-[16px] font-semibold transition-colors duration-150 active:opacity-70",
-                "after:absolute after:inset-x-3 after:bottom-[-1px] after:h-[3px] after:rounded-full after:transition-colors",
-                active ? "text-ink after:bg-brand" : "text-ink-3 after:bg-transparent [@media(hover:hover)]:hover:text-ink",
+                "inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-medium transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] sm:text-[16px]",
+                active ? "bg-night text-night-fg" : "text-ink-2 [@media(hover:hover)]:hover:bg-white/70 [@media(hover:hover)]:hover:text-ink",
               )}
             >
               {t.icon}
@@ -64,7 +63,7 @@ export function PetTabs({
                 <span
                   className={cn(
                     "tnum grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[13px] font-semibold",
-                    active ? "bg-night text-night-fg" : "bg-sunken text-ink-2",
+                    active ? "bg-white/20 text-night-fg" : "bg-sunken text-ink-2",
                   )}
                 >
                   {t.count}
@@ -80,7 +79,7 @@ export function PetTabs({
         id="panel-historia"
         aria-labelledby="tab-historia"
         hidden={tab !== "historia"}
-        className="mt-7 space-y-10 text-[16px] [&:not([hidden])]:animate-[fade-up_220ms_var(--ease-out)_both]"
+        className="mt-3 space-y-3 text-[16px] [&:not([hidden])]:animate-[fade-up_220ms_var(--ease-out)_both]"
       >
         {history}
       </div>
@@ -89,7 +88,7 @@ export function PetTabs({
         id="panel-citas"
         aria-labelledby="tab-citas"
         hidden={tab !== "citas"}
-        className="mt-7 space-y-10 text-[16px] [&:not([hidden])]:animate-[fade-up_220ms_var(--ease-out)_both]"
+        className="mt-3 space-y-3 text-[16px] [&:not([hidden])]:animate-[fade-up_220ms_var(--ease-out)_both]"
       >
         {upcoming}
       </div>

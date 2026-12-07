@@ -27,7 +27,7 @@ export function PersonAvatar({ name, size = "md", className }: { name: string; s
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-apricot-soft font-semibold tracking-tight text-apricot-ink",
+        "grid shrink-0 place-items-center rounded-full bg-brand-100 font-semibold tracking-tight text-brand-800",
         sz,
         className,
       )}

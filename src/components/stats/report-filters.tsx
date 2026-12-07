@@ -39,12 +39,12 @@ export function ReportFilters({
 
   if (report === "deuda") return null;
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2.5" aria-busy={pending}>
+    <div className="mb-5 flex flex-wrap items-center gap-2.5" aria-busy={pending}>
       {report === "sin-actividad" && (
         <div role="group" aria-label="Sin actividad desde hace" className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-[13px] font-medium text-ink-2">Sin actividad hace más de</span>
           {INACTIVITY_MONTHS.map((m) => (
-            <button key={m} type="button" aria-pressed={params.meses === m} onClick={() => update({ meses: m === 6 ? null : String(m) })} className={chipClass(params.meses === m, "h-9")}>
+            <button key={m} type="button" aria-pressed={params.meses === m} onClick={() => update({ meses: m === 6 ? null : String(m) })} className={chipClass(params.meses === m, "h-10 sm:h-9")}>
               {m} meses
             </button>
           ))}
@@ -53,7 +53,7 @@ export function ReportFilters({
       {report === "rubros" && (
         <div role="group" aria-label="Agrupar" className="flex flex-wrap items-center gap-1.5">
           {RUBRO_GROUPINGS.map((g) => (
-            <button key={g} type="button" aria-pressed={params.agrupar === g} onClick={() => update({ agrupar: g === "rubro" ? null : g })} className={chipClass(params.agrupar === g, "h-9")}>
+            <button key={g} type="button" aria-pressed={params.agrupar === g} onClick={() => update({ agrupar: g === "rubro" ? null : g })} className={chipClass(params.agrupar === g, "h-10 sm:h-9")}>
               {RUBRO_GROUPING_LABEL[g]}
             </button>
           ))}
@@ -85,7 +85,7 @@ export function ReportFilters({
           </div>
         </>
       )}
-      {pending && <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" aria-label="Actualizando" />}
+      {pending && <Loader2 className="size-4 shrink-0 animate-spin text-ink-3" aria-label="Actualizando" strokeWidth={1.75} />}
     </div>
   );
 }

@@ -29,7 +29,7 @@ export interface TimelineItem {
   order?: EventOrderInfo | null;
 }
 
-const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
   VACCINE: Syringe,
   DEWORMING: Bug,
   CONSULT: Stethoscope,
@@ -83,10 +83,10 @@ export function EventTimeline({
                 </div>
                 <div className="relative flex flex-col items-center">
                   <span
-                    className="z-10 grid size-9 place-items-center rounded-full ring-4 ring-paper"
+                    className="z-10 grid size-9 place-items-center rounded-full ring-4 ring-surface-solid"
                     style={{ background: `color-mix(in oklch, ${tint} 15%, white)`, color: `color-mix(in oklch, ${tint} 85%, black)` }}
                   >
-                    <Icon className="size-[17px]" />
+                    <Icon className="size-[17px]" strokeWidth={1.75} />
                   </span>
                   {i < shown.length - 1 && <span aria-hidden className="absolute top-9 -bottom-6 w-px bg-line" />}
                 </div>

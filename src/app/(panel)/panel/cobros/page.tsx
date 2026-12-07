@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { CajaTabs } from "@/components/caja/caja-tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/format";
+import { tabClass, tabsTrackClass } from "@/components/charts/panel-kit";
 import { FinanceFilters } from "@/components/finance/finance-filters";
 import { FinanceAnalysis } from "@/components/finance/finance-analysis";
 import { NewPaymentButton } from "@/components/finance/payment-dialog";
@@ -66,18 +67,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   );
 
   const tabs = canAnalyze && (
-    <nav aria-label="Vista" className="mb-6 inline-flex gap-0.5 rounded-full bg-sunken p-1">
+    <nav aria-label="Vista" className={cn(tabsTrackClass, "mb-5")}>
       {(["movimientos", "analisis"] as const).map((v) => (
-        <Link
-          key={v}
-          href={tabHref(v)}
-          replace
-          aria-current={view === v ? "page" : undefined}
-          className={cn(
-            "inline-flex h-8 items-center rounded-full px-4 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.97]",
-            view === v ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:text-ink",
-          )}
-        >
+        <Link key={v} href={tabHref(v)} replace aria-current={view === v ? "page" : undefined} className={tabClass(view === v)}>
           {v === "movimientos" ? "Movimientos" : "Análisis"}
         </Link>
       ))}
@@ -160,27 +152,29 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       {tabs}
       {filters}
       {groups.length === 0 ? (
-        filtered ? (
-          <EmptyState
-            icon={<Wallet />}
-            title="No encontramos cobros con esos filtros"
-            description="Probá con otro período, sacá algún filtro o buscá por otro nombre."
-            className="py-16"
-          />
-        ) : (
-          <EmptyState
-            icon={<Wallet />}
-            title="Todavía no hay cobros en este período"
-            description="Cuando registres el primero, vas a verlo acá agrupado por día, con el subtotal de cada jornada."
-            action={<NewPaymentButton options={options} today={todayInput} />}
-            className="py-16"
-          />
-        )
+        <div className="glass rounded-card">
+          {filtered ? (
+            <EmptyState
+              icon={<Wallet strokeWidth={1.75} />}
+              title="No encontramos cobros con esos filtros"
+              description="Probá con otro período, sacá algún filtro o buscá por otro nombre."
+              className="py-16"
+            />
+          ) : (
+            <EmptyState
+              icon={<Wallet strokeWidth={1.75} />}
+              title="Todavía no hay cobros en este período"
+              description="Cuando registres el primero, vas a verlo acá agrupado por día, con el subtotal de cada jornada."
+              action={<NewPaymentButton options={options} today={todayInput} />}
+              className="py-16"
+            />
+          )}
+        </div>
       ) : (
         <>
           <PaymentsList groups={groups} options={options} today={todayInput} canDelete={can(user.role, "delete")} />
           {result.truncated && (
-            <p className="mt-8 rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">
+            <p className="glass mt-3 rounded-card px-5 py-4 text-sm text-ink-2">
               Mostramos los {result.items.length} cobros más recientes de {result.count}. Acotá el período para ver el resto.
             </p>
           )}

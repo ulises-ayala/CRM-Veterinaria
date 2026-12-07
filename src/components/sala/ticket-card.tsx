@@ -43,20 +43,19 @@ export function TicketCard({
     <article
       aria-label={`${t.petName}: ${TICKET_STATUS_LABEL[t.status]}`}
       className={cn(
-        "rounded-card border bg-surface p-3.5 transition-[border-color,background-color] duration-150",
-        urgent && active ? "border-danger/50 bg-danger-soft/25" : "border-line",
-        "[@media(hover:hover)]:hover:border-line-strong",
+        "rounded-[18px] border p-3.5 transition-[border-color,background-color] duration-150",
+        urgent && active ? "border-danger/40 bg-danger-soft/60" : "border-edge bg-white/70 [@media(hover:hover)]:hover:bg-white",
       )}
     >
       <div className="flex items-start gap-3">
         <button type="button" onClick={() => onOpen(t)} aria-label={`Abrir detalle de ${t.petName}`} className="flex min-w-0 flex-1 items-start gap-3 rounded-lg text-left active:scale-[0.99]">
           <PetPhoto species={t.species} photoUrl={t.photoUrl} name={t.petName} size="md" />
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2">
-              <span className="truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]">{t.petName}</span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="max-w-full truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]">{t.petName}</span>
               {urgent && active && (
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger px-2 py-0.5 text-[11px] font-semibold text-white">
-                  <AlertTriangle className="size-3" aria-hidden /> Urgente
+                  <AlertTriangle className="size-3" strokeWidth={1.75} aria-hidden /> Urgente
                 </span>
               )}
             </span>
@@ -68,7 +67,7 @@ export function TicketCard({
             className={cn("tnum inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold", WAIT_STYLE[tone])}
             title={t.status === "WAITING" ? "Tiempo de espera" : "Tiempo desde que llegó hasta que lo llamaron"}
           >
-            <Clock className="size-3.5" aria-hidden />
+            <Clock className="size-3.5" strokeWidth={1.75} aria-hidden />
             <span className={t.status === "WAITING" ? "sr-only" : undefined}>{t.status === "WAITING" ? "Espera: " : "Esperó "}</span>
             {waitLabel(minutes)}
           </span>
@@ -77,7 +76,7 @@ export function TicketCard({
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <Badge tone={TICKET_TONE[t.status]}>
-          <Icon className="size-3" aria-hidden />
+          <Icon className="size-3" strokeWidth={1.75} aria-hidden />
           {TICKET_STATUS_LABEL[t.status]}
         </Badge>
         <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-2">
@@ -87,7 +86,7 @@ export function TicketCard({
         {t.apptTime && <span className="tnum text-[12.5px] text-ink-3">Turno {t.apptTime}</span>}
         {t.staffName && (
           <span className={cn("inline-flex items-center gap-1 text-[12.5px]", mine ? "font-medium text-brand-800" : "text-ink-3")}>
-            <UserRound className="size-3" aria-hidden />
+            <UserRound className="size-3" aria-hidden strokeWidth={1.75} />
             {mine ? "Vos" : t.staffName.replace(/^Dra?\.\s*/, "")}
           </span>
         )}
@@ -98,7 +97,7 @@ export function TicketCard({
             className="inline-flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-fg active:scale-[0.96]"
             aria-label={`${plural(t.unread, "mensaje sin leer", "mensajes sin leer")} de ${t.petName}`}
           >
-            <MessageSquare className="size-3" aria-hidden /> {t.unread}
+            <MessageSquare className="size-3" aria-hidden strokeWidth={1.75} /> {t.unread}
           </button>
         )}
       </div>
@@ -112,27 +111,27 @@ export function TicketCard({
       {active && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {t.status === "WAITING" && (
-            <Button size="sm" loading={busy} onClick={() => onAction(t, "CALLED")}>
-              <Megaphone className="size-3.5" aria-hidden /> Llamar
+            <Button size="sm" className="max-sm:h-10 max-sm:px-4" loading={busy} onClick={() => onAction(t, "CALLED")}>
+              <Megaphone className="size-3.5" aria-hidden strokeWidth={1.75} /> Llamar
             </Button>
           )}
           {t.status === "CALLED" && (
             <>
-              <Button size="sm" loading={busy} onClick={() => onAction(t, "IN_PROGRESS")}>
-                <Play className="size-3.5" aria-hidden /> Empezar
+              <Button size="sm" className="max-sm:h-10 max-sm:px-4" loading={busy} onClick={() => onAction(t, "IN_PROGRESS")}>
+                <Play className="size-3.5" aria-hidden strokeWidth={1.75} /> Empezar
               </Button>
-              <Button size="sm" variant="ghost" disabled={busy} onClick={() => onAction(t, "WAITING")}>
-                <Undo2 className="size-3.5" aria-hidden /> Volver a la cola
+              <Button size="sm" className="max-sm:h-10 max-sm:px-4" variant="ghost" disabled={busy} onClick={() => onAction(t, "WAITING")}>
+                <Undo2 className="size-3.5" aria-hidden strokeWidth={1.75} /> Volver a la cola
               </Button>
             </>
           )}
           {t.status === "IN_PROGRESS" && (
             <>
-              <Button size="sm" loading={busy} onClick={() => onAction(t, "DONE")}>
-                <CheckCheck className="size-3.5" aria-hidden /> Terminar
+              <Button size="sm" className="max-sm:h-10 max-sm:px-4" loading={busy} onClick={() => onAction(t, "DONE")}>
+                <CheckCheck className="size-3.5" aria-hidden strokeWidth={1.75} /> Terminar
               </Button>
-              <Button size="sm" variant="secondary" disabled={busy} onClick={() => onAction(t, "READY_TO_PAY")}>
-                <Receipt className="size-3.5" aria-hidden /> Para cobrar
+              <Button size="sm" className="max-sm:h-10 max-sm:px-4" variant="secondary" disabled={busy} onClick={() => onAction(t, "READY_TO_PAY")}>
+                <Receipt className="size-3.5" aria-hidden strokeWidth={1.75} /> Para cobrar
               </Button>
             </>
           )}
@@ -140,28 +139,28 @@ export function TicketCard({
             <>
               <Link
                 href={t.pendingSaleId ? `/panel/ventas/nueva?cobrar=${t.pendingSaleId}` : "/panel/ventas?vista=pendientes"}
-                className={buttonClass("primary", "sm")}
+                className={buttonClass("primary", "sm", "max-sm:h-10 max-sm:px-4")}
               >
-                <Receipt className="size-3.5" aria-hidden /> {t.pendingSaleId ? "Cobrar" : "Ver pendientes"}
+                <Receipt className="size-3.5" aria-hidden strokeWidth={1.75} /> {t.pendingSaleId ? "Cobrar" : "Ver pendientes"}
               </Link>
-              <Button size="sm" variant="secondary" loading={busy} onClick={() => onAction(t, "DONE")}>
-                <CheckCheck className="size-3.5" aria-hidden /> Listo
+              <Button size="sm" className="max-sm:h-10 max-sm:px-4" variant="secondary" loading={busy} onClick={() => onAction(t, "DONE")}>
+                <CheckCheck className="size-3.5" aria-hidden strokeWidth={1.75} /> Listo
               </Button>
             </>
           )}
           <div className="ml-auto">
             <DropdownMenu>
               <DropdownTrigger asChild>
-                <Button variant="ghost" size="icon" className="!size-8" aria-label={`Más acciones para ${t.petName}`}>
-                  <MoreHorizontal className="size-[18px]" />
+                <Button variant="ghost" size="icon" className="!size-10 sm:!size-8" aria-label={`Más acciones para ${t.petName}`}>
+                  <MoreHorizontal className="size-[18px]" strokeWidth={1.75} />
                 </Button>
               </DropdownTrigger>
               <DropdownContent align="end">
-                <DropdownItem onSelect={() => onOpen(t)}><MessageSquare /> Mensajes y detalle</DropdownItem>
+                <DropdownItem onSelect={() => onOpen(t)}><MessageSquare  strokeWidth={1.75} /> Mensajes y detalle</DropdownItem>
                 <DropdownItem asChild>
-                  <Link href={`/panel/mascotas/${t.petId}`}><ExternalLink /> Ver ficha</Link>
+                  <Link href={`/panel/mascotas/${t.petId}`}><ExternalLink  strokeWidth={1.75} /> Ver ficha</Link>
                 </DropdownItem>
-                <DropdownItem danger onSelect={() => onAction(t, "LEFT")}><LogOut /> Se fue</DropdownItem>
+                <DropdownItem danger onSelect={() => onAction(t, "LEFT")}><LogOut  strokeWidth={1.75} /> Se fue</DropdownItem>
               </DropdownContent>
             </DropdownMenu>
           </div>

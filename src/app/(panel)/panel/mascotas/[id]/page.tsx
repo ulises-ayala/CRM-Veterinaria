@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BedDouble, Bone, BellRing, CalendarDays, ShoppingCart, Wallet, ChevronLeft, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
+import { BedDouble, Bone, BellRing, CalendarDays, ShoppingCart, Wallet, ChevronLeft, ChevronRight, HeartHandshake, History, MessageCircle, Mars, Scale, ScrollText, SearchX, Venus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { listServiceTypes } from "@/server/services/service-types";
 import { can } from "@/server/auth/permissions";
@@ -18,7 +18,6 @@ import { Section } from "@/components/ui/section";
 import { AdmitButton } from "@/components/stays/admit-dialog";
 import { petCurrentStay, petReservedStays } from "@/server/services/stay-queries";
 import { canStay } from "@/lib/stays";
-import { SPECIES_TONE } from "@/components/ui/species";
 import { buttonClass } from "@/components/ui/button";
 import { PetActionsMenu } from "@/components/pets/pet-form-dialog";
 import { PetOwnersCard } from "@/components/pets/pet-owners-card";
@@ -42,7 +41,7 @@ import { APPT_TONE } from "@/lib/appointments";
 import { APPOINTMENT_STATUS_LABEL, SEX_LABEL, SPECIES_LABEL, type AppointmentStatus, type Sex, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
 import { addDays, formatDate, formatDateTime, relativeDays, toDateOnly, todayDate, toDateInput } from "@/lib/dates";
-import { formatWeight, fullName, whatsappLink, cn } from "@/lib/format";
+import { formatWeight, fullName, whatsappLink } from "@/lib/format";
 import { reminderUrgency } from "@/lib/reminders";
 import { reminderMessage } from "@/lib/messages";
 import { format } from "date-fns";
@@ -89,7 +88,6 @@ export default async function PetPage({ params, searchParams }: { params: Promis
   const primary = pet.owners[0]?.owner;
   const age = ageLabel(pet.birthDate, today);
   const lastWeight = pet.weights[pet.weights.length - 1];
-  const tone = SPECIES_TONE[pet.species] ?? SPECIES_TONE.OTHER;
 
   const allTimeline: TimelineItem[] = pet.events.map((e) => ({
     id: e.id,
@@ -150,143 +148,179 @@ export default async function PetPage({ params, searchParams }: { params: Promis
 
   return (
     <>
-      <Link href="/panel/mascotas" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
-        <ChevronLeft className="size-4" aria-hidden /> Mascotas
+      <Link href="/panel/mascotas" className="pill-white mb-4 inline-flex h-9 items-center gap-1 rounded-full pl-2.5 pr-3.5 text-[13px] font-medium text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-[0.97] max-sm:h-10">
+        <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden /> Mascotas
       </Link>
 
-      {/* Cabecera: foto grande sobre el tono de la especie */}
-      <header className={cn("rise mb-10 overflow-hidden rounded-[22px] p-5 sm:p-7", tone)}>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
-          <PetPhotoMenu petId={pet.id} species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="hero" className="!bg-black/5 sm:!size-56" />
-          <div className="min-w-0 flex-1 text-ink">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="neutral" className="bg-white/55 text-ink">{SPECIES_LABEL[pet.species as Species]}{pet.breed && ` · ${pet.breed}`}</Badge>
-              <Badge tone="neutral" className="bg-white/55 text-ink">
-                {pet.sex === "FEMALE" ? <Venus className="size-3" aria-hidden /> : <Mars className="size-3" aria-hidden />}
+      {/* Cabecera en un panel de vidrio: foto grande, nombre display, datos y acciones */}
+      <div className="glass rise mb-3 rounded-[28px] sm:mb-4">
+        <header className="flex flex-col gap-5 p-4 sm:flex-row sm:gap-7 sm:p-6">
+          <PetPhotoMenu petId={pet.id} species={pet.species} photoUrl={pet.photoUrl} name={pet.name} size="hero" className="border border-edge !rounded-[22px] sm:!size-56" />
+          <div className="flex min-w-0 flex-1 flex-col text-ink">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge tone="neutral" className="border border-edge bg-white/70 py-1 text-ink">{SPECIES_LABEL[pet.species as Species]}{pet.breed && ` · ${pet.breed}`}</Badge>
+              <Badge tone="neutral" className="border border-edge bg-white/70 py-1 text-ink">
+                {pet.sex === "FEMALE" ? <Venus className="size-3.5" strokeWidth={1.75} aria-hidden /> : <Mars className="size-3.5" strokeWidth={1.75} aria-hidden />}
                 {SEX_LABEL[pet.sex as Sex]}
                 {pet.neutered && (pet.sex === "FEMALE" ? " · Castrada" : " · Castrado")}
               </Badge>
               {pet.adopted && (
-                <Badge tone="neutral" className="bg-white/55 text-ink">
-                  <HeartHandshake className="size-3" aria-hidden /> {pet.sex === "FEMALE" ? "Adoptada" : "Adoptado"}{pet.adoptedAt && ` el ${formatDate(pet.adoptedAt)}`}
+                <Badge tone="brand" className="border border-edge py-1">
+                  <HeartHandshake className="size-3.5" strokeWidth={1.75} aria-hidden /> {pet.sex === "FEMALE" ? "Adoptada" : "Adoptado"}{pet.adoptedAt && ` el ${formatDate(pet.adoptedAt)}`}
                 </Badge>
               )}
-              {pet.deceased && <Badge tone="neutral" className="bg-white/55 text-ink">En el recuerdo</Badge>}
+              {pet.deceased && <Badge tone="neutral" className="border border-edge bg-white/70 py-1 text-ink">En el recuerdo</Badge>}
             </div>
             <h1 className="mt-3 break-words text-[48px] leading-[0.95] sm:text-[64px]">{pet.name}</h1>
             {primary && (
-              <p className="mt-2.5 text-[15px] text-ink/80">
+              <p className="mt-2.5 text-[15px] text-ink-2">
                 De{" "}
-                <Link href={`/panel/duenos/${primary.id}`} className="font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                <Link href={`/panel/duenos/${primary.id}`} className="font-semibold text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:decoration-ink">
                   {fullName(primary)}
                 </Link>
                 {pet.owners.length > 1 && ` y ${pet.owners.length - 1} más`}
               </p>
             )}
-            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink/10 pt-5 sm:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-4 sm:mt-auto sm:pt-5 xl:grid-cols-[repeat(4,minmax(0,auto))] xl:justify-between">
               {facts.map((f) => (
                 <div key={f.label} className="min-w-0">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/60">{f.label}</dt>
-                  <dd className="tnum mt-1 truncate font-display text-[26px] font-semibold leading-none tracking-[-0.02em]">{f.value}</dd>
+                  <dt className="text-[12px] font-medium text-ink-3">{f.label}</dt>
+                  <dd className="tnum mt-1.5 break-words text-[22px] leading-[1.1] tracking-[-0.03em] sm:text-[28px] sm:leading-[1.05]">{f.value}</dd>
                 </div>
               ))}
             </dl>
           </div>
+        </header>
+
+        {/* Acciones */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3 sm:px-6 sm:py-4">
+          {!pet.deceased && (
+            <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery catalog={catalog} />
+          )}
+          {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} serviceTypes={serviceTypes.map((t) => ({ id: t.id, name: t.name, area: t.area, color: t.color, durationMin: t.defaultDurationMin }))} currentStaffId={user.id} today={todayInput} />}
+          {!pet.deceased && !stay && (
+            <>
+              {canStay(user.role, "HOSPITALIZATION", "admit") && (
+                <AdmitButton kind="HOSPITALIZATION" fixedPet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} kennels={kennels.map((k) => ({ id: k.id, name: k.name, area: k.area, size: k.size, occupiedBy: k.stays[0]?.pet.name ?? null }))} staff={staff} rates={rates} currentStaffId={user.id} todayInput={todayInput} tomorrowInput={toDateInput(addDays(today, 1))} />
+              )}
+              <AdmitButton kind="BOARDING" fixedPet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} kennels={kennels.map((k) => ({ id: k.id, name: k.name, area: k.area, size: k.size, occupiedBy: k.stays[0]?.pet.name ?? null }))} staff={staff} rates={rates} currentStaffId={user.id} todayInput={todayInput} tomorrowInput={toDateInput(addDays(today, 1))} />
+            </>
+          )}
+          <NewPaymentButton
+            variant="secondary"
+            label="Registrar cobro"
+            today={todayInput}
+            defaults={{
+              category: "CONSULTATION",
+              client: { key: `p:${pet.id}`, kind: "pet", petId: pet.id, ownerId: primary?.id ?? null, label: pet.name, hint: primary ? fullName(primary) : undefined, species: pet.species, photoUrl: pet.photoUrl },
+            }}
+          />
+          {waGeneral && (
+            <a href={waGeneral} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
+              <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" strokeWidth={1.75} aria-hidden /> Avisar por WhatsApp
+            </a>
+          )}
+          <PetDocumentsMenu petId={pet.id} />
+          <PetActionsMenu
+            pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, adopted: pet.adopted, adoptedAt: pet.adoptedAt ? toDateInput(pet.adoptedAt) : null, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}
+            canDelete={can(user.role, "delete")}
+            deleteAction={deletePetAction.bind(null, pet.id)}
+          />
         </div>
-      </header>
+      </div>
 
       {stay && (
-        <Link href={`/panel/internacion/${stay.id}`} className="rise -mt-4 mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-info-soft px-5 py-3.5 text-info-ink transition-opacity hover:opacity-90">
-          <BedDouble className="size-5 shrink-0" aria-hidden />
+        <Link href={`/panel/internacion/${stay.id}`} className="glass rise mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card px-4 py-3 transition-colors duration-150 hover:bg-white/80 sm:mb-4 sm:px-5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-info-soft text-info-ink"><BedDouble className="size-[18px]" strokeWidth={1.75} aria-hidden /></span>
           <span className="font-semibold">{stay.kind === "HOSPITALIZATION" ? `${pet.name} está internado` : `${pet.name} está en la guardería`}</span>
-          <span className="tnum text-sm">desde el {formatDate(stay.admittedAt)}{stay.kennel ? ` · ${stay.kennel.name}` : ""}{stay.expectedDischargeAt ? ` · sale el ${formatDate(stay.expectedDischargeAt)}` : ""}</span>
-          <span className="ml-auto text-sm font-semibold underline underline-offset-4">Ver estadía</span>
+          <span className="tnum text-sm text-ink-2">desde el {formatDate(stay.admittedAt)}{stay.kennel ? ` · ${stay.kennel.name}` : ""}{stay.expectedDischargeAt ? ` · sale el ${formatDate(stay.expectedDischargeAt)}` : ""}</span>
+          <span className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-ink">Ver estadía <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden /></span>
         </Link>
       )}
       {reservedStays.length > 0 && !stay && (
-        <Link href={`/panel/internacion/${reservedStays[0].id}`} className="rise -mt-4 mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-brand-100 px-5 py-3.5 text-brand-800 transition-opacity hover:opacity-90">
-          <Bone className="size-5 shrink-0" aria-hidden />
+        <Link href={`/panel/internacion/${reservedStays[0].id}`} className="glass rise mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-card px-4 py-3 transition-colors duration-150 hover:bg-white/80 sm:mb-4 sm:px-5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-800"><Bone className="size-[18px]" strokeWidth={1.75} aria-hidden /></span>
           <span className="font-semibold">Reserva de guardería</span>
-          <span className="tnum text-sm">ingresa el {formatDate(reservedStays[0].admittedAt)}</span>
+          <span className="tnum text-sm text-ink-2">ingresa el {formatDate(reservedStays[0].admittedAt)}</span>
+          <ChevronRight className="ml-auto size-4 text-ink-2" strokeWidth={1.75} aria-hidden />
         </Link>
       )}
 
-      {/* Acciones */}
-      <div className="rise -mt-4 mb-10 flex flex-wrap items-center gap-2.5" style={{ ["--i" as string]: 1 }}>
-        {!pet.deceased && (
-          <RegisterEventDialog petId={pet.id} petName={pet.name} types={types.map((t) => ({ id: t.id, name: t.name, category: t.category, repeatEveryDays: t.repeatEveryDays }))} today={todayInput} defaultTypeId={suggestedTypeId} openFromQuery catalog={catalog} />
-        )}
-        {!pet.deceased && <NewAppointmentButton size="md" pet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} staff={staff} serviceTypes={serviceTypes.map((t) => ({ id: t.id, name: t.name, area: t.area, color: t.color, durationMin: t.defaultDurationMin }))} currentStaffId={user.id} today={todayInput} />}
-        {!pet.deceased && !stay && (
-          <>
-            {canStay(user.role, "HOSPITALIZATION", "admit") && (
-              <AdmitButton kind="HOSPITALIZATION" fixedPet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} kennels={kennels.map((k) => ({ id: k.id, name: k.name, area: k.area, size: k.size, occupiedBy: k.stays[0]?.pet.name ?? null }))} staff={staff} rates={rates} currentStaffId={user.id} todayInput={todayInput} tomorrowInput={toDateInput(addDays(today, 1))} />
-            )}
-            <AdmitButton kind="BOARDING" fixedPet={{ id: pet.id, name: pet.name, species: pet.species, photoUrl: pet.photoUrl }} kennels={kennels.map((k) => ({ id: k.id, name: k.name, area: k.area, size: k.size, occupiedBy: k.stays[0]?.pet.name ?? null }))} staff={staff} rates={rates} currentStaffId={user.id} todayInput={todayInput} tomorrowInput={toDateInput(addDays(today, 1))} />
-          </>
-        )}
-        <NewPaymentButton
-          variant="secondary"
-          label="Registrar cobro"
-          today={todayInput}
-          defaults={{
-            category: "CONSULTATION",
-            client: { key: `p:${pet.id}`, kind: "pet", petId: pet.id, ownerId: primary?.id ?? null, label: pet.name, hint: primary ? fullName(primary) : undefined, species: pet.species, photoUrl: pet.photoUrl },
-          }}
-        />
-        {waGeneral && (
-          <a href={waGeneral} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-            <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden /> Avisar por WhatsApp
-          </a>
-        )}
-        <PetDocumentsMenu petId={pet.id} />
-        <PetActionsMenu
-          pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, adopted: pet.adopted, adoptedAt: pet.adoptedAt ? toDateInput(pet.adoptedAt) : null, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}
-          canDelete={can(user.role, "delete")}
-          deleteAction={deletePetAction.bind(null, pet.id)}
-        />
-      </div>
-
       {pet.notes && (
-        <p className="mb-10 flex gap-2.5 rounded-control bg-warn-soft px-4 py-3 text-sm text-warn-ink">
-          <ScrollText className="mt-0.5 size-4 shrink-0" aria-hidden /> {pet.notes}
+        <p className="mb-3 flex gap-2.5 rounded-card border border-edge bg-warn-soft px-4 py-3 text-sm text-warn-ink sm:mb-4 sm:px-5">
+          <ScrollText className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden /> {pet.notes}
         </p>
       )}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Section
-          className="rise lg:col-start-1 lg:row-start-1"
-          title="Línea de tiempo"
-          description={`${allTimeline.length} ${allTimeline.length === 1 ? "evento" : "eventos"} en el historial`}
-        >
-          {allTimeline.length > 0 && (
-            <div className="mb-6">
-              <SearchInput param="hq" size="sm" placeholder="Buscar en la historia clínica: notas, estudios, adjuntos…" />
-              {hq && (
-                <p role="status" className="mt-2.5 text-[13px] text-ink-2">
-                  <span className="tnum font-semibold">{timeline.length}</span> {timeline.length === 1 ? "atención contiene" : "atenciones contienen"} <span className="font-semibold">“{hq}”</span>
-                </p>
-              )}
-            </div>
-          )}
-          {allTimeline.length === 0 ? (
-            <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-5 text-sm text-ink-2">
-              <History className="size-5 shrink-0 text-ink-3" aria-hidden /> Registrá la primera vacuna o consulta de {pet.name} y arranca su historia.
-            </p>
-          ) : timeline.length === 0 ? (
-            <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-5 text-sm text-ink-2">
-              <SearchX className="size-5 shrink-0 text-ink-3" aria-hidden /> Ninguna atención de {pet.name} contiene “{hq}”. Probá con otra palabra o con menos letras.
-            </p>
-          ) : (
-            <EventTimeline items={timeline} staff={{ canDelete: can(user.role, "delete"), catalog }} highlight={hq || undefined} />
-          )}
-        </Section>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        {/* Columna principal: la historia clínica y lo que se le cobró */}
+        <div className="min-w-0 space-y-3 sm:space-y-4">
+          <Section
+            className="glass rise rounded-card p-5 sm:p-6"
+            title="Línea de tiempo"
+            description={`${allTimeline.length} ${allTimeline.length === 1 ? "evento" : "eventos"} en el historial`}
+          >
+            {allTimeline.length > 0 && (
+              <div className="mb-6">
+                <SearchInput param="hq" size="sm" placeholder="Buscar en la historia clínica: notas, estudios, adjuntos…" />
+                {hq && (
+                  <p role="status" className="mt-2.5 text-[13px] text-ink-2">
+                    <span className="tnum font-semibold">{timeline.length}</span> {timeline.length === 1 ? "atención contiene" : "atenciones contienen"} <span className="font-semibold">“{hq}”</span>
+                  </p>
+                )}
+              </div>
+            )}
+            {allTimeline.length === 0 ? (
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-5 text-sm text-ink-2">
+                <History className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Registrá la primera vacuna o consulta de {pet.name} y arranca su historia.
+              </p>
+            ) : timeline.length === 0 ? (
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-5 text-sm text-ink-2">
+                <SearchX className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Ninguna atención de {pet.name} contiene “{hq}”. Probá con otra palabra o con menos letras.
+              </p>
+            ) : (
+              <EventTimeline items={timeline} staff={{ canDelete: can(user.role, "delete"), catalog }} highlight={hq || undefined} />
+            )}
+          </Section>
 
-        <div className="space-y-10 lg:col-start-2 lg:row-start-1">
-          <Section className="rise" title="Recordatorios" description={reminderSummary || undefined} action={<NewReminderDialog petId={pet.id} petName={pet.name} today={todayInput} />}>
+          <Section
+            className="glass rise rounded-card p-5 sm:p-6"
+            title="Cobros"
+            description={payments.count ? `${payments.count === 1 ? "1 cobro" : `${payments.count} cobros`} · ${formatARS(payments.totalCents)} en total` : undefined}
+          >
+            {payments.items.length === 0 ? (
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Wallet className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Sin cobros registrados para {pet.name}.
+              </p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {payments.items.map((x) => (
+                  <li key={x.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{x.description || PAYMENT_CATEGORY_LABEL[x.category as PaymentCategory] || "Cobro"}</p>
+                      <p className="tnum text-[13px] text-ink-3">{formatDateTime(x.paidAt, clinic.timezone)} hs · {PAYMENT_METHOD_LABEL[x.method as PaymentMethod] ?? x.method}</p>
+                    </div>
+                    <p className="tnum shrink-0 text-[15px] font-semibold">{formatARS(x.amountCents)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section
+            className="glass rise rounded-card p-5 sm:p-6"
+            title="Ventas"
+            action={<Link href={`/panel/ventas/nueva?cliente=p:${pet.id}`} className={buttonClass("secondary", "sm")}><ShoppingCart className="size-3.5" strokeWidth={1.75} aria-hidden /> Vender</Link>}
+          >
+            <SalesLinkList sales={sales} emptyText={`Sin ventas de ${pet.name}. Lo que se cobre en el mostrador o desde una atención aparece acá.`} />
+          </Section>
+        </div>
+
+        <div className="space-y-3 sm:space-y-4">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Recordatorios" description={reminderSummary || undefined} action={<NewReminderDialog petId={pet.id} petName={pet.name} today={todayInput} />}>
             {rows.length === 0 ? (
-              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-                <BellRing className="size-5 shrink-0 text-ink-3" aria-hidden /> Todo al día. Al registrar una vacuna, la próxima se agenda sola.
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-4 text-sm text-ink-2">
+                <BellRing className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Todo al día. Al registrar una vacuna, la próxima se agenda sola.
               </p>
             ) : (
               <>
@@ -306,7 +340,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
             {closed.length > 0 && (
               <details className="group mt-3">
                 <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-[13px] font-medium text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
-                  <History className="size-3.5" aria-hidden /> Historial de recordatorios ({closed.length})
+                  <History className="size-3.5" strokeWidth={1.75} aria-hidden /> Historial de recordatorios ({closed.length})
                 </summary>
                 <ul className="mt-2 space-y-1.5">
                   {closed.slice(-8).reverse().map((r) => (
@@ -321,19 +355,19 @@ export default async function PetPage({ params, searchParams }: { params: Promis
           </Section>
 
           <Section
-            className="rise"
+            className="glass rise rounded-card p-5 sm:p-6"
             title="Peso"
           >
             {weightPoints.length === 0 ? (
-              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-                <Scale className="size-5 shrink-0 text-ink-3" aria-hidden /> Al registrar un evento con peso, acá aparece la curva.
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Scale className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Al registrar un evento con peso, acá aparece la curva.
               </p>
             ) : (
               <WeightChart points={weightPoints} />
             )}
           </Section>
 
-          <Section className="rise" title="Dueños">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Dueños">
             <PetOwnersCard
               petId={pet.id}
               petName={pet.name}
@@ -351,10 +385,10 @@ export default async function PetPage({ params, searchParams }: { params: Promis
             />
           </Section>
 
-          <Section className="rise" title="Turnos">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Turnos">
             {appts.length === 0 ? (
-              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-                <CalendarDays className="size-5 shrink-0 text-ink-3" aria-hidden /> Sin turnos. Los de {pet.name} van a aparecer acá.
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-4 text-sm text-ink-2">
+                <CalendarDays className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Sin turnos. Los de {pet.name} van a aparecer acá.
               </p>
             ) : (
               <ul className="divide-y divide-line">
@@ -371,39 +405,8 @@ export default async function PetPage({ params, searchParams }: { params: Promis
             )}
           </Section>
 
-          <Section
-            className="rise"
-            title="Cobros"
-            description={payments.count ? `${payments.count === 1 ? "1 cobro" : `${payments.count} cobros`} · ${formatARS(payments.totalCents)} en total` : undefined}
-          >
-            {payments.items.length === 0 ? (
-              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-                <Wallet className="size-5 shrink-0 text-ink-3" aria-hidden /> Sin cobros registrados para {pet.name}.
-              </p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {payments.items.map((x) => (
-                  <li key={x.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{x.description || PAYMENT_CATEGORY_LABEL[x.category as PaymentCategory] || "Cobro"}</p>
-                      <p className="tnum text-[13px] text-ink-3">{formatDateTime(x.paidAt, clinic.timezone)} hs · {PAYMENT_METHOD_LABEL[x.method as PaymentMethod] ?? x.method}</p>
-                    </div>
-                    <p className="tnum shrink-0 text-[15px] font-semibold">{formatARS(x.amountCents)}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
 
-          <Section
-            className="rise"
-            title="Ventas"
-            action={<Link href={`/panel/ventas/nueva?cliente=p:${pet.id}`} className={buttonClass("secondary", "sm")}><ShoppingCart className="size-3.5" aria-hidden /> Vender</Link>}
-          >
-            <SalesLinkList sales={sales} emptyText={`Sin ventas de ${pet.name}. Lo que se cobre en el mostrador o desde una atención aparece acá.`} />
-          </Section>
-
-          <Section className="rise" title="Avisos enviados" description="Lo que ya se le comunicó a la familia.">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Avisos enviados" description="Lo que ya se le comunicó a la familia.">
             <div className="-mt-2">
               <NotificationHistory
                 emptyText={`Cuando avises por WhatsApp o email algo de ${pet.name}, queda registrado acá.`}

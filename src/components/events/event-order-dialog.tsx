@@ -76,7 +76,7 @@ export function EventOrderDialog({ open, onOpenChange, eventId, typeName, catalo
           ) : (
             <>
               <OrderPicker catalog={catalog} lines={lines} onChange={(l) => { setLines(l); setError(null); }} />
-              {lines.length === 0 && <p className="flex items-center gap-2 text-sm text-ink-3"><ShoppingCart className="size-4" aria-hidden /> Buscá lo que se usó o se vendió en la atención.</p>}
+              {lines.length === 0 && <p className="flex items-center gap-2 text-sm text-ink-3"><ShoppingCart className="size-4" aria-hidden strokeWidth={1.75} /> Buscá lo que se usó o se vendió en la atención.</p>}
               {error && <p role="alert" className="rounded-control bg-danger-soft px-3.5 py-2.5 text-sm text-danger-ink">{error}</p>}
             </>
           )}

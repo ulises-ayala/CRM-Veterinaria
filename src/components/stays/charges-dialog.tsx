@@ -74,7 +74,7 @@ export function ChargesDialog({
       <DialogContent side="right" wide title="Productos y servicios" description={`Lo usado con ${petName}. Se suma a la cuenta y se cobra al dar el alta.`}>
         <DialogBody className="space-y-4">
           <OrderPicker catalog={catalog} lines={lines} onChange={(l) => { setLines(l); setError(null); }} />
-          {lines.length === 0 && <p className="flex items-center gap-2 text-sm text-ink-3"><ShoppingCart className="size-4" aria-hidden /> Buscá un producto o servicio para cargarlo.</p>}
+          {lines.length === 0 && <p className="flex items-center gap-2 text-sm text-ink-3"><ShoppingCart className="size-4" aria-hidden strokeWidth={1.75} /> Buscá un producto o servicio para cargarlo.</p>}
           {error && <p role="alert" className="rounded-control bg-danger-soft px-3.5 py-2.5 text-sm text-danger-ink">{error}</p>}
         </DialogBody>
         <DialogFooter>

@@ -1,33 +1,40 @@
-/* Landing pública: scroll suave y detalles que Tailwind no cubre. Solo se carga desde /. */
+/* Landing pública (DESIGN.md §12): detalles que Tailwind no cubre. Solo se carga desde /. */
 
 html:has(.landing) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html:has(.landing) { scroll-behavior: auto; } }
 
-.paper-grain { background-color: var(--paper); background-image: var(--grain); }
+/* Fondo propio del landing: el degradé acero del sistema, más largo, para que el hero entero respire sobre él.
+   Debajo, el claro liso con grano fino. */
+.landing {
+  background-color: var(--bg);
+  background-image:
+    var(--grain),
+    radial-gradient(70% 520px at 85% 0px, color-mix(in oklch, var(--brand) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg-top) 0px, var(--bg-mid) 420px, var(--bg) 1100px);
+  background-repeat: repeat, no-repeat, no-repeat;
+}
+
+/* Tarjetas que responden al puntero: un levante corto, sin sombra pesada. */
+.lift { transition: transform 250ms var(--ease-out), background-color 250ms var(--ease-out), opacity 400ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-2px); }
+}
+.lift:active { transform: scale(0.99); }
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover, .lift:active { transform: none; }
+}
+
+/* Marca gigante del footer: peso finísimo, relleno de tinta clara que se desvanece hacia abajo. */
+.footer-mark {
+  color: transparent;
+  background-image: linear-gradient(180deg, color-mix(in oklch, var(--night-fg) 20%, transparent) 10%, color-mix(in oklch, var(--night-fg) 3%, transparent) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
 
 /* Acordeón nativo */
 .faq-item summary { list-style: none; }
 .faq-item summary::-webkit-details-marker { display: none; }
-
-/* ---- Cards suaves: superficie + filete casi invisible + sombra en capas (sin contorno oscuro) ---- */
-.landing {
-  --soft-shadow: 0 1px 2px rgb(10 20 35 / 0.04), 0 8px 24px -12px rgb(10 20 35 / 0.18);
-  --soft-shadow-lift: 0 1px 2px rgb(10 20 35 / 0.05), 0 14px 32px -12px rgb(10 20 35 / 0.26);
-}
-.soft-card {
-  background: var(--surface);
-  border: 1px solid color-mix(in oklch, var(--line) 60%, transparent);
-  box-shadow: var(--soft-shadow);
-}
-.soft-card-lift { transition: box-shadow 250ms var(--ease-out), transform 250ms var(--ease-out), opacity 400ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) {
-  .soft-card-lift:hover { box-shadow: var(--soft-shadow-lift); transform: translateY(-2px); }
-}
-.soft-card-lift:active { transform: scale(0.99); }
-@media (prefers-reduced-motion: reduce) {
-  /* Reducido: el lift se queda en sombra, sin desplazamiento ni escala */
-  .soft-card-lift:hover, .soft-card-lift:active { transform: none; }
-}
 
 /* Puntos de "escribiendo…" de WhatsApp: pulso de opacidad (+2px), apto también para movimiento reducido */
 @keyframes wa-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }

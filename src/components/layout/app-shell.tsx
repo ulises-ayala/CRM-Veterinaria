@@ -83,12 +83,12 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex h-10 items-center gap-3 rounded-control px-3 text-[14.5px] font-medium",
+              "group flex h-10 items-center gap-3 rounded-full px-3.5 text-[14.5px] font-medium",
               "transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.98]",
-              active ? "bg-brand text-brand-fg" : "text-night-fg-2 hover:bg-night-2 hover:text-night-fg",
+              active ? "bg-night text-night-fg" : "text-ink-2 hover:bg-white/70 hover:text-ink",
             )}
           >
-            <Icon className="size-[18px]" aria-hidden />
+            <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
             <span className="flex-1">{item.label}</span>
             {item.icon === "cart" && pendingSalesCount > 0 && (
               <span
@@ -131,44 +131,44 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
 
 function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { onNavigate?: () => void }) {
   return (
-    <div className="night-scope flex h-full flex-col bg-night px-3 pb-4 pt-5 text-night-fg">
-      <Link href="/panel" onClick={props.onNavigate} className="mb-8 flex items-center gap-3 rounded-control px-2 py-1">
+    <div className="flex h-full flex-col px-3 pb-3 pt-4 text-ink">
+      <Link href="/panel" onClick={props.onNavigate} className={cn("mb-6 flex items-center gap-3 rounded-full px-1.5 py-1", props.onNavigate && "pr-11")}>
         {props.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={props.logoUrl} alt="" className="size-10 rounded-xl object-cover" />
+          <img src={props.logoUrl} alt="" className="size-11 rounded-full border border-edge object-cover" />
         ) : (
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-brand-fg">
-            <PawPrint className="size-5" strokeWidth={2.1} aria-hidden />
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg">
+            <PawPrint className="size-5" strokeWidth={1.9} aria-hidden />
           </span>
         )}
         <span className="min-w-0">
-          <span className="line-clamp-2 text-[16px] font-semibold leading-[1.15] tracking-[-0.015em]">{props.clinicName}</span>
-          <span className="mt-0.5 block text-xs text-night-fg-2">Panel de gestión</span>
+          <span className="line-clamp-2 text-[16px] font-semibold leading-[1.15] tracking-[-0.01em]">{props.clinicName}</span>
+          <span className="mt-0.5 block text-xs text-ink-3">Panel de gestión</span>
         </span>
       </Link>
       <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} canReports={props.canReports} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} waitingCount={props.waitingCount} stayCount={props.stayCount} onNavigate={props.onNavigate} />
       <div className="mt-auto">
-        <div className="rounded-card bg-night-2 p-3">
-          <div className="flex items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-apricot-soft text-[13px] font-semibold text-apricot-ink" aria-hidden>
-              {initials(props.userName)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold leading-tight">{props.userName}</p>
-              <p className="truncate text-xs text-night-fg-2">{props.roleLabel}</p>
-            </div>
+        <div className="flex items-center gap-3 rounded-[22px] border border-edge bg-white/55 p-2.5 pl-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-[13px] font-semibold text-brand-800" aria-hidden>
+            {initials(props.userName)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold leading-tight">{props.userName}</p>
+            <p className="truncate text-xs text-ink-3">{props.roleLabel}</p>
           </div>
-          <form action={props.logoutAction} className="mt-3">
+          <form action={props.logoutAction}>
             <button
               type="submit"
-              className="flex h-8 w-full items-center justify-center gap-2 rounded-control text-[13px] font-medium text-night-fg-2 transition-[background-color,color,transform] duration-150 hover:bg-night hover:text-night-fg active:scale-[0.97]"
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+              className="pill-white grid size-9 place-items-center rounded-full text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-95"
             >
-              <LogOut className="size-4" aria-hidden /> Cerrar sesión
+              <LogOut className="size-4" strokeWidth={1.75} aria-hidden />
             </button>
           </form>
         </div>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-night-fg-2">
-          <HuellaMark className="size-4 rounded-[5px] [&>svg]:size-2.5" /> Hecho con Huella
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-3">
+          <HuellaMark className="size-4 [&>svg]:size-2.5" /> Hecho con Huella
         </p>
       </div>
     </div>
@@ -234,6 +234,17 @@ function useSalaWatcher(initialWaiting: number) {
   return waiting;
 }
 
+/** Fecha en dos tonos: "Sábado · 6 de diciembre". */
+function DateLabel({ label }: { label: string }) {
+  const [day, ...rest] = label.split(" ");
+  return (
+    <span className="hidden whitespace-nowrap text-[15px] font-medium sm:block">
+      <span className="text-ink first-letter:uppercase inline-block">{day}</span>
+      {rest.length > 0 && <span className="text-ink-3"> · {rest.join(" ")}</span>}
+    </span>
+  );
+}
+
 export function AppShell({ children, dateLabel, ...props }: ShellProps) {
   const router = useRouter();
   const waitingCount = useSalaWatcher(props.waitingCount);
@@ -271,33 +282,37 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
   }, []);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-pop"
       >
         Saltar al contenido
       </a>
-      {/* El fondo night va en la columna entera; el contenido del sidebar queda fijo arriba. */}
-      <div className="hidden bg-night lg:block">
-        <aside className="sticky top-0 h-dvh">
-          <SidebarContent {...props} waitingCount={waitingCount} />
+      {/* Sidebar de vidrio flotante: separada de los bordes, fija mientras se scrollea el contenido. */}
+      <div className="hidden lg:block">
+        <aside className="sticky top-0 h-dvh p-3 pr-0">
+          <div className="glass-strong h-full overflow-y-auto rounded-[28px]">
+            <SidebarContent {...props} waitingCount={waitingCount} />
+          </div>
         </aside>
       </div>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur-md sm:px-8">
+        {/* Topbar en cápsula de vidrio: flota sobre el contenido que se scrollea por debajo. */}
+        <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+          <div className="glass-strong flex h-14 items-center justify-between gap-3 rounded-full pl-2 pr-2 sm:pl-5">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               aria-label="Abrir menú"
               onClick={() => setOpen(true)}
-              className="-ml-1.5 grid size-10 place-items-center rounded-control text-ink-2 transition-[background-color,transform] duration-150 hover:bg-sunken active:scale-95 lg:hidden"
+              className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink transition-[background-color,transform] duration-150 hover:bg-white active:scale-95 lg:hidden"
             >
-              <Menu className="size-5" />
+              <Menu className="size-[18px]" strokeWidth={1.75} />
             </button>
-            <span className="truncate text-[16px] font-semibold lg:hidden">{props.clinicName}</span>
-            <span className="hidden text-sm text-ink-2 first-letter:uppercase sm:block">{dateLabel}</span>
+            <span className="truncate pl-1 text-[16px] font-semibold lg:hidden">{props.clinicName}</span>
+            <DateLabel label={dateLabel} />
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -305,18 +320,18 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
               onClick={() => { setPaletteMode("search"); setSearchOpen(true); }}
               aria-label="Buscar mascotas o dueños"
               aria-keyshortcuts="Control+K Meta+K"
-              className="group flex h-10 items-center gap-2.5 rounded-control border border-line-strong bg-surface px-3 text-sm text-ink-3 transition-[background-color,border-color,transform] duration-150 hover:bg-sunken active:scale-[0.98] max-sm:w-10 max-sm:justify-center max-sm:px-0 sm:w-72"
+              className="pill-white group flex h-10 items-center gap-2.5 rounded-full px-4 text-sm text-ink-3 transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.98] max-sm:w-10 max-sm:justify-center max-sm:px-0 sm:w-72"
             >
-              <Search className="size-4 shrink-0" aria-hidden />
+              <Search className="size-4 shrink-0 text-ink-2" strokeWidth={1.75} aria-hidden />
               <span className="hidden flex-1 truncate text-left sm:block">Buscar mascota o dueño…</span>
-              <kbd className="hidden rounded-md border border-line-strong px-1.5 py-0.5 text-[11px] font-medium text-ink-3 sm:block">{mac ? "⌘ K" : "Ctrl K"}</kbd>
+              <kbd className="hidden rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-ink-3 sm:block">{mac ? "⌘ K" : "Ctrl K"}</kbd>
             </button>
             <DropdownMenu open={newOpen} onOpenChange={setNewOpen}>
               <DropdownTrigger asChild>
                 <Button variant="night" aria-keyshortcuts="N" aria-label="Nuevo" className="max-sm:w-10 max-sm:px-0">
                   <Plus className="size-4" aria-hidden />
                   <span className="max-sm:hidden">Nuevo</span>
-                  <kbd className="ml-1 hidden rounded border border-night-fg-2/40 px-1 text-[11px] font-medium text-night-fg-2 sm:block">N</kbd>
+                  <kbd className="ml-1 hidden rounded-full bg-white/15 px-1.5 text-[11px] font-medium text-night-fg-2 sm:block">N</kbd>
                 </Button>
               </DropdownTrigger>
               <DropdownContent>
@@ -335,12 +350,13 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
               </DropdownContent>
             </DropdownMenu>
           </div>
+          </div>
         </header>
-        <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[1240px] px-4 pb-20 pt-7 outline-none sm:px-8 sm:pt-10">{children}</main>
+        <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[1240px] px-4 pb-20 pt-7 outline-none sm:px-8 sm:pt-9">{children}</main>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Menú" side="left" hideTitle className="w-[272px] border-night-2 bg-night" closeClassName="text-night-fg-2 hover:bg-night-2 hover:text-night-fg">
+        <DialogContent title="Menú" side="left" hideTitle className="w-[284px]">
           <SidebarContent {...props} waitingCount={waitingCount} onNavigate={() => setOpen(false)} />
         </DialogContent>
       </Dialog>

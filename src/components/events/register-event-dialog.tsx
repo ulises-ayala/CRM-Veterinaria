@@ -129,7 +129,7 @@ export function RegisterEventDialog({
       if (res.nextDue) {
         toast.success(`Próxima dosis agendada para el ${res.nextDue}`, {
           description: [`${res.typeName} de ${petName} registrada.`, ...extra].join(" "),
-          icon: <CalendarCheck2 className="size-5" />,
+          icon: <CalendarCheck2 className="size-5" strokeWidth={1.75} />,
           duration: 6000,
         });
       } else {
@@ -151,7 +151,7 @@ export function RegisterEventDialog({
       {!hideTrigger && (
         <DialogTrigger asChild>
           <Button size={size}>
-            <Plus className="size-4" aria-hidden /> Registrar evento
+            <Plus className="size-4" aria-hidden strokeWidth={1.75} /> Registrar evento
           </Button>
         </DialogTrigger>
       )}
@@ -182,7 +182,7 @@ export function RegisterEventDialog({
               aria-live="polite"
               className="flex items-start gap-3 rounded-control border border-brand-200 bg-brand-50 px-3.5 py-3 text-sm text-brand-800"
             >
-              <CalendarCheck2 className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+              <CalendarCheck2 className="mt-0.5 size-[18px] shrink-0" aria-hidden strokeWidth={1.75} />
               {next ? (
                 <p>
                   <span className="font-semibold">Próxima dosis: {next}.</span>{" "}

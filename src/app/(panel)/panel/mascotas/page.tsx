@@ -12,11 +12,11 @@ import { chipClass } from "@/components/ui/chip-class";
 import { PetCard } from "@/components/pets/pet-card";
 import { NewPetLauncher } from "@/components/pets/pet-onboarding";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/field";
 import { advancedCount, parsePetFilters, type PetFilters } from "@/lib/pet-search";
 import { SEX_LABEL, SPECIES, SPECIES_LABEL, SPECIES_PLURAL, type Sex, type Species } from "@/lib/constants";
-import { plural } from "@/lib/format";
 import { todayDate, toDateInput } from "@/lib/dates";
 import { reminderUrgency } from "@/lib/reminders";
 import { ILLUSTRATIONS } from "@/lib/assets";
@@ -80,29 +80,33 @@ export default async function PetsPage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader
         title="Mascotas"
-        description={`${plural(total, "paciente", "pacientes")} en la clínica.`}
+        titleMuted={<><span className="tnum">{total}</span><span className="sr-only"> {total === 1 ? "paciente" : "pacientes"}</span></>}
         actions={<NewPetLauncher autoOpen plan={plan} today={toDateInput(today)} />}
       />
-      <div className="mb-8 space-y-4">
-        <SearchInput placeholder="Buscá por nombre, raza o dueño" className="max-w-xl" />
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por especie">
-          {filters_.map((f) => {
-            const active = f.key === activeSpecies;
-            return (
-              <Link key={f.label} href={f.key ? href(["species"], { species: f.key }) : href(["species"])} scroll={false} aria-current={active ? "true" : undefined} className={chipClass(active)}>
-                {f.label} <span className={active ? "tnum text-xs text-night-fg-2" : "tnum text-xs text-ink-3"}>{f.n}</span>
-              </Link>
-            );
-          })}
-        </div>
+      <div className="mb-4 space-y-4">
+        {/* Barra de búsqueda y filtros: un solo panel de vidrio */}
+        <div className="glass rounded-card">
+          <div className="flex flex-col gap-3 p-3 sm:p-4 xl:flex-row xl:items-center">
+            <SearchInput placeholder="Buscá por nombre, raza o dueño" className="w-full xl:max-w-md" />
+            <div className="flex flex-wrap gap-2 xl:ml-auto xl:justify-end" role="group" aria-label="Filtrar por especie">
+              {filters_.map((f) => {
+                const active = f.key === activeSpecies;
+                return (
+                  <Link key={f.label} href={f.key ? href(["species"], { species: f.key }) : href(["species"])} scroll={false} aria-current={active ? "true" : undefined} className={chipClass(active, "max-sm:h-10 max-sm:px-4")}>
+                    {f.label} <span className={active ? "tnum text-xs text-night-fg-2" : "tnum text-xs text-ink-3"}>{f.n}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
 
-        <details open={nAdvanced > 0 || sp.avanzada === "1"} className="group rounded-card border border-line bg-surface/60">
-          <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-sm font-medium text-ink-2 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
-            <SlidersHorizontal className="size-4 text-ink-3" aria-hidden /> Búsqueda avanzada
+          <details open={nAdvanced > 0 || sp.avanzada === "1"} className="group border-t border-line">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 rounded-b-card px-4 py-3 text-sm font-medium text-ink-2 transition-colors hover:text-ink group-open:rounded-none sm:px-5 [&::-webkit-details-marker]:hidden">
+            <span className="pill-white grid size-8 place-items-center rounded-full text-ink-2"><SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden /></span> Búsqueda avanzada
             {nAdvanced > 0 && <span className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-night px-1.5 text-xs text-night-fg">{nAdvanced}</span>}
-            <span className="ml-auto text-xs font-normal text-ink-3 group-open:hidden">Raza, edad, color, microchip, dueño…</span>
+            <span className="ml-auto truncate text-xs font-normal text-ink-3 group-open:hidden max-sm:hidden">Raza, edad, color, microchip, dueño…</span>
           </summary>
-          <form method="get" action="/panel/mascotas" className="border-t border-line px-4 pb-4 pt-4">
+          <form method="get" action="/panel/mascotas" className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
             {q && <input type="hidden" name="q" value={q} />}
             <input type="hidden" name="avanzada" value="1" />
             <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -145,18 +149,19 @@ export default async function PetsPage({ searchParams }: { searchParams: Promise
               <Field label="Teléfono del dueño" htmlFor="f-tel"><Input id="f-tel" name="telefono" inputMode="tel" defaultValue={val("telefono")} className="tnum" /></Field>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <Button type="submit"><SlidersHorizontal className="size-4" aria-hidden /> Buscar</Button>
+              <Button type="submit"><SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden /> Buscar</Button>
               {filtered && <Link href="/panel/mascotas?avanzada=1" className="text-sm font-medium text-ink-3 underline-offset-4 hover:text-ink hover:underline">Limpiar filtros</Link>}
             </div>
           </form>
-        </details>
+          </details>
+        </div>
 
         {(chips.length > 0 || filtered) && (
           <div className="flex flex-wrap items-center gap-2" aria-live="polite">
             <p className="tnum mr-1 text-[13px] text-ink-2"><span className="font-semibold">{pets.length}</span> {pets.length === 1 ? "resultado" : "resultados"}</p>
             {chips.map((c) => (
-              <Link key={c.label} href={href(c.key)} scroll={false} aria-label={`Quitar filtro ${c.label}`} className="inline-flex h-7 items-center gap-1.5 rounded-full bg-brand-100 pl-3 pr-2 text-xs font-medium text-brand-800 transition-colors hover:bg-brand-200">
-                {c.label} <X className="size-3" aria-hidden />
+              <Link key={c.label} href={href(c.key)} scroll={false} aria-label={`Quitar filtro ${c.label}`} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-100 pl-3 pr-2.5 text-xs font-medium text-brand-800 transition-colors hover:bg-brand-200 max-sm:h-10">
+                {c.label} <X className="size-3" aria-hidden strokeWidth={1.75} />
               </Link>
             ))}
           </div>
@@ -165,17 +170,19 @@ export default async function PetsPage({ searchParams }: { searchParams: Promise
 
       {pets.length === 0 ? (
         filtered ? (
-          <EmptyState icon={<SearchX />} title="No hay mascotas con ese filtro" description="Probá con menos filtros, otro rango de edad o buscá por el nombre del dueño." />
+          <Card><EmptyState icon={<SearchX strokeWidth={1.75} />} title="No hay mascotas con ese filtro" description="Probá con menos filtros, otro rango de edad o buscá por el nombre del dueño." /></Card>
         ) : (
-          <EmptyState
-            illustration={ILLUSTRATIONS.emptyPets}
-            title="Todavía no hay mascotas"
-            description="Creá la primera ficha para empezar a registrar vacunas."
-            action={<NewPetLauncher plan={plan} today={toDateInput(today)} />}
-          />
+          <Card>
+            <EmptyState
+              illustration={ILLUSTRATIONS.emptyPets}
+              title="Todavía no hay mascotas"
+              description="Creá la primera ficha para empezar a registrar vacunas."
+              action={<NewPetLauncher plan={plan} today={toDateInput(today)} />}
+            />
+          </Card>
         )
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {pets.map((p, i) => {
             const next = p.reminders[0];
             const main = p.owners[0]?.owner;

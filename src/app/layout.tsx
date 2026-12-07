@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/urbanist";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f1e8",
+  themeColor: "#a3b4c6",
   width: "device-width",
   initialScale: 1,
 };

@@ -141,7 +141,7 @@ export function EntryDialog({
                         onClick={() => setPain(pain === i ? null : i)}
                         className={cn(
                           "flex h-14 flex-col items-center justify-center rounded-control border text-[11px] font-medium leading-tight transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] sm:h-12",
-                          pain === i ? "border-night bg-night text-night-fg" : "border-line-strong bg-surface text-ink-2 hover:bg-sunken",
+                          pain === i ? "border-night bg-night text-night-fg" : "border-line-strong bg-field text-ink-2 hover:bg-white",
                         )}
                       >
                         <span className="tnum text-[17px] font-semibold">{i}</span>

@@ -60,7 +60,7 @@ export function WhatsAppNotice({ appt, size = "sm", className }: { appt: ApptDat
   if (!appt.waHref || !appt.ownerId) {
     return (
       <Button size={size} variant="secondary" disabled title={appt.ownerId ? "El dueño no tiene teléfono cargado" : "Sin dueño"} className={className}>
-        <MessageCircle className="size-3.5" aria-hidden /> Avisar
+        <MessageCircle className="size-3.5" aria-hidden strokeWidth={1.75} /> Avisar
       </Button>
     );
   }
@@ -78,7 +78,7 @@ export function WhatsAppNotice({ appt, size = "sm", className }: { appt: ApptDat
       }}
       className={buttonClass("secondary", size, className)}
     >
-      <MessageCircle className="size-3.5 text-[oklch(0.5_0.14_150)]" aria-hidden /> Avisar
+      <MessageCircle className="size-3.5 text-[oklch(0.5_0.14_150)]" aria-hidden strokeWidth={1.75} /> Avisar
     </a>
   );
 }
@@ -129,7 +129,7 @@ export function AppointmentSheet({
                 </Link>
                 {a.ownerName && a.ownerId && (
                   <p className="flex items-center gap-1.5 text-ink-2">
-                    <User className="size-3.5 text-ink-3" aria-hidden />
+                    <User className="size-3.5 text-ink-3" aria-hidden strokeWidth={1.75} />
                     <Link href={`/panel/duenos/${a.ownerId}`} className="underline-offset-4 hover:underline">{a.ownerName}</Link>
                   </p>
                 )}
@@ -141,16 +141,16 @@ export function AppointmentSheet({
                   <dd className="mt-0.5 font-medium">{a.reason}</dd>
                 </div>
                 <div>
-                  <dt className="flex items-center gap-1.5 text-xs text-ink-3"><Clock className="size-3" aria-hidden /> Duración</dt>
+                  <dt className="flex items-center gap-1.5 text-xs text-ink-3"><Clock className="size-3" aria-hidden strokeWidth={1.75} /> Duración</dt>
                   <dd className="tnum mt-0.5 font-medium">{a.durationMin} min</dd>
                 </div>
                 <div>
-                  <dt className="flex items-center gap-1.5 text-xs text-ink-3"><CalendarClock className="size-3" aria-hidden /> Profesional</dt>
+                  <dt className="flex items-center gap-1.5 text-xs text-ink-3"><CalendarClock className="size-3" aria-hidden strokeWidth={1.75} /> Profesional</dt>
                   <dd className="mt-0.5 font-medium">{a.staffName ?? <span className="font-normal text-ink-3">Sin asignar</span>}</dd>
                 </div>
                 {a.serviceName && (
                   <div>
-                    <dt className="flex items-center gap-1.5 text-xs text-ink-3"><Tag className="size-3" aria-hidden /> Servicio</dt>
+                    <dt className="flex items-center gap-1.5 text-xs text-ink-3"><Tag className="size-3" aria-hidden strokeWidth={1.75} /> Servicio</dt>
                     <dd className="mt-0.5 flex items-center gap-1.5 font-medium">
                       <span className={cn("size-2 rounded-full", serviceDot(a.serviceColor))} aria-hidden />{a.serviceName}
                     </dd>
@@ -200,25 +200,25 @@ export function AppointmentSheet({
             </DialogBody>
             <DialogFooter className="flex-wrap justify-between">
               <div className="flex items-center gap-1.5">
-                <Button variant="ghost" size="sm" onClick={() => onEdit(a)}><Pencil className="size-3.5" aria-hidden /> Editar</Button>
+                <Button variant="ghost" size="sm" onClick={() => onEdit(a)}><Pencil className="size-3.5" aria-hidden strokeWidth={1.75} /> Editar</Button>
                 {canDelete && (
                   <Button variant="ghost" size="sm" className="text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setConfirmDelete(true)}>
-                    <Trash2 className="size-3.5" aria-hidden /> Eliminar
+                    <Trash2 className="size-3.5" aria-hidden strokeWidth={1.75} /> Eliminar
                   </Button>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {a.ticketStatus ? (
-                  <Link href="/panel/sala" className={buttonClass("secondary", "md")}><DoorOpen className="size-4" aria-hidden /> En sala</Link>
+                  <Link href="/panel/sala" className={buttonClass("secondary", "md")}><DoorOpen className="size-4" aria-hidden strokeWidth={1.75} /> En sala</Link>
                 ) : (
                   a.isToday && (a.status === "SCHEDULED" || a.status === "CONFIRMED") && (
                     <Button variant="secondary" loading={pending} onClick={() => startTransition(async () => void (await checkInAppointment(a, () => router.refresh())))}>
-                      <DoorOpen className="size-4" aria-hidden /> Dar ingreso
+                      <DoorOpen className="size-4" aria-hidden strokeWidth={1.75} /> Dar ingreso
                     </Button>
                   )
                 )}
                 <WhatsAppNotice appt={a} size="md" />
-                <Button onClick={() => onRegister(a)}><ClipboardPlus className="size-4" aria-hidden /> Registrar evento</Button>
+                <Button onClick={() => onRegister(a)}><ClipboardPlus className="size-4" aria-hidden strokeWidth={1.75} /> Registrar evento</Button>
               </div>
             </DialogFooter>
           </DialogContent>

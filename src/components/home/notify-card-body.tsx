@@ -36,11 +36,11 @@ const MAX = 5;
 function WhatsAppButton({ item }: { item: NotifyItem }) {
   const [pending, startTransition] = React.useTransition();
   const label = `Avisar por WhatsApp a ${item.ownerName ?? "el dueño"}: ${item.title} de ${item.petName}`;
-  const cls = "size-9 !px-0";
+  const cls = "size-10 !px-0 sm:size-9";
   if (!item.waHref) {
     return (
       <Button size="icon" variant="secondary" disabled title="El dueño no tiene teléfono cargado" aria-label={label} className={cls}>
-        <MessageCircle className="size-[18px]" aria-hidden />
+        <MessageCircle className="size-[18px]" strokeWidth={1.75} aria-hidden />
       </Button>
     );
   }
@@ -61,7 +61,7 @@ function WhatsAppButton({ item }: { item: NotifyItem }) {
       }
       className={cn(buttonClass("secondary", "icon", cls), pending && "opacity-60")}
     >
-      <MessageCircle className="size-[18px] text-[oklch(0.5_0.14_150)]" aria-hidden />
+      <MessageCircle className="size-[18px] text-[oklch(0.5_0.14_150)]" strokeWidth={1.75} aria-hidden />
     </a>
   );
 }
@@ -80,14 +80,15 @@ export function NotifyCardBody({ groups, totalAll }: { groups: NotifyGroup[]; to
         label="Tipo de aviso"
         value={key}
         onChange={setKey}
-        className="mb-3 max-sm:flex max-sm:w-full [&>button]:max-sm:flex-1"
+        className="mb-2 max-sm:flex max-sm:w-full [&>button]:max-sm:h-9 [&>button]:max-sm:flex-1"
         options={[
-          { value: "OVERDUE", label: <>Vencidos <span className="tnum font-semibold text-danger-ink">{overdue?.total ?? 0}</span></> },
-          { value: "SOON", label: <>Esta semana <span className="tnum font-semibold text-warn-ink">{soon?.total ?? 0}</span></> },
+          // Sobre la píldora de tinta (seleccionada) el contador va en gris claro: el color semántico no contrasta.
+          { value: "OVERDUE", label: <>Vencidos <span className={cn("tnum font-semibold", key === "OVERDUE" ? "text-night-fg-2" : "text-danger-ink")}>{overdue?.total ?? 0}</span></> },
+          { value: "SOON", label: <>Esta semana <span className={cn("tnum font-semibold", key === "SOON" ? "text-night-fg-2" : "text-warn-ink")}>{soon?.total ?? 0}</span></> },
         ]}
       />
       {current.items.length === 0 ? (
-        <p className="rounded-control bg-sunken px-4 py-6 text-center text-sm text-ink-3">
+        <p className="rounded-control bg-sunken px-4 py-6 text-center text-sm text-ink-2">
           {key === "OVERDUE" ? "Nada vencido sin avisar." : "Nada por vencer esta semana."}
         </p>
       ) : (
@@ -109,7 +110,7 @@ export function NotifyCardBody({ groups, totalAll }: { groups: NotifyGroup[]; to
         </ul>
       )}
       <Link href="/panel/recordatorios" className={buttonClass("secondary", "md", "mt-3 w-full")}>
-        Ver los {totalAll} en Recordatorios <ArrowRight className="size-4" aria-hidden />
+        Ver los {totalAll} en Recordatorios <ArrowRight className="size-4" aria-hidden strokeWidth={1.75} />
       </Link>
     </div>
   );

@@ -1,20 +1,29 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card } from "@/components/ui/card";
 
+/** Esqueleto de Mascotas: título, barra de filtros en vidrio y grilla de tarjetas. */
 export default function Loading() {
   return (
-    <div aria-busy>
-      <Skeleton className="mb-3 h-10 w-48" />
-      <Skeleton className="mb-8 h-4 w-72" />
-      <Skeleton className="mb-5 h-11 w-full max-w-xl" />
-      <Card className="divide-y divide-line">
-        {Array.from({ length: 7 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-4 px-5 py-4">
-            <Skeleton className="size-10 !rounded-full" />
-            <div className="flex-1 space-y-2"><Skeleton className="h-4 w-48" /><Skeleton className="h-3 w-32" /></div>
+    <div aria-busy aria-label="Cargando mascotas">
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <Skeleton className="h-12 w-56 sm:h-14" />
+        <Skeleton className="h-10 w-40 !rounded-full" />
+      </div>
+      <div className="glass mb-4 rounded-card p-3 sm:p-4">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <Skeleton className="h-11 w-full !rounded-full xl:max-w-md" />
+          <div className="flex flex-wrap gap-2 xl:ml-auto">
+            {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-20 !rounded-full" />)}
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="glass rounded-card p-2">
+            <Skeleton className="aspect-[5/4] w-full !rounded-[16px]" />
+            <div className="space-y-2 px-2 pb-2 pt-3.5"><Skeleton className="h-5 w-24" /><Skeleton className="h-3 w-32 max-w-full" /><Skeleton className="h-3 w-20" /></div>
           </div>
         ))}
-      </Card>
+      </div>
     </div>
   );
 }

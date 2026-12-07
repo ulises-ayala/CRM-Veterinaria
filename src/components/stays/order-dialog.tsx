@@ -128,7 +128,7 @@ export function OrderDialog({
           </DialogBody>
           <DialogFooter>
             <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
-            <Button type="submit" loading={pending}><Pill className="size-4" aria-hidden /> Agregar indicación</Button>
+            <Button type="submit" loading={pending}><Pill className="size-4" aria-hidden strokeWidth={1.75} /> Agregar indicación</Button>
           </DialogFooter>
         </form>
       </DialogContent>

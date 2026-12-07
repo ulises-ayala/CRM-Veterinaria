@@ -200,24 +200,24 @@ export function StayActions({
       {reserved ? (
         perms.discharge && (
           <Button onClick={() => setCheckin(true)}>
-            <LogIn className="size-4" aria-hidden /> Ingresar ahora
+            <LogIn className="size-4" aria-hidden strokeWidth={1.75} /> Ingresar ahora
           </Button>
         )
       ) : (
         <>
           {perms.entryKinds.length > 0 && (
             <Button onClick={() => setEntry(true)} className="max-sm:h-12 max-sm:flex-1">
-              <ClipboardPlus className="size-4" aria-hidden /> Nueva evolución
+              <ClipboardPlus className="size-4" aria-hidden strokeWidth={1.75} /> Nueva evolución
             </Button>
           )}
           {perms.orders && (
             <Button variant="secondary" onClick={() => setOrder(true)} className="max-sm:h-12 max-sm:flex-1">
-              <Pill className="size-4" aria-hidden /> Indicación
+              <Pill className="size-4" aria-hidden strokeWidth={1.75} /> Indicación
             </Button>
           )}
           {perms.discharge && (
-            <Button variant="night" onClick={() => setDischarge(true)} className="max-sm:h-12 max-sm:flex-1">
-              <LogOut className="size-4" aria-hidden /> {stay.kind === "HOSPITALIZATION" ? "Dar el alta" : "Registrar salida"}
+            <Button variant="secondary" onClick={() => setDischarge(true)} className="max-sm:h-12 max-sm:flex-1">
+              <LogOut className="size-4" aria-hidden strokeWidth={1.75} /> {stay.kind === "HOSPITALIZATION" ? "Dar el alta" : "Registrar salida"}
             </Button>
           )}
         </>
@@ -225,14 +225,14 @@ export function StayActions({
       {(perms.edit || perms.cancel) && (
         <DropdownMenu>
           <DropdownTrigger asChild>
-            <Button variant="secondary" size="icon" aria-label="Más acciones" className="max-sm:size-12"><MoreHorizontal className="size-[18px]" /></Button>
+            <Button variant="secondary" size="icon" aria-label="Más acciones" className="max-sm:size-12"><MoreHorizontal className="size-[18px]" strokeWidth={1.75} /></Button>
           </DropdownTrigger>
           <DropdownContent>
-            {perms.edit && <DropdownItem onSelect={() => setEdit(true)}><Pencil /> Editar datos</DropdownItem>}
+            {perms.edit && <DropdownItem onSelect={() => setEdit(true)}><Pencil strokeWidth={1.75} /> Editar datos</DropdownItem>}
             {perms.cancel && (
               <>
                 <DropdownSeparator />
-                <DropdownItem danger onSelect={() => setCancel(true)}><XCircle /> {reserved ? "Cancelar reserva" : "Cancelar estadía"}</DropdownItem>
+                <DropdownItem danger onSelect={() => setCancel(true)}><XCircle strokeWidth={1.75} /> {reserved ? "Cancelar reserva" : "Cancelar estadía"}</DropdownItem>
               </>
             )}
           </DropdownContent>
@@ -265,7 +265,7 @@ export function StayActions({
           </DialogBody>
           <DialogFooter>
             <DialogClose asChild><Button variant="ghost">Volver</Button></DialogClose>
-            <Button loading={pending} onClick={doCheckIn}><LogIn className="size-4" aria-hidden /> Ingresar</Button>
+            <Button loading={pending} onClick={doCheckIn}><LogIn className="size-4" aria-hidden strokeWidth={1.75} /> Ingresar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -276,7 +276,7 @@ export function StayActions({
 export function PrintLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link href={href} target="_blank" className={buttonClass("secondary", "md")}>
-      <Printer className="size-4" aria-hidden /> {children}
+      <Printer className="size-4" aria-hidden strokeWidth={1.75} /> {children}
     </Link>
   );
 }

@@ -15,6 +15,7 @@ import type { PosProduct } from "@/server/services/catalog";
 import { completeSaleAction, savePresaleAction } from "@/server/actions/sales";
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABEL, type PaymentMethod } from "@/lib/constants";
 import { cn } from "@/lib/format";
+import { Figure } from "@/components/charts/panel-kit";
 import { centsToInput, formatARS, parseAmountToCents } from "@/lib/money";
 import { formatQty, manualDiscountPct, parseQty, qtyToInput, type GlobalDiscount } from "@/lib/sales-math";
 import { addToCart, cartTotals, newKey, toPayloadLines, type CartLine } from "./cart";
@@ -255,12 +256,12 @@ export function PosScreen({
       : `Cobrar ${formatARS(total)}`;
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid items-start gap-3 pb-24 lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-0">
       {/* Carrito */}
-      <section aria-label="Carrito" className="min-w-0 pb-24 lg:pb-0">
+      <section aria-label="Carrito" className="glass min-w-0 rounded-card p-5 sm:p-6">
         {preload && (
-          <div className="mb-4 flex items-start gap-3 rounded-control bg-apricot-soft px-4 py-3 text-apricot-ink">
-            <ClipboardList className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+          <div className="mb-4 flex items-start gap-3 rounded-control border border-apricot/40 bg-apricot-soft px-4 py-3 text-apricot-ink">
+            <ClipboardList className="mt-0.5 size-[18px] shrink-0" aria-hidden strokeWidth={1.75} />
             <p className="text-sm">
               <span className="font-semibold">{preload.label}.</span> Revisá los renglones y cobrá: el stock se descuenta recién al confirmar.
             </p>
@@ -276,27 +277,27 @@ export function PosScreen({
             toast.error(`No encontramos “${t}”`, { description: "Revisá el código o buscalo por nombre." });
           }}
         />
-        <p className="mt-2 text-[12.5px] text-ink-3">
+        <p className="mt-2.5 text-[12.5px] text-ink-3">
           Escaneá el código de barras o escribí el nombre. <kbd className="rounded border border-line-strong px-1 font-sans text-[11px]">Enter</kbd> agrega · <span className="tnum">3*código</span> carga cantidad · <kbd className="rounded border border-line-strong px-1 font-sans text-[11px]">F2</kbd> vuelve acá.
         </p>
 
         {empty ? (
-          <div className="mt-8 flex flex-col items-center rounded-card border border-dashed border-line-strong px-6 py-14 text-center">
-            <span className="mb-4 grid size-14 place-items-center rounded-2xl bg-apricot-soft text-apricot-ink"><ShoppingCart className="size-6" aria-hidden /></span>
-            <h2 className="text-[22px]">{presale ? "Armá la preventa" : "El carrito está vacío"}</h2>
-            <p className="mt-1.5 max-w-sm text-sm text-ink-3">Escaneá un producto o buscalo arriba. Los servicios (consulta, baño, vacunas) también se cargan acá.</p>
+          <div className="mt-6 flex flex-col items-center rounded-[20px] border border-dashed border-line-strong bg-white/30 px-6 py-14 text-center">
+            <span className="mb-4 grid size-14 place-items-center rounded-full bg-brand-100 text-brand-800"><ShoppingCart className="size-6" aria-hidden strokeWidth={1.75} /></span>
+            <h2 className="text-[22px] font-medium tracking-[-0.02em]">{presale ? "Armá la preventa" : "El carrito está vacío"}</h2>
+            <p className="mt-1.5 max-w-sm text-sm text-ink-2">Escaneá un producto o buscalo arriba. Los servicios (consulta, baño, vacunas) también se cargan acá.</p>
           </div>
         ) : (
-          <ul className="mt-5 divide-y divide-line/70 border-y border-line">
+          <ul className="-mx-2 mt-5 divide-y divide-line border-t border-line sm:-mx-3">
             {resolved.map((r) => {
               const l = r.line;
               const p = l.product;
               const qty = r.qtyMilli ?? 0;
               const short = p.trackStock && r.qtyMilli !== null && qty > p.stockMilli;
               return (
-                <li key={l.key} data-line={l.key} className={cn("grid gap-x-4 gap-y-2 py-3.5 transition-colors duration-700 sm:grid-cols-[minmax(0,1fr)_auto_auto]", flashKey === l.key && "bg-brand-50")}>
+                <li key={l.key} data-line={l.key} className={cn("grid gap-x-4 gap-y-2 rounded-control px-2 py-3.5 transition-colors duration-700 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-3", flashKey === l.key && "bg-brand-50")}>
                   <div className="min-w-0">
-                    <p className="truncate text-[15px] font-semibold leading-tight">{p.name}</p>
+                    <p className="truncate text-[15px] font-medium leading-tight">{p.name}</p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-ink-3">
                       <span className="tnum">{p.code}</span>
                       {p.priceMode !== "OPEN" && (
@@ -322,8 +323,8 @@ export function PosScreen({
                   </div>
 
                   <div className="flex items-center gap-2 sm:justify-end">
-                    <div className="flex items-center rounded-control border border-line-strong bg-surface">
-                      <button type="button" aria-label={`Menos ${p.name}`} onClick={() => bump(l, -1)} className="grid size-9 place-items-center text-ink-2 transition-[background-color,transform] duration-150 hover:bg-sunken active:scale-90"><Minus className="size-4" aria-hidden /></button>
+                    <div className="flex items-center rounded-full border border-line-strong bg-field p-0.5">
+                      <button type="button" aria-label={`Menos ${p.name}`} onClick={() => bump(l, -1)} className="grid size-10 place-items-center rounded-full text-ink-2 transition-[background-color,transform] duration-150 hover:bg-sunken active:scale-90 sm:size-9"><Minus className="size-4" aria-hidden strokeWidth={1.75} /></button>
                       <label className="sr-only" htmlFor={`q-${l.key}`}>Cantidad de {p.name}</label>
                       <input
                         id={`q-${l.key}`}
@@ -332,23 +333,23 @@ export function PosScreen({
                         onChange={(e) => updateLine(l.key, { qty: e.target.value })}
                         onFocus={(e) => e.currentTarget.select()}
                         aria-invalid={!!r.error || undefined}
-                        className="tnum h-9 w-14 bg-transparent text-center text-[15px] font-semibold outline-none! aria-[invalid=true]:text-danger-ink"
+                        className="tnum h-10 w-12 bg-transparent text-center text-[15px] font-medium outline-none! aria-[invalid=true]:text-danger-ink sm:h-9"
                       />
-                      <button type="button" aria-label={`Más ${p.name}`} onClick={() => bump(l, 1)} className="grid size-9 place-items-center text-ink-2 transition-[background-color,transform] duration-150 hover:bg-sunken active:scale-90"><Plus className="size-4" aria-hidden /></button>
+                      <button type="button" aria-label={`Más ${p.name}`} onClick={() => bump(l, 1)} className="grid size-10 place-items-center rounded-full text-ink-2 transition-[background-color,transform] duration-150 hover:bg-sunken active:scale-90 sm:size-9"><Plus className="size-4" aria-hidden strokeWidth={1.75} /></button>
                     </div>
                     {p.unitMode === "FRACTIONAL" && <span className="w-6 text-[13px] text-ink-3">{p.unitLabel}</span>}
                     <div className="relative">
                       <label className="sr-only" htmlFor={`d-${l.key}`}>Descuento de {p.name} en porcentaje</label>
-                      <input id={`d-${l.key}`} inputMode="numeric" placeholder="%" value={l.discount} onChange={(e) => updateLine(l.key, { discount: e.target.value.replace(/[^\d]/g, "").slice(0, 3) })} className="tnum h-9 w-14 rounded-control border border-line-strong bg-surface px-2 text-center text-[13px] placeholder:text-ink-3/70 focus:border-brand-700 focus:outline-none focus:ring-[3px] focus:ring-brand/30" />
+                      <input id={`d-${l.key}`} inputMode="numeric" placeholder="%" value={l.discount} onChange={(e) => updateLine(l.key, { discount: e.target.value.replace(/[^\d]/g, "").slice(0, 3) })} className="tnum h-11 w-14 rounded-full border border-line-strong bg-field px-2 text-center text-[13px] placeholder:text-ink-3 focus:border-brand-700 focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-brand/25 sm:h-10" />
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-3 sm:justify-end">
-                    <p className="tnum min-w-24 text-right text-[16px] font-semibold">
+                    <p className="tnum min-w-24 text-right text-[16px] font-medium">
                       {r.totalCents > 0 || r.error === null ? formatARS(r.totalCents) : "—"}
                       {r.discountPct > 0 && <span className="block text-[12px] font-normal text-ok-ink">-{r.discountPct}%</span>}
                     </p>
-                    <button type="button" aria-label={`Quitar ${p.name}`} onClick={() => remove(l.key)} className="grid size-9 place-items-center rounded-control text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-danger-soft hover:text-danger-ink active:scale-90"><Trash2 className="size-4" aria-hidden /></button>
+                    <button type="button" aria-label={`Quitar ${p.name}`} onClick={() => remove(l.key)} className="grid size-10 place-items-center rounded-full text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-danger-soft hover:text-danger-ink active:scale-90"><Trash2 className="size-4" aria-hidden strokeWidth={1.75} /></button>
                   </div>
                 </li>
               );
@@ -358,17 +359,18 @@ export function PosScreen({
       </section>
 
       {/* Cobro */}
-      <aside ref={panelRef} aria-label={presale ? "Datos de la preventa" : "Cobro"} className="space-y-6 lg:sticky lg:top-20">
-        <div className="rounded-card bg-night p-5 text-night-fg">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-night-fg-2">{presale ? "Total de la preventa" : "Total a cobrar"}</p>
-          <p className="display-num tnum mt-1 text-[44px] leading-none" aria-live="polite">{formatARS(total)}</p>
+      <aside ref={panelRef} aria-label={presale ? "Datos de la preventa" : "Cobro"} className="scroll-mt-24 space-y-3 lg:sticky lg:top-24">
+        <div className="glass-accent rounded-card p-5 sm:p-6">
+          <p className="text-[13px] font-medium text-ink-2">{presale ? "Total de la preventa" : "Total a cobrar"}</p>
+          <p className="display-num mt-2 text-[48px] sm:text-[56px]" aria-live="polite"><Figure value={formatARS(total)} mutedClassName="text-ink-2" /></p>
           {(totals.discountCents > 0 || totals.subtotalCents !== totals.baseCents) && (
-            <p className="tnum mt-2 text-[13px] text-night-fg-2">
+            <p className="tnum mt-2 text-[13px] text-ink-2">
               Descuento total {formatARS(totals.baseCents - total)} · {String(Math.round(discountPct * 10) / 10).replace(".", ",")}%
             </p>
           )}
         </div>
 
+        <div className="glass space-y-6 rounded-card p-5 sm:p-6">
         <Field label="Cliente" htmlFor="pos-client" hint={client ? undefined : presale ? "Opcional." : "Sin cliente se registra como consumidor final."}>
           <ClientPicker id="pos-client" options={clients} value={client} onChange={(c) => { setClient(c); if (!c?.ownerId) setOnAccount(false); }} />
         </Field>
@@ -380,7 +382,7 @@ export function PosScreen({
             </Select>
           </Field>
           <Button variant={discOpen || discount ? "soft" : "secondary"} onClick={() => setDiscOpen((o) => !o)} aria-expanded={discOpen} className="mb-[26px]">
-            <Percent className="size-4" aria-hidden /> Descuento
+            <Percent className="size-4" aria-hidden strokeWidth={1.75} /> Descuento
           </Button>
         </div>
 
@@ -389,14 +391,14 @@ export function PosScreen({
             <div className="flex items-center gap-2.5">
               <Segmented size="sm" label="Tipo de descuento" value={discMode} onChange={(v) => { setDiscMode(v); setDiscValue(""); }} options={[{ value: "PCT", label: "%" }, { value: "AMOUNT", label: "$" }]} />
               <Input aria-label="Descuento global" inputMode="decimal" autoFocus placeholder={discMode === "PCT" ? "Ej: 10" : "Ej: 2.000"} value={discValue} onChange={(e) => setDiscValue(e.target.value)} className="tnum h-9" />
-              {discValue && <button type="button" aria-label="Quitar descuento" onClick={() => setDiscValue("")} className="grid size-9 shrink-0 place-items-center rounded-control text-ink-3 hover:bg-line active:scale-90"><X className="size-4" aria-hidden /></button>}
+              {discValue && <button type="button" aria-label="Quitar descuento" onClick={() => setDiscValue("")} className="grid size-9 shrink-0 place-items-center rounded-control text-ink-3 hover:bg-line active:scale-90"><X className="size-4" aria-hidden strokeWidth={1.75} /></button>}
             </div>
             <p className={cn("text-[12.5px]", overCap ? "font-medium text-danger-ink" : "text-ink-3")}>
               {overCap ? `El descuento total (${String(Math.round(discountPct * 10) / 10).replace(".", ",")}%) supera el ${maxDiscountPct}% que permite tu rol.` : `Tu rol permite hasta ${maxDiscountPct}% entre renglones y descuento general.`}
             </p>
           </div>
         )}
-        {!discOpen && overCap && <p role="alert" className="flex items-start gap-2 text-[13px] text-danger-ink"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> El descuento total supera el {maxDiscountPct}% que permite tu rol.</p>}
+        {!discOpen && overCap && <p role="alert" className="flex items-start gap-2 text-[13px] text-danger-ink"><AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden strokeWidth={1.75} /> El descuento total supera el {maxDiscountPct}% que permite tu rol.</p>}
 
         {presale ? (
           <Field label="Nota" htmlFor="pos-note" hint="Opcional. Ej: lo retira a las 18 h.">
@@ -406,7 +408,7 @@ export function PosScreen({
           <fieldset className="min-w-0 space-y-3.5">
             <legend className="mb-1 text-[13px] font-medium text-ink-2">Pago</legend>
             {pays.map((p, i) => (
-              <div key={p.id} className="space-y-2 rounded-control border border-line bg-surface p-3">
+              <div key={p.id} className="space-y-2.5 rounded-[18px] border border-line bg-white/35 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <ChoiceChips
                     label={`Medio de pago ${i + 1}`}
@@ -415,12 +417,12 @@ export function PosScreen({
                     options={PAYMENT_METHODS.filter((m) => m !== "OTHER").map((m) => ({ value: m, label: PAYMENT_METHOD_LABEL[m] }))}
                   />
                   {pays.length > 1 && (
-                    <button type="button" aria-label="Quitar este medio de pago" onClick={() => setPays((rows) => rows.filter((r) => r.id !== p.id))} className="grid size-8 shrink-0 place-items-center rounded-control text-ink-3 hover:bg-sunken active:scale-90"><X className="size-4" aria-hidden /></button>
+                    <button type="button" aria-label="Quitar este medio de pago" onClick={() => setPays((rows) => rows.filter((r) => r.id !== p.id))} className="grid size-10 shrink-0 place-items-center rounded-full text-ink-3 transition-[background-color,transform] hover:bg-sunken active:scale-90 sm:size-9"><X className="size-4" aria-hidden strokeWidth={1.75} /></button>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-control border border-line-strong bg-surface px-3 transition-[border-color,box-shadow] duration-150 focus-within:border-brand-700 focus-within:ring-[3px] focus-within:ring-brand/30">
-                    <span className="font-display text-xl font-semibold text-ink-3" aria-hidden>$</span>
+                  <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-control border border-line-strong bg-field px-3.5 transition-[border-color,box-shadow,background-color] duration-150 hover:border-ink-3/50 focus-within:border-brand-700 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand/25">
+                    <span className="display-num text-[20px] text-ink-3" aria-hidden>$</span>
                     <input
                       aria-label={`Monto en ${PAYMENT_METHOD_LABEL[p.method]}`}
                       inputMode="decimal"
@@ -428,7 +430,7 @@ export function PosScreen({
                       placeholder="0"
                       onFocus={(e) => e.currentTarget.select()}
                       onChange={(e) => setPays((rows) => rows.map((r) => (r.id === p.id ? { ...r, touched: true, amount: e.target.value } : r)))}
-                      className="tnum h-full min-w-0 flex-1 bg-transparent font-display text-[22px] font-bold tracking-[-0.02em] outline-none!"
+                      className="display-num h-full min-w-0 flex-1 bg-transparent text-[24px] outline-none!"
                     />
                   </div>
                   {pays.length > 1 && rest > 0 && <Button variant="ghost" size="sm" onClick={() => fillRest(i)}>Poner el resto</Button>}
@@ -436,14 +438,14 @@ export function PosScreen({
               </div>
             ))}
             {pays.length < 5 && (
-              <Button variant="ghost" size="sm" onClick={addPayRow} className="-ml-2"><Plus className="size-3.5" aria-hidden /> Otro medio de pago</Button>
+              <Button variant="ghost" size="sm" onClick={addPayRow} className="-ml-2"><Plus className="size-3.5" aria-hidden strokeWidth={1.75} /> Otro medio de pago</Button>
             )}
 
             <dl className="space-y-1.5 border-t border-line pt-3.5 text-[14px]">
               <div className="flex justify-between"><dt className="text-ink-3">Cobrado</dt><dd className="tnum font-medium">{formatARS(Math.min(paidSum, total))}</dd></div>
-              {rest > 0 && <div className="flex justify-between"><dt className="font-medium text-ink-2">Resta</dt><dd className="tnum text-[17px] font-bold text-danger-ink">{formatARS(rest)}</dd></div>}
+              {rest > 0 && <div className="flex items-baseline justify-between"><dt className="font-medium text-ink-2">Resta</dt><dd className="display-num text-[22px] text-danger-ink">{formatARS(rest)}</dd></div>}
               {change > 0 && (
-                <div className="flex justify-between"><dt className="font-medium text-ink-2">Vuelto</dt><dd className={cn("tnum text-[17px] font-bold", changeOk ? "text-ok-ink" : "text-danger-ink")}>{formatARS(change)}</dd></div>
+                <div className="flex items-baseline justify-between"><dt className="font-medium text-ink-2">Vuelto</dt><dd className={cn("display-num text-[22px]", changeOk ? "text-ok-ink" : "text-danger-ink")}>{formatARS(change)}</dd></div>
               )}
             </dl>
             {change > 0 && !changeOk && <p role="alert" className="text-[13px] text-danger-ink">Se está cobrando de más y el vuelto solo sale del efectivo. Revisá los montos.</p>}
@@ -462,22 +464,23 @@ export function PosScreen({
           </fieldset>
         )}
 
-        <div className="space-y-2">
+        <div className="space-y-2 border-t border-line pt-5">
           <Button size="lg" className="w-full" disabled={!ready} loading={pending} onClick={submit}>{confirmLabel}</Button>
           <p className="text-center text-[12.5px] text-ink-3">
             {presale ? "Se cobra después desde Pendientes." : "No es un comprobante fiscal."} <kbd className="rounded border border-line-strong px-1 font-sans text-[11px]">Ctrl</kbd> + <kbd className="rounded border border-line-strong px-1 font-sans text-[11px]">Enter</kbd> confirma.
           </p>
-          {preload && <Link href="/panel/ventas?vista=pendientes" className="block text-center text-[13px] text-ink-3 underline underline-offset-4 hover:text-ink">Volver a pendientes</Link>}
+          {preload && <Link href="/panel/ventas?vista=pendientes" className="flex min-h-10 items-center justify-center text-[13px] font-medium text-ink-2 underline underline-offset-4 hover:text-ink">Volver a pendientes</Link>}
+        </div>
         </div>
       </aside>
 
       {/* Barra fija en el celular */}
       {!empty && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div className="glass-strong fixed inset-x-0 bottom-0 z-30 !border-x-0 !border-b-0 px-4 py-3 lg:hidden">
           <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{lines.length} {lines.length === 1 ? "renglón" : "renglones"}</p>
-              <p className="display-num tnum text-[26px] leading-none">{formatARS(total)}</p>
+              <p className="text-[12px] font-medium text-ink-2">{lines.length} {lines.length === 1 ? "renglón" : "renglones"}</p>
+              <p className="display-num text-[28px] leading-none"><Figure value={formatARS(total)} /></p>
             </div>
             <Button size="lg" onClick={() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>{presale ? "Cerrar preventa" : "Cobrar"}</Button>
           </div>

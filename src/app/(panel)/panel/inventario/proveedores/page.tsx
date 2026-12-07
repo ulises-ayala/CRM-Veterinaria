@@ -33,7 +33,7 @@ export default async function SuppliersPage() {
         suppliers={suppliers.map((s) => ({ id: s.id, name: s.name, taxId: s.taxId, contact: s.contact, phone: s.phone, email: s.email, address: s.address, notes: s.notes, active: s.active, products: s._count.products, purchases: s._count.purchases, debtCents: s.debtCents }))}
       />
       {suppliers.length === 0 && (
-        <EmptyState icon={<Truck />} title="Todavía no cargaste proveedores" description="Con un proveedor cargado podés registrar facturas de compra y que el stock y los costos se actualicen solos." className="py-14" />
+        <EmptyState icon={<Truck strokeWidth={1.75} />} title="Todavía no cargaste proveedores" description="Con un proveedor cargado podés registrar facturas de compra y que el stock y los costos se actualicen solos." className="glass rounded-card py-14" />
       )}
     </>
   );

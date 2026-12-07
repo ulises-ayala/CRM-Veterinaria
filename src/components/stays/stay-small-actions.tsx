@@ -27,7 +27,7 @@ export function StopOrderButton({ stayId, orderId, drug }: { stayId: string; ord
         })
       }
     >
-      <Square className="size-3.5" aria-hidden /> Suspender
+      <Square className="size-3.5" aria-hidden strokeWidth={1.75} /> Suspender
     </Button>
   );
 }
@@ -50,7 +50,7 @@ export function SendReportButton({ stayId, hasEmail }: { stayId: string; hasEmai
         })
       }
     >
-      <Mail className="size-4" aria-hidden /> Enviar por email
+      <Mail className="size-4" aria-hidden strokeWidth={1.75} /> Enviar por email
     </Button>
   );
 }
@@ -60,7 +60,7 @@ export function ChargesButton({ stayId, petName, catalog, items }: { stayId: str
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
-        {items.length ? <ShoppingCart className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />} {items.length ? "Editar cargos" : "Cargar productos"}
+        {items.length ? <ShoppingCart className="size-4" aria-hidden strokeWidth={1.75} /> : <Plus className="size-4" aria-hidden strokeWidth={1.75} />} {items.length ? "Editar cargos" : "Cargar productos"}
       </Button>
       <ChargesDialog open={open} onOpenChange={setOpen} stayId={stayId} petName={petName} catalog={catalog} items={items} />
     </>

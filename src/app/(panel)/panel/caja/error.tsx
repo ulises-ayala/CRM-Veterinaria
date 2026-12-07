@@ -9,7 +9,7 @@ export default function ErrorState({ reset }: { error: Error; reset: () => void 
   return (
     <Card>
       <EmptyState
-        icon={<AlertTriangle />}
+        icon={<AlertTriangle strokeWidth={1.75} />}
         title="No pudimos cargar esta pantalla"
         description="Fue un problema de nuestro lado. Probá de nuevo; si sigue pasando, avisanos."
         action={<Button onClick={reset}>Reintentar</Button>}

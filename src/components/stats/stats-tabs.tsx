@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tabClass, tabsTrackClass } from "@/components/charts/panel-kit";
 import { cn } from "@/lib/format";
 
 export const STATS_VIEWS = ["indicadores", "reportes", "analisis"] as const;
@@ -17,18 +18,9 @@ export function StatsTabs({ active, period }: { active: StatsView; period: URLSe
     return `/panel/estadisticas${p.size ? `?${p}` : ""}`;
   };
   return (
-    <nav aria-label="Vista" className="mb-6 inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-sunken p-1">
+    <nav aria-label="Vista" className={cn(tabsTrackClass, "mb-5")}>
       {STATS_VIEWS.map((v) => (
-        <Link
-          key={v}
-          href={href(v)}
-          replace
-          aria-current={active === v ? "page" : undefined}
-          className={cn(
-            "inline-flex h-8 shrink-0 items-center rounded-full px-4 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.97]",
-            active === v ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:text-ink",
-          )}
-        >
+        <Link key={v} href={href(v)} replace aria-current={active === v ? "page" : undefined} className={tabClass(active === v)}>
           {LABEL[v]}
         </Link>
       ))}

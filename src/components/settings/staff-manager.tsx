@@ -128,40 +128,41 @@ export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; curr
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <Section
+        className="glass rounded-card p-5 sm:p-6"
         title="Equipo"
         description="Quién puede entrar al panel y qué puede hacer."
-        action={<Button size="sm" onClick={() => setCreating(true)}><UserPlus className="size-4" aria-hidden /> Nuevo usuario</Button>}
+        action={<Button size="sm" onClick={() => setCreating(true)}><UserPlus className="size-4" aria-hidden strokeWidth={1.75} /> Nuevo usuario</Button>}
       >
         <ul className="-mx-3 divide-y divide-line">
           {staff.map((u) => {
             const me = u.id === currentUserId;
             return (
-              <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-control px-3 py-3 [@media(hover:hover)]:hover:bg-sunken/60">
+              <li key={u.id} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-control px-3 py-3 transition-colors [@media(hover:hover)]:hover:bg-sunken">
                 <PersonAvatar name={u.name} />
                 <div className="min-w-0 flex-1 basis-40">
-                  <p className="flex flex-wrap items-center gap-2 font-semibold leading-snug">
+                  <p className="flex flex-wrap items-center gap-2 font-medium leading-snug">
                     {u.name} {me && <Badge tone="brand">Vos</Badge>}
                   </p>
                   <p className="truncate text-[13px] text-ink-3">{u.email}</p>
                 </div>
                 <div className="w-44">
                   <label className="sr-only" htmlFor={`role-${u.id}`}>Rol de {u.name}</label>
-                  <Select id={`role-${u.id}`} value={u.role} disabled={pending} onChange={(e) => changeRole(u, e.target.value)} className="h-9 text-sm">
+                  <Select id={`role-${u.id}`} value={u.role} disabled={pending} onChange={(e) => changeRole(u, e.target.value)} className="h-10 text-sm">
                     {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                   </Select>
                 </div>
                 <DropdownMenu>
                   <DropdownTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label={`Acciones para ${u.name}`}><MoreHorizontal className="size-[18px]" /></Button>
+                    <Button variant="ghost" size="icon" aria-label={`Acciones para ${u.name}`}><MoreHorizontal className="size-[18px]" strokeWidth={1.75} /></Button>
                   </DropdownTrigger>
                   <DropdownContent>
-                    <DropdownItem onSelect={() => setResetting(u)}><KeyRound /> Cambiar contraseña</DropdownItem>
+                    <DropdownItem onSelect={() => setResetting(u)}><KeyRound strokeWidth={1.75} /> Cambiar contraseña</DropdownItem>
                     {!me && (
                       <>
                         <DropdownSeparator />
-                        <DropdownItem danger onSelect={() => setRemoving(u)}><Trash2 /> Eliminar del equipo</DropdownItem>
+                        <DropdownItem danger onSelect={() => setRemoving(u)}><Trash2 strokeWidth={1.75} /> Eliminar del equipo</DropdownItem>
                       </>
                     )}
                   </DropdownContent>
@@ -172,11 +173,11 @@ export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; curr
         </ul>
       </Section>
 
-      <div className="flex gap-3.5 rounded-card bg-sunken/70 p-4 text-[13.5px] leading-relaxed text-ink-2 sm:p-5">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-ink-3" aria-hidden />
+      <div className="glass flex gap-3.5 rounded-card p-5 text-[13.5px] leading-relaxed text-ink-2 sm:p-6">
+        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-ink-2" aria-hidden strokeWidth={1.75} />
         <ul className="space-y-1">
           {ROLES.map((r) => <li key={r}><strong className="text-ink">{ROLE_LABEL[r]}:</strong> {ROLE_HELP[r]}</li>)}
-          <li className="pt-1 text-ink-3">Siempre tiene que quedar al menos una persona con rol de administración, y no podés eliminar tu propia cuenta.</li>
+          <li className="pt-1 text-ink-2">Siempre tiene que quedar al menos una persona con rol de administración, y no podés eliminar tu propia cuenta.</li>
         </ul>
       </div>
 

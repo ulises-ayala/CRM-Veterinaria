@@ -31,12 +31,12 @@ export default async function NewPurchasePage({ searchParams }: { searchParams: 
   const initialSupplierId = suppliers.some((s) => s.id === sp.proveedor) ? sp.proveedor : undefined;
   return (
     <>
-      <Link href="/panel/inventario/compras" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
-        <ChevronLeft className="size-4" aria-hidden /> Compras
+      <Link href="/panel/inventario/compras" className="mb-3 inline-flex min-h-10 items-center gap-1 rounded-full pr-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
+        <ChevronLeft className="size-4" aria-hidden strokeWidth={1.75} /> Compras
       </Link>
       <PageHeader title="Nueva compra" description="Cargá la factura del proveedor. Al registrarla suma stock y actualiza costos y precios." />
       {suppliers.length === 0 ? (
-        <p className="rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">
+        <p className="glass rounded-card px-5 py-4 text-sm text-ink-2">
           Primero cargá a tu proveedor en <Link href="/panel/inventario/proveedores" className="font-medium text-brand-700 underline-offset-2 hover:underline">Proveedores</Link>.
         </p>
       ) : (

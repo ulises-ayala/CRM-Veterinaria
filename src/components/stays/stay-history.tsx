@@ -13,15 +13,15 @@ type Row = Awaited<ReturnType<typeof listStayHistory>>[number];
 /** Estadías cerradas: con alta o canceladas. */
 export function StayHistory({ rows }: { rows: Row[] }) {
   if (rows.length === 0)
-    return <EmptyState icon={<History />} title="Todavía no hay estadías cerradas" description="Cuando des un alta, la estadía queda acá con su informe." />;
+    return <EmptyState className="glass rounded-card" icon={<History strokeWidth={1.75} />} title="Todavía no hay estadías cerradas" description="Cuando des un alta, la estadía queda acá con su informe." />;
   return (
-    <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+    <ul className="glass divide-y divide-line rounded-card px-2 py-1.5 sm:px-3">
       {rows.map((s) => {
         const end = s.dischargedAt ?? s.updatedAt;
         const owner = s.owner ? `${s.owner.firstName} ${s.owner.lastName}`.trim() : null;
         return (
           <li key={s.id}>
-            <Link href={`/panel/internacion/${s.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 transition-colors hover:bg-sunken/50">
+            <Link href={`/panel/internacion/${s.id}`} className="flex flex-wrap items-center gap-3 rounded-control px-3 py-3 transition-colors hover:bg-sunken">
               <PetPhoto species={s.pet.species} photoUrl={s.pet.photoUrl} name={s.pet.name} size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{s.pet.name} <span className="font-normal text-ink-3">· {owner ?? "Sin dueño"}</span></p>

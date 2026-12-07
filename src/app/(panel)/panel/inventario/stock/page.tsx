@@ -12,6 +12,7 @@ import { StockFilters } from "@/components/inventory/stock-filters";
 import { StockLabel } from "@/components/inventory/catalog-list";
 import { AdjustStockDialog } from "@/components/inventory/adjust-stock-dialog";
 import { MovementList } from "@/components/inventory/movement-list";
+import { Stat, StatStrip, listPanelClass, rowClass, thClass } from "@/components/charts/panel-kit";
 import { cn } from "@/lib/format";
 import { formatARS } from "@/lib/money";
 import { formatQty, isLowStock, stockValue } from "@/lib/sales-math";
@@ -50,35 +51,35 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       />
       <InventoryTabs canManage={canManage} />
       {summary.trackedCount > 0 && (
-        <dl className={cn("mb-7 grid grid-cols-2 gap-x-8 gap-y-4 border-y border-line py-5", canManage ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
+        <StatStrip className={cn("mb-6", canManage ? "sm:grid-cols-4" : "sm:grid-cols-3")}>
           <Stat label="Con control" value={String(summary.trackedCount)} />
           <Stat label="Stock bajo" value={String(summary.lowCount)} tone={summary.lowCount > 0 ? "warn" : undefined} />
           <Stat label="Sin stock" value={String(summary.outCount)} tone={summary.outCount > 0 ? "danger" : undefined} />
           {canManage && <Stat label="Valorizado al costo" value={formatARS(whole(summary.valueAtCostCents))} hint={`${formatARS(whole(summary.valueAtPriceCents))} a precio de venta`} />}
-        </dl>
+        </StatStrip>
       )}
       <StockFilters view={view} filter={filter} type={type} />
       {view === "existencias" ? (
         rows.length === 0 ? (
           <EmptyState
-            icon={<Boxes />}
+            icon={<Boxes strokeWidth={1.75} />}
             title={summary.trackedCount === 0 ? "Todavía no hay productos con stock" : "No hay productos con esos filtros"}
             description={summary.trackedCount === 0 ? "Cargá un producto con control de stock desde el catálogo." : "Sacá algún filtro o buscá con otro nombre."}
             action={summary.trackedCount === 0 ? <Link href="/panel/inventario" className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline">Ir al catálogo</Link> : undefined}
-            className="py-16"
+            className="glass rounded-card py-16"
           />
         ) : (
-          <>
-            <div className="hidden items-center gap-4 border-b border-line pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3 md:flex">
+          <div className="glass rounded-card px-2 pb-1.5 sm:px-3">
+            <div className={cn("hidden items-center gap-4 border-b border-line px-3 pb-3 pt-4 md:flex", thClass)}>
               <span className="min-w-0 flex-1">Producto</span>
               <span className="w-36">Stock</span>
               <span className="w-24 text-right">Mín · Máx</span>
               {canManage && <span className="w-28 text-right">Valor al costo</span>}
-              {canManage && <span className="w-9" />}
+              {canManage && <span className="w-10" />}
             </div>
-            <ul className="divide-y divide-line/70">
+            <ul className="divide-y divide-line">
               {rows.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 py-3 md:gap-4">
+                <li key={p.id} className={cn("flex items-center gap-3 py-3 md:gap-4", rowClass)}>
                   <div className="min-w-0 flex-1">
                     <Link href={`/panel/inventario/productos/${p.id}`} className="block truncate text-[15px] font-medium hover:text-brand-700">{p.name}</Link>
                     <p className="tnum truncate text-[13px] text-ink-3">{p.code}{p.supplier ? ` · ${p.supplier.name}` : ""}</p>
@@ -93,23 +94,13 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         )
       ) : movements.length === 0 ? (
-        <EmptyState icon={<History />} title="Sin movimientos" description="Las ventas, compras y ajustes de stock quedan registrados acá." className="py-16" />
+        <EmptyState icon={<History strokeWidth={1.75} />} title="Sin movimientos" description="Las ventas, compras y ajustes de stock quedan registrados acá." className="glass rounded-card py-16" />
       ) : (
-        <MovementList rows={movements} tz={clinic.timezone} showProduct />
+        <div className={listPanelClass}><MovementList rows={movements} tz={clinic.timezone} showProduct /></div>
       )}
     </>
-  );
-}
-
-function Stat({ label, value, tone, hint }: { label: string; value: string; tone?: "warn" | "danger"; hint?: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{label}</dt>
-      <dd className={cn("tnum mt-1 truncate font-display text-[26px] font-semibold leading-none tracking-[-0.02em]", tone === "warn" && "text-warn-ink", tone === "danger" && "text-danger-ink")}>{value}</dd>
-      {hint && <p className="tnum mt-1 truncate text-[12px] text-ink-3">{hint}</p>}
-    </div>
   );
 }

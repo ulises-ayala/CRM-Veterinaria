@@ -22,7 +22,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       onClick={copy}
       aria-label={`Copiar ${label}`}
-      className="inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-[12.5px] font-medium text-ink-2 transition-colors hover:bg-sunken hover:text-ink active:scale-[0.97]"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium text-ink-2 transition-[background-color,color,transform] hover:bg-sunken hover:text-ink active:scale-[0.97]"
     >
       {done ? <Check className="size-3.5 text-ok" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
       <span aria-live="polite">{done ? "Copiado" : "Copiar"}</span>

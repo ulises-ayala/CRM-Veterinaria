@@ -94,8 +94,8 @@ function PaymentForm({ onOpenChange, payment, defaults, options, today, canDelet
       <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col" noValidate>
         <DialogBody className="space-y-5">
           <Field label="Monto" htmlFor="pay-amount" error={errors.amount?.[0]} hint={preview ? undefined : "En pesos. Ej: 25000 o 25.000,50"}>
-            <div className="flex items-center gap-2 rounded-control border border-line-strong bg-surface px-3.5 transition-[border-color,box-shadow] duration-150 focus-within:border-brand-700 focus-within:ring-[3px] focus-within:ring-brand/30 aria-[invalid=true]:border-danger" aria-invalid={!!errors.amount || undefined}>
-              <span className="font-display text-[26px] font-semibold text-ink-3" aria-hidden>$</span>
+            <div className="flex items-center gap-2 rounded-control border border-line-strong bg-field px-4 transition-[border-color,box-shadow,background-color] duration-150 hover:border-ink-3/50 focus-within:border-brand-700 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand/25 aria-[invalid=true]:border-danger" aria-invalid={!!errors.amount || undefined}>
+              <span className="display-num text-[28px] text-ink-3" aria-hidden>$</span>
               <input
                 id="pay-amount"
                 autoFocus
@@ -105,7 +105,7 @@ function PaymentForm({ onOpenChange, payment, defaults, options, today, canDelet
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0"
                 aria-invalid={!!errors.amount || undefined}
-                className="tnum h-14 min-w-0 flex-1 bg-transparent font-display text-[34px] font-bold tracking-[-0.03em] outline-none! placeholder:text-line-strong"
+                className="display-num h-16 min-w-0 flex-1 bg-transparent text-[36px] outline-none! placeholder:text-line-strong"
               />
             </div>
             {preview && (
@@ -157,7 +157,7 @@ function PaymentForm({ onOpenChange, payment, defaults, options, today, canDelet
         <DialogFooter>
           {editing && canDelete && (
             <Button variant="ghost" className="mr-auto text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setConfirmOpen(true)}>
-              <Trash2 className="size-4" aria-hidden /> Eliminar
+              <Trash2 className="size-4" aria-hidden strokeWidth={1.75} /> Eliminar
             </Button>
           )}
           <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
@@ -243,7 +243,7 @@ export function NewPaymentButton({
   return (
     <>
       <Button variant={variant} size={size} className={className} onClick={() => setOpen(true)}>
-        <Plus className="size-4" aria-hidden /> {label}
+        <Plus className="size-4" aria-hidden strokeWidth={1.75} /> {label}
       </Button>
       <PaymentDialog open={open} onOpenChange={onOpenChange} options={options} defaults={defaults} today={today} />
     </>

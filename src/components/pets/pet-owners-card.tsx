@@ -83,7 +83,7 @@ export function PetOwnersCard({
                 })}
                 className="grid size-7 place-items-center rounded-full text-ink-3 opacity-0 transition-[opacity,background-color] hover:bg-surface hover:text-brand-700 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               >
-                <Star className="size-3.5" />
+                <Star className="size-3.5" strokeWidth={1.75} />
               </button>
             )}
             {owners.length > 1 && (
@@ -99,7 +99,7 @@ export function PetOwnersCard({
                 })}
                 className="grid size-7 place-items-center rounded-full text-ink-3 opacity-0 transition-[opacity,background-color] hover:bg-danger-soft hover:text-danger-ink focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               >
-                <X className="size-3.5" />
+                <X className="size-3.5" strokeWidth={1.75} />
               </button>
             )}
           </li>
@@ -107,17 +107,17 @@ export function PetOwnersCard({
       </ul>
       <div className="mt-2 -ml-2 flex flex-wrap items-center gap-1">
         <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
-          <Plus className="size-3.5" aria-hidden /> Agregar dueño
+          <Plus className="size-3.5" aria-hidden strokeWidth={1.75} /> Agregar dueño
         </Button>
         <Button variant="ghost" size="sm" onClick={() => setTransfer(true)}>
-          <ArrowRightLeft className="size-3.5" aria-hidden /> Transferir mascota
+          <ArrowRightLeft className="size-3.5" aria-hidden strokeWidth={1.75} /> Transferir mascota
         </Button>
       </div>
 
       {transfers.length > 0 && (
         <details className="group mt-2">
           <summary className="flex cursor-pointer list-none items-center gap-2 py-1 text-[13px] font-medium text-ink-3 transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
-            <History className="size-3.5" aria-hidden /> Historial de transferencias ({transfers.length})
+            <History className="size-3.5" aria-hidden strokeWidth={1.75} /> Historial de transferencias ({transfers.length})
           </summary>
           <ul className="mt-2 space-y-2">
             {transfers.map((t) => (

@@ -46,11 +46,13 @@ export function TimeGrid({
   const template = { gridTemplateColumns: `${GUTTER}px repeat(${columns.length}, minmax(${minColWidth}px, 1fr))` };
   const minWidth = minColWidth ? GUTTER + columns.length * minColWidth : undefined;
   const top = (min: number) => ((min - startHour * 60) / 60) * ROW;
+  // Teñir "hoy" solo cuando hay otros días al lado (semana); en la vista por profesional todas las columnas son hoy.
+  const tintToday = columns.some((c) => !c.isToday);
 
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-surface" role="region" aria-label={label} tabIndex={minColWidth ? 0 : undefined}>
+    <div className="overflow-x-auto rounded-card glass" role="region" aria-label={label} tabIndex={minColWidth ? 0 : undefined}>
       <div style={{ minWidth }}>
-        <div className="grid border-b border-line bg-paper/60" style={template}>
+        <div className="grid border-b border-line bg-white/45" style={template}>
           <div />
           {columns.map((c) => (
             <div key={c.key} className="min-w-0 border-l border-line">{header(c)}</div>
@@ -60,7 +62,7 @@ export function TimeGrid({
         <div className="relative grid" style={template}>
           <div className="relative" style={{ height }} aria-hidden>
             {hours.map((h, i) => (
-              <span key={h} className={cn("tnum absolute right-2 text-[11px] text-ink-3", i === 0 ? "translate-y-1" : "-translate-y-1/2")} style={{ top: i * ROW }}>
+              <span key={h} className={cn("tnum absolute right-2 text-[12px] text-ink-3", i === 0 ? "translate-y-1" : "-translate-y-1/2")} style={{ top: i * ROW }}>
                 {String(h).padStart(2, "0")}:00
               </span>
             ))}
@@ -75,7 +77,7 @@ export function TimeGrid({
                 key={c.key}
                 role="group"
                 aria-label={c.label}
-                className={cn("relative border-l border-line", c.isToday && "bg-apricot-soft/30")}
+                className={cn("relative border-l border-line", tintToday && c.isToday && "bg-brand-50/70")}
                 style={{ height }}
                 onClick={(e) => {
                   if (e.target !== e.currentTarget && !(e.target as HTMLElement).dataset.slot) return;
@@ -120,7 +122,7 @@ export function TimeGrid({
                       onClick={() => onOpen(a)}
                       aria-label={`Abrir turno de ${a.petName} a las ${a.time}. ${a.reason}. ${APPOINTMENT_STATUS_LABEL[a.status]}`}
                       className={cn(
-                        "absolute z-10 overflow-hidden rounded-[0.55rem] border py-[5px] pl-2.5 pr-1.5 text-left",
+                        "absolute z-10 overflow-hidden rounded-[10px] border py-[5px] pl-2.5 pr-1.5 text-left",
                         "transition-[background-color,box-shadow,transform,opacity] duration-150 ease-snap hover:z-30 active:scale-[0.985]",
                         BLOCK_STYLE[a.status],
                       )}

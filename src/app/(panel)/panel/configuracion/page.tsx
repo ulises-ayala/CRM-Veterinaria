@@ -66,7 +66,7 @@ export default async function ConfigPage() {
           />
         }
         agenda={
-          <div className="space-y-12">
+          <div className="space-y-3">
             <AgendaSettingsForm hours={parseBusinessHours(clinic.businessHours)} noticeLeadHours={clinic.noticeLeadHours} />
             <ServiceTypesManager
               types={serviceTypes.map((t) => ({

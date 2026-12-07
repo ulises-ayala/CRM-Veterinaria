@@ -63,16 +63,16 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <Link href="/panel/inventario" className="mb-4 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
-        <ChevronLeft className="size-4" aria-hidden /> Inventario
+      <Link href="/panel/inventario" className="mb-3 inline-flex min-h-10 items-center gap-1 rounded-full pr-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink">
+        <ChevronLeft className="size-4" aria-hidden strokeWidth={1.75} /> Inventario
       </Link>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-5">
         <div className="min-w-0">
-          <p className="tnum mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
-            {product.kind === "SERVICE" ? <><Stethoscope className="size-3.5" aria-hidden /> Servicio</> : "Producto"} · {product.code}
+          <p className="tnum mb-2 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-2">
+            {product.kind === "SERVICE" ? <><Stethoscope className="size-3.5" aria-hidden strokeWidth={1.75} /> Servicio</> : "Producto"} · {product.code}
             {product.barcode && <span className="normal-case tracking-normal">· {product.barcode}</span>}
           </p>
-          <h1 className="text-[34px] leading-[1.05] sm:text-[44px]">{product.name}</h1>
+          <h1 className="text-[36px] leading-[1.05] tracking-[-0.025em] sm:text-[48px]">{product.name}</h1>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-[15px] text-ink-2">
             {product.category && <Badge>{product.category.name}</Badge>}
             {product.supplier && <span>Proveedor: {product.supplier.name}</span>}
@@ -83,32 +83,32 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {product.active && (
-            <Link href={`/panel/ventas/nueva?agregar=${product.id}`} className={buttonClass("primary", "md")}><ShoppingCart className="size-4" aria-hidden /> Vender</Link>
+            <Link href={`/panel/ventas/nueva?agregar=${product.id}`} className={buttonClass("primary", "md")}><ShoppingCart className="size-4" aria-hidden strokeWidth={1.75} /> Vender</Link>
           )}
           {canManage && tracked && <AdjustStockDialog product={{ id: product.id, name: product.name, unitLabel: product.unitLabel, stockMilli: product.stockMilli }} />}
           {canManage && <EditProductButton product={row} categories={categories.map((c) => ({ id: c.id, name: c.name }))} suppliers={suppliers.map((s) => ({ id: s.id, name: s.name }))} />}
         </div>
       </header>
 
-      <dl className="mb-9 grid grid-cols-2 gap-x-8 gap-y-5 border-y border-line py-5 sm:grid-cols-4">
+      <dl className="glass mb-3 grid grid-cols-2 gap-y-5 rounded-card py-5 sm:grid-cols-4">
         {facts.map((f) => (
-          <div key={f.label} className="min-w-0">
-            <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{f.label}</dt>
-            <dd className={cn("tnum mt-1.5 text-[20px] font-semibold leading-tight tracking-[-0.01em]", f.tone)}>{f.value}</dd>
+          <div key={f.label} className="min-w-0 px-5 sm:px-6">
+            <dt className="text-[13px] font-medium text-ink-2">{f.label}</dt>
+            <dd className={cn("tnum mt-1.5 text-[20px] font-medium leading-tight tracking-[-0.015em]", f.tone)}>{f.value}</dd>
           </div>
         ))}
       </dl>
 
       {tracked ? (
-        <Section title="Kardex" description="Cada entrada y salida de stock, con el saldo que dejó.">
+        <Section className="glass rounded-card px-2 pb-1.5 pt-5 sm:px-3 sm:pt-6 [&>header]:mx-3" title="Kardex" description="Cada entrada y salida de stock, con el saldo que dejó.">
           {movements.length === 0 ? (
-            <EmptyState icon={<History />} title="Sin movimientos todavía" description="Cuando vendas, compres o ajustes este producto, queda registrado acá." className="py-12" />
+            <EmptyState icon={<History strokeWidth={1.75} />} title="Sin movimientos todavía" description="Cuando vendas, compres o ajustes este producto, queda registrado acá." className="py-12" />
           ) : (
             <MovementList rows={movements} tz={clinic.timezone} />
           )}
         </Section>
       ) : (
-        <p className="rounded-control bg-sunken px-4 py-3 text-sm text-ink-2">
+        <p className="glass rounded-card px-5 py-4 text-sm text-ink-2">
           {product.kind === "SERVICE" ? "Los servicios no llevan stock." : "Este producto no lleva control de stock. Activalo desde Editar si querés que se descuente al vender."}
         </p>
       )}

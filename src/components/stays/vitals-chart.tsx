@@ -50,14 +50,14 @@ export function VitalsChart({ points, timeZone }: { points: VitalsPoint[]; timeZ
 
   if (series.length === 0) {
     return (
-      <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-        <HeartPulse className="size-5 shrink-0 text-ink-3" aria-hidden /> Cuando anotes signos vitales (temperatura, frecuencias), acá aparece la curva de la estadía.
+      <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-3.5 text-sm text-ink-2">
+        <HeartPulse className="size-5 shrink-0 text-ink-3" aria-hidden strokeWidth={1.75} /> Cuando anotes signos vitales (temperatura, frecuencias), acá aparece la curva de la estadía.
       </p>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="divide-y divide-line [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {series.map(({ m, pts }) => {
         const last = pts[pts.length - 1];
         const vals = pts.map((p) => p.v);
@@ -67,9 +67,9 @@ export function VitalsChart({ points, timeZone }: { points: VitalsPoint[]; timeZ
         return (
           <div key={m.key}>
             <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="text-[13px] font-semibold text-ink-2">{m.title}</h3>
+              <h3 className="text-[14px] font-medium text-ink-2">{m.title}</h3>
               <p className="tnum text-[13px] text-ink-3">
-                <span className="font-display text-[22px] font-bold tracking-[-0.03em] text-ink">{nf(last.v, m.digits)}</span> {m.unit}
+                <span className="display-num text-[28px] text-ink">{nf(last.v, m.digits)}</span> {m.unit}
                 {status && <span className="ml-2 rounded-full bg-danger-soft px-2 py-0.5 text-[12px] font-semibold text-danger-ink">{status}</span>}
                 <span className="ml-2">· {full(last.at)}</span>
               </p>
@@ -87,11 +87,12 @@ export function VitalsChart({ points, timeZone }: { points: VitalsPoint[]; timeZ
                 padLeft={36}
                 tooltipWidth={150}
                 tooltipHeight={56}
+                tooltipTone="night"
                 ariaLabel={`${m.title} durante la estadía`}
                 tooltip={(i) => (
                   <>
                     <p className="tnum text-[15px] font-semibold">{nf(pts[i].v, m.digits)} {m.unit}</p>
-                    <p className="tnum text-[12px] text-ink-3">{full(pts[i].at)} hs</p>
+                    <p className="tnum text-[12px] text-night-fg-2">{full(pts[i].at)} hs</p>
                   </>
                 )}
                 describe={(i) => `${full(pts[i].at)}: ${nf(pts[i].v, m.digits)} ${m.unit}`}

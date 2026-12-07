@@ -11,13 +11,13 @@ export function Letterhead({ clinic, title, issued }: { clinic: Pick<Clinic, "na
           <img src={clinic.logoUrl} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
         )}
         <div className="min-w-0">
-          <p className="font-display text-[22px] font-bold leading-tight tracking-[-0.02em]">{clinic.name}</p>
-          {contact.length > 0 && <p className="mt-0.5 text-[12px] text-ink-3">{contact.join("  ·  ")}</p>}
+          <p className="font-display text-[24px] font-semibold leading-tight tracking-[-0.025em]">{clinic.name}</p>
+          {contact.length > 0 && <p className="mt-0.5 text-[12.5px] text-ink-2">{contact.join("  ·  ")}</p>}
         </div>
       </div>
       <div className="shrink-0 sm:text-right print:text-right">
-        <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-brand-800">{title}</p>
-        <p className="tnum mt-1 text-[12px] text-ink-3">Emitido el {issued}</p>
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-brand-800">{title}</p>
+        <p className="tnum mt-1 text-[12.5px] text-ink-2">Emitido el {issued}</p>
       </div>
     </header>
   );
@@ -29,7 +29,7 @@ export function SignatureBlock({ name, role }: { name?: string | null; role?: st
       <div className="flex-1 text-center">
         <div className="h-px bg-ink" />
         <p className="mt-1.5 text-[12px] font-medium">{name || "Firma del profesional"}</p>
-        <p className="text-[11px] text-ink-3">{role ?? "Firma y matrícula"}</p>
+        <p className="text-[12px] text-ink-3">{role ?? "Firma y matrícula"}</p>
       </div>
       <div className="flex-1 text-center">
         <div className="h-px bg-ink" />

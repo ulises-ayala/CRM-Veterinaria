@@ -12,7 +12,7 @@ function Thumb({ o }: { o: ClientOption }) {
   return o.kind === "pet" ? (
     <PetPhoto species={o.species ?? "OTHER"} photoUrl={o.photoUrl} size="sm" />
   ) : (
-    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-apricot-soft text-[12px] font-semibold text-apricot-ink" aria-hidden>
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-[12px] font-semibold text-brand-800" aria-hidden>
       {initials(o.label)}
     </span>
   );
@@ -47,10 +47,10 @@ export function ClientPicker({
 
   if (value) {
     return (
-      <div className="flex items-center gap-3 rounded-control border border-line-strong bg-surface p-2 pr-3">
+      <div className="flex items-center gap-3 rounded-control border border-line-strong bg-field p-2 pr-2">
         <Thumb o={value} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold leading-tight">{value.label}</span>
+          <span className="block truncate text-[15px] font-medium leading-tight">{value.label}</span>
           {value.hint && <span className="block truncate text-[13px] text-ink-3">{value.hint}</span>}
         </span>
         {options && (
@@ -58,9 +58,9 @@ export function ClientPicker({
             type="button"
             onClick={() => onChange(null)}
             aria-label={`Quitar cliente: ${value.label}`}
-            className="grid size-8 place-items-center rounded-control text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-sunken hover:text-ink active:scale-95"
+            className="grid size-10 place-items-center rounded-full text-ink-3 transition-[background-color,color,transform] duration-150 hover:bg-sunken hover:text-ink active:scale-95 sm:size-9"
           >
-            <X className="size-4" aria-hidden />
+            <X className="size-4" aria-hidden strokeWidth={1.75} />
           </button>
         )}
       </div>
@@ -79,11 +79,11 @@ export function ClientPicker({
     <div className="relative">
       <div
         className={cn(
-          "flex h-10 items-center gap-2.5 rounded-control border border-line-strong bg-surface px-3.5 transition-[border-color,box-shadow] duration-150",
-          "focus-within:border-brand-700 focus-within:ring-[3px] focus-within:ring-brand/30",
+          "flex h-10 items-center gap-2.5 rounded-control border border-line-strong bg-field px-3.5 transition-[border-color,box-shadow,background-color] duration-150 hover:border-ink-3/50",
+          "focus-within:border-brand-700 focus-within:bg-white focus-within:ring-[3px] focus-within:ring-brand/25",
         )}
       >
-        <Search className="size-4 shrink-0 text-ink-3" aria-hidden />
+        <Search className="size-4 shrink-0 text-ink-3" aria-hidden strokeWidth={1.75} />
         <input
           id={id}
           role="combobox"
@@ -125,7 +125,7 @@ export function ClientPicker({
           id={listId}
           role="listbox"
           aria-label="Clientes"
-          className="absolute inset-x-0 top-full z-10 mt-1.5 max-h-56 overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-pop"
+          className="absolute inset-x-0 top-full z-10 mt-1.5 max-h-56 overflow-y-auto rounded-card glass-pop p-1.5 shadow-pop"
         >
           {filtered.length === 0 && <li className="px-3 py-5 text-center text-sm text-ink-3">No encontramos a nadie con ese nombre.</li>}
           {filtered.map((o, i) => (
@@ -143,7 +143,7 @@ export function ClientPicker({
             >
               <Thumb o={o} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{o.label}</span>
+                <span className="block truncate text-sm font-medium">{o.label}</span>
                 {o.hint && <span className="block truncate text-xs text-ink-3">{o.hint}</span>}
               </span>
             </li>

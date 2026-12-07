@@ -76,16 +76,16 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <Link href="/panel/duenos" className="mb-5 inline-flex items-center gap-1 text-sm text-ink-3 transition-colors hover:text-ink">
-        <ChevronLeft className="size-4" aria-hidden /> Dueños
+      <Link href="/panel/duenos" className="pill-white mb-4 inline-flex h-9 items-center gap-1 rounded-full pl-2.5 pr-3.5 text-[13px] font-medium text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-[0.97] max-sm:h-10">
+        <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden /> Dueños
       </Link>
 
-      <header className="rise mb-10 flex flex-wrap items-center justify-between gap-5">
-        <div className="flex min-w-0 items-center gap-5">
-          <PersonAvatar name={name} size="lg" className="!size-20 !text-2xl" />
+      <header className="glass rise mb-3 flex flex-wrap items-center justify-between gap-5 rounded-[28px] p-4 sm:mb-4 sm:p-6">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+          <PersonAvatar name={name} size="lg" className="border border-edge !size-16 !text-xl sm:!size-20 sm:!text-2xl" />
           <div className="min-w-0">
-            <h1 className="break-words text-[40px] leading-[0.95] sm:text-[52px]">{name}</h1>
-            <p className="mt-2 text-sm text-ink-3">Cliente de {clinic.name}</p>
+            <h1 className="break-words text-[36px] leading-[0.95] sm:text-[52px]">{name}</h1>
+            <p className="mt-2 text-sm text-ink-2">Cliente de {clinic.name}</p>
             {owner.segments.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Segmentos">
                 {owner.segments.map(({ segment }) => <li key={segment.id}><SegmentTag name={segment.name} color={segment.color} /></li>)}
@@ -96,7 +96,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         <div className="flex flex-wrap items-center gap-2.5">
           {wa && (
             <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-              <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden /> WhatsApp
+              <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" strokeWidth={1.75} aria-hidden /> WhatsApp
             </a>
           )}
           <NewPaymentButton
@@ -117,40 +117,50 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         </div>
       </header>
 
-      <div className="grid items-start gap-x-12 gap-y-10 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Section className="rise min-w-0" title="Mascotas" description={owner.pets.length ? `${owner.pets.length} en la familia` : undefined} action={owner.pets.length > 0 ? addPet : undefined}>
-          {owner.pets.length === 0 ? (
-            <EmptyState
-              illustration={ILLUSTRATIONS.emptyPets}
-              title="Sin mascotas todavía"
-              description={`Agregá a la primera mascota de ${owner.firstName}.`}
-              action={addPet}
-              className="py-8"
-            />
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {owner.pets.map(({ pet }, i) => {
-                const next = pet.reminders[0];
-                return (
-                  <PetCard
-                    key={pet.id}
-                    index={i}
-                    pet={pet}
-                    next={next ? { title: next.title, dueDate: next.dueDate, urgency: reminderUrgency(next.dueDate, today, clinic.reminderLeadDays) } : null}
-                    today={today}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </Section>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-3 sm:space-y-4">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Mascotas" description={owner.pets.length ? `${owner.pets.length} en la familia` : undefined} action={owner.pets.length > 0 ? addPet : undefined}>
+            {owner.pets.length === 0 ? (
+              <EmptyState
+                illustration={ILLUSTRATIONS.emptyPets}
+                title="Sin mascotas todavía"
+                description={`Agregá a la primera mascota de ${owner.firstName}.`}
+                action={addPet}
+                className="py-8"
+              />
+            ) : (
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {owner.pets.map(({ pet }, i) => {
+                  const next = pet.reminders[0];
+                  return (
+                    <PetCard
+                      key={pet.id}
+                      index={i}
+                      pet={pet}
+                      next={next ? { title: next.title, dueDate: next.dueDate, urgency: reminderUrgency(next.dueDate, today, clinic.reminderLeadDays) } : null}
+                      today={today}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </Section>
 
-        <div className="space-y-10">
-          <Section className="rise" title="Contacto">
+          <Section
+            className="glass rise rounded-card p-5 sm:p-6"
+            title="Ventas"
+            action={<Link href={`/panel/ventas/nueva?cliente=o:${owner.id}`} className={buttonClass("secondary", "sm")}><ShoppingCart className="size-3.5" strokeWidth={1.75} aria-hidden /> Vender</Link>}
+          >
+            <SalesLinkList sales={sales} emptyText={`Todavía no hay ventas a nombre de ${owner.firstName}.`} />
+          </Section>
+        </div>
+
+        <div className="space-y-3 sm:space-y-4">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Contacto">
             <dl className="space-y-3.5">
               {contact.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-start gap-3">
-                  <Icon className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
+                  <Icon className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden />
                   <div className="min-w-0">
                     <dt className="text-xs text-ink-3">{label}</dt>
                     <dd className="tnum break-words text-[15px]">{value || <span className="text-ink-3">Sin cargar</span>}</dd>
@@ -160,18 +170,18 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             </dl>
             {owner.notes && (
               <div className="mt-5 flex gap-3 rounded-control bg-warn-soft p-3.5 text-sm text-warn-ink">
-                <FileText className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <FileText className="mt-0.5 size-4 shrink-0" aria-hidden strokeWidth={1.75} />
                 <p>{owner.notes}</p>
               </div>
             )}
           </Section>
 
           {hasReferral && (
-            <Section className="rise" title="Derivado por">
+            <Section className="glass rise rounded-card p-5 sm:p-6" title="Derivado por">
               <dl className="space-y-3.5">
                 {referral.map(({ icon: Icon, label, value }) => value && (
                   <div key={label} className="flex items-start gap-3">
-                    <Icon className="mt-0.5 size-4 shrink-0 text-ink-3" aria-hidden />
+                    <Icon className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden />
                     <div className="min-w-0">
                       <dt className="text-xs text-ink-3">{label}</dt>
                       <dd className="tnum break-words text-[15px]">{value}</dd>
@@ -182,33 +192,33 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             </Section>
           )}
 
-          <Section className="rise" title="Cuenta corriente">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Cuenta corriente">
             {debt > 0 ? (
               <>
-                <p className="tnum font-display text-[32px] font-bold leading-none tracking-[-0.03em] text-danger-ink">{formatARS(debt)}</p>
-                <p className="mt-1.5 text-[13px] text-ink-3">Es lo que {owner.firstName} debe de ventas a cuenta.</p>
+                <p className="display-num text-[40px] text-danger-ink">{formatARS(debt)}</p>
+                <p className="mt-2 text-[13px] text-ink-2">Es lo que {owner.firstName} debe de ventas a cuenta.</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <PayAccountButton kind="owner" targetId={owner.id} balanceCents={debt} name={name} size="sm" variant="soft" />
                   <Link href={`/panel/caja/cuentas/clientes/${owner.id}`} className="text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">Ver cuenta corriente</Link>
                 </div>
               </>
             ) : (
-              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-                <Wallet className="size-5 shrink-0 text-ink-3" aria-hidden /> Está al día: no debe nada.{" "}
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Wallet className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Está al día: no debe nada.{" "}
                 <Link href={`/panel/caja/cuentas/clientes/${owner.id}`} className="font-medium underline decoration-line-strong underline-offset-4 hover:text-ink">Ver historial</Link>
               </p>
             )}
           </Section>
 
-          <Section className="rise" title="Cobros">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Cobros">
             {spent.count === 0 ? (
-              <p className="flex items-center gap-3 rounded-card bg-sunken px-4 py-4 text-sm text-ink-2">
-                <Wallet className="size-5 shrink-0 text-ink-3" aria-hidden /> Todavía no hay cobros a nombre de {owner.firstName}.
+              <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-4 text-sm text-ink-2">
+                <Wallet className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} aria-hidden /> Todavía no hay cobros a nombre de {owner.firstName}.
               </p>
             ) : (
               <>
-                <p className="tnum font-display text-[32px] font-bold leading-none tracking-[-0.03em]">{formatARS(spent.totalCents)}</p>
-                <p className="mt-1.5 text-[13px] text-ink-3">{spent.count === 1 ? "1 cobro" : `${spent.count} cobros`} en total</p>
+                <p className="display-num text-[40px]">{formatARS(spent.totalCents)}</p>
+                <p className="mt-2 text-[13px] text-ink-2">{spent.count === 1 ? "1 cobro" : `${spent.count} cobros`} en total</p>
                 <Link href={`/panel/cobros?periodo=6months&q=${encodeURIComponent(owner.lastName)}`} className="mt-3 inline-block text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
                   Ver movimientos
                 </Link>
@@ -216,16 +226,8 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             )}
           </Section>
 
-          <Section
-            className="rise"
-            title="Ventas"
-            action={<Link href={`/panel/ventas/nueva?cliente=o:${owner.id}`} className={buttonClass("secondary", "sm")}><ShoppingCart className="size-3.5" aria-hidden /> Vender</Link>}
-          >
-            <SalesLinkList sales={sales} emptyText={`Todavía no hay ventas a nombre de ${owner.firstName}.`} />
-          </Section>
-
-          <Section className="rise" title="Acceso al portal">
-            <p className="text-[13px] leading-relaxed text-ink-3">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Acceso al portal">
+            <p className="text-[13px] leading-relaxed text-ink-2">
               {owner.email ? "Compartile este enlace: entra con su email y ve las vacunas y turnos de sus mascotas." : "Cargá su email para que pueda entrar al portal."}
             </p>
             <div className="mt-3.5 flex items-center gap-2">
@@ -234,7 +236,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             </div>
           </Section>
 
-          <Section className="rise" title="Avisos enviados" description="Recordatorios y turnos que ya se le comunicaron.">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Avisos enviados" description="Recordatorios y turnos que ya se le comunicaron.">
             <div className="-mt-2">
               <NotificationHistory
                 emptyText={`Cuando le avises algo a ${owner.firstName} por WhatsApp o email, queda registrado acá.`}

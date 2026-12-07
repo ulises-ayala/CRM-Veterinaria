@@ -35,7 +35,7 @@ export function OrderPicker({ catalog, lines, onChange, disabled }: { catalog: P
     <div className="space-y-3">
       {!disabled && <ProductSearch products={catalog} onAdd={(p, q) => onChange(addToCart(lines, p, q).lines)} placeholder="Buscá un servicio o producto…" />}
       {lines.length > 0 && (
-        <ul className="divide-y divide-line/70 rounded-control border border-line px-3.5">
+        <ul className="divide-y divide-line rounded-[18px] border border-line bg-white/35 px-3.5">
           {resolved.map((r) => {
             const l = r.line;
             const open = l.product.priceMode === "OPEN";
@@ -44,9 +44,9 @@ export function OrderPicker({ catalog, lines, onChange, disabled }: { catalog: P
                 <div className="flex items-center gap-2.5">
                   <p className="min-w-0 flex-1 truncate text-sm font-medium">{l.product.name}</p>
                   <Input aria-label={`Cantidad de ${l.product.name}`} inputMode="decimal" value={l.qty} disabled={disabled} onChange={(e) => set(l.key, { qty: e.target.value })} className="tnum h-9 !w-16 shrink-0 text-center" aria-invalid={!!r.error || undefined} />
-                  <span className="tnum w-24 shrink-0 text-right text-sm font-semibold">{formatARS(r.totalCents)}</span>
+                  <span className="tnum w-24 shrink-0 text-right text-sm font-medium">{formatARS(r.totalCents)}</span>
                   {!disabled && (
-                    <Button type="button" size="sm" variant="ghost" aria-label={`Quitar ${l.product.name}`} className="size-8 shrink-0 px-0" onClick={() => onChange(lines.filter((x) => x.key !== l.key))}><X className="size-4" aria-hidden /></Button>
+                    <Button type="button" size="icon" variant="ghost" aria-label={`Quitar ${l.product.name}`} className="size-9 shrink-0" onClick={() => onChange(lines.filter((x) => x.key !== l.key))}><X className="size-4" aria-hidden strokeWidth={1.75} /></Button>
                   )}
                 </div>
                 {(open || l.product.descriptionMode === "OPEN") && (
@@ -59,7 +59,7 @@ export function OrderPicker({ catalog, lines, onChange, disabled }: { catalog: P
               </li>
             );
           })}
-          <li className="flex items-center justify-between py-2.5 text-sm"><span className="text-ink-2">Total estimado</span><span className="tnum font-semibold">{formatARS(orderTotal(lines))}</span></li>
+          <li className="flex items-center justify-between py-2.5 text-sm"><span className="text-ink-2">Total estimado</span><span className="tnum font-medium">{formatARS(orderTotal(lines))}</span></li>
         </ul>
       )}
     </div>

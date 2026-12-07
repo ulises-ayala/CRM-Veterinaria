@@ -20,7 +20,7 @@ const CHANNEL = {
 /** Historial de avisos enviados (ficha de mascota y de dueño). */
 export function NotificationHistory({ items, emptyText }: { items: NotificationItem[]; emptyText: string }) {
   if (items.length === 0) {
-    return <EmptyState icon={<BellOff />} title="Sin avisos todavía" description={emptyText} className="py-8" />;
+    return <EmptyState icon={<BellOff  strokeWidth={1.75} />} title="Sin avisos todavía" description={emptyText} className="py-8" />;
   }
   return (
     <ul className="mt-2 divide-y divide-line pb-1">

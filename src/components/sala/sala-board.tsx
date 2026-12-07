@@ -104,9 +104,9 @@ export function SalaBoard({
 
   return (
     <>
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[36px] leading-[1] sm:text-5xl">Sala de espera</h1>
+          <h1 className="text-[40px] leading-[1.02] sm:text-[52px]">Sala de espera</h1>
           <p className="mt-3 text-[15px] text-ink-2" aria-live="polite">
             {tickets.length === 0
               ? "No hay nadie en la sala."
@@ -115,15 +115,15 @@ export function SalaBoard({
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link href="/panel/sala/pantalla" target="_blank" className={buttonClass("secondary", "lg")}>
-            <MonitorPlay className="size-4" aria-hidden /> Pantalla de llamados
+            <MonitorPlay className="size-4" strokeWidth={1.75} aria-hidden /> Pantalla de llamados
           </Link>
           <Button size="lg" onClick={() => setCheckIn(true)}>
-            <DoorOpen className="size-4" aria-hidden /> Dar ingreso
+            <DoorOpen className="size-4" strokeWidth={1.75} aria-hidden /> Dar ingreso
           </Button>
         </div>
       </header>
 
-      <div className="mb-6 flex flex-wrap items-center gap-3 border-y border-line py-3">
+      <div className="glass mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card p-2.5 pr-5 sm:mb-4">
         <Segmented
           label="Qué mostrar"
           value={filter}
@@ -133,31 +133,33 @@ export function SalaBoard({
             { value: "mine", label: `Mi cola (${mineCount})` },
           ]}
         />
-        <p className="text-[13px] text-ink-3 max-sm:basis-full">Se actualiza sola cada pocos segundos.</p>
+        <p className="flex items-center gap-2 text-[13px] text-ink-2 max-sm:basis-full max-sm:px-2"><span className="size-1.5 rounded-full bg-ok" aria-hidden /> Se actualiza sola cada pocos segundos.</p>
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState
-          illustration={ILLUSTRATIONS.emptyAgenda}
-          title={filter === "mine" ? "No tenés pacientes en tu cola" : "La sala está vacía"}
-          description={filter === "mine" ? "Cuando llames a alguien o te asignen un turno, aparece acá." : "Cuando llegue alguien, dale ingreso y entra a la cola."}
-          action={<Button onClick={() => setCheckIn(true)}><DoorOpen className="size-4" aria-hidden /> Dar ingreso</Button>}
-        />
+        <div className="glass rounded-card">
+          <EmptyState
+            illustration={ILLUSTRATIONS.emptyAgenda}
+            title={filter === "mine" ? "No tenés pacientes en tu cola" : "La sala está vacía"}
+            description={filter === "mine" ? "Cuando llames a alguien o te asignen un turno, aparece acá." : "Cuando llegue alguien, dale ingreso y entra a la cola."}
+            action={<Button onClick={() => setCheckIn(true)}><DoorOpen className="size-4" strokeWidth={1.75} aria-hidden /> Dar ingreso</Button>}
+          />
+        </div>
       ) : (
-        <div className="grid items-start gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid items-start gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
           {areas.map((a) => {
             const items = visible.filter((t) => t.area === a);
             return (
-              <section key={a} aria-labelledby={`area-${a}`} className="min-w-0">
-                <header className="mb-3 flex items-baseline justify-between gap-3 border-b border-line pb-2.5">
-                  <h2 id={`area-${a}`} className="text-[20px] leading-tight">{SERVICE_AREA_LABEL[a as ServiceArea]}</h2>
-                  <span className="tnum text-[13px] text-ink-3">{plural(items.length, "paciente", "pacientes")}</span>
+              <section key={a} aria-labelledby={`area-${a}`} className="glass min-w-0 rounded-card p-3 sm:p-4">
+                <header className="mb-3 flex items-baseline justify-between gap-3 px-1.5 pt-1">
+                  <h2 id={`area-${a}`} className="text-[20px] leading-tight sm:text-[22px]">{SERVICE_AREA_LABEL[a as ServiceArea]}</h2>
+                  <span className="tnum text-[13px] text-ink-2">{plural(items.length, "paciente", "pacientes")}</span>
                 </header>
                 <div className="space-y-5">
                   {groupTickets(items).map((g) => (
                     <div key={g.key}>
-                      <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{g.title}</h3>
-                      <ul className="space-y-2.5">
+                      <h3 className="mb-2 px-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">{g.title}</h3>
+                      <ul className="space-y-2">
                         {g.items.map((t) => (
                           <li key={t.id}>
                             <TicketCard t={t} now={now} meId={meId} busy={busyId === t.id} onAction={act} onOpen={(x) => setOpenId(x.id)} />
@@ -174,22 +176,22 @@ export function SalaBoard({
       )}
 
       {past.length > 0 && (
-        <section className="mt-14" aria-labelledby="past-h">
-          <div className="mb-3 flex items-center justify-between gap-3 border-b border-line pb-2.5">
-            <h2 id="past-h" className="text-[20px]">Pasaron hoy</h2>
-            <Button variant="ghost" size="sm" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
+        <section className="glass mt-3 rounded-card px-5 py-4 sm:mt-4 sm:px-6" aria-labelledby="past-h">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="past-h" className="text-[20px] sm:text-[22px]">Pasaron hoy</h2>
+            <Button variant="secondary" size="sm" className="max-sm:h-10" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
               {showPast ? "Ocultar" : `Ver los ${past.length}`}
             </Button>
           </div>
           {showPast && (
-            <ul className="divide-y divide-line">
+            <ul className="mt-3 divide-y divide-line border-t border-line">
               {past.map((t) => (
                 <li key={t.id} className="flex items-center gap-3 py-2.5">
                   <PetPhoto species={t.species} photoUrl={t.photoUrl} name={t.petName} size="sm" />
                   <p className="min-w-0 flex-1 truncate font-medium">{t.petName}{t.ownerName && <span className="font-normal text-ink-3"> · {t.ownerName}</span>}</p>
                   <span className="hidden text-[13px] text-ink-3 sm:block">{t.serviceName ?? SERVICE_AREA_LABEL[t.area as ServiceArea]}</span>
                   <Badge tone={t.status === "DONE" ? "ok" : "warn"}>{TICKET_STATUS_LABEL[t.status]}</Badge>
-                  <Button variant="ghost" size="sm" onClick={() => setOpenId(t.id)} aria-label={`Ver mensajes de ${t.petName}`}><Users className="size-3.5" aria-hidden /></Button>
+                  <Button variant="ghost" size="icon" className="!size-10 sm:!size-9" onClick={() => setOpenId(t.id)} aria-label={`Ver mensajes de ${t.petName}`}><Users className="size-4" strokeWidth={1.75} aria-hidden /></Button>
                 </li>
               ))}
             </ul>

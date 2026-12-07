@@ -125,7 +125,7 @@ export function StayReportDoc({ stay, signerName }: { stay: StayReport; signerNa
                   <td className="tnum text-right font-medium">{formatARS(i.lineTotalCents)}</td>
                 </tr>
               ))}
-              <tr><td className="pt-2 font-bold">Total</td><td className="tnum pt-2 text-right text-[14px] font-bold">{formatARS(stay.sale.totalCents)}</td></tr>
+              <tr><td className="pt-2 font-semibold">Total</td><td className="tnum pt-2 text-right text-[14px] font-semibold">{formatARS(stay.sale.totalCents)}</td></tr>
               {stay.sale.balanceCents > 0 && <tr><td className="text-ink-3">Saldo en cuenta corriente</td><td className="tnum text-right">{formatARS(stay.sale.balanceCents)}</td></tr>}
             </tbody>
           </table>

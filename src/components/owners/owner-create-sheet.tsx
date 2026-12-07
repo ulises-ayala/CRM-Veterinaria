@@ -112,7 +112,7 @@ export function NewOwnerLauncher({
   return (
     <>
       <Button variant={variant} onClick={() => setOpen(true)}>
-        <Plus className="size-4" aria-hidden /> {label}
+        <Plus className="size-4" aria-hidden strokeWidth={1.75} /> {label}
       </Button>
 
       <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : requestClose())}>
@@ -151,11 +151,11 @@ export function NewOwnerLauncher({
                 <Textarea id="no-notes" name="notes" placeholder="Ej: prefiere que le escriban por la tarde" />
               </Field>
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-card border border-line bg-surface px-4 py-3.5 transition-colors hover:border-line-strong">
+              <label className="flex cursor-pointer items-start gap-3 rounded-card glass px-4 py-3.5 transition-colors hover:border-line-strong">
                 <input type="checkbox" checked={withPet} onChange={(e) => setWithPet(e.target.checked)} className="mt-0.5 size-5 shrink-0 rounded accent-brand-700" />
                 <span>
                   <span className="flex items-center gap-2 text-[15px] font-semibold">
-                    <PawPrint className="size-4 text-ink-3" aria-hidden /> Agregar su primera mascota
+                    <PawPrint className="size-4 text-ink-3" aria-hidden strokeWidth={1.75} /> Agregar su primera mascota
                   </span>
                   <span className="mt-0.5 block text-[13px] text-ink-3">Seguimos con los datos y las vacunas de su mascota. Para avisarle necesitamos su teléfono.</span>
                 </span>
@@ -168,7 +168,7 @@ export function NewOwnerLauncher({
               <Button type="submit" loading={pending}>
                 {withPet ? (
                   <>
-                    Continuar con la mascota <ArrowRight className="size-4" aria-hidden />
+                    Continuar con la mascota <ArrowRight className="size-4" aria-hidden strokeWidth={1.75} />
                   </>
                 ) : (
                   "Crear dueño"

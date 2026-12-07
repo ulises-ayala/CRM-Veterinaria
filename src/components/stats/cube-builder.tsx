@@ -25,7 +25,7 @@ export function CubeBuilder({ config, facts }: { config: CubeConfig; facts: Cube
   }
 
   return (
-    <div className="mb-7 space-y-4" aria-busy={pending}>
+    <div className="glass mb-3 space-y-4 rounded-card p-5 sm:p-6" aria-busy={pending}>
       <div role="group" aria-label="Qué querés analizar" className="flex flex-wrap items-center gap-1.5">
         {CUBE_FACTS.filter((f) => facts.includes(f)).map((f) => (
           <button
@@ -33,15 +33,15 @@ export function CubeBuilder({ config, facts }: { config: CubeConfig; facts: Cube
             type="button"
             aria-pressed={config.fact === f}
             onClick={() => update({ hecho: f, fila: null, col: null, medida: null })}
-            className={chipClass(config.fact === f, "h-9")}
+            className={chipClass(config.fact === f, "h-10 sm:h-9")}
           >
             {CUBE[f].label}
           </button>
         ))}
-        {pending && <Loader2 className="ml-1 size-4 animate-spin text-ink-3" aria-label="Actualizando" />}
+        {pending && <Loader2 className="ml-1 size-4 animate-spin text-ink-3" aria-label="Actualizando" strokeWidth={1.75} />}
       </div>
       <p className="text-[13px] text-ink-3">{def.description}</p>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
         <div>
           <Label htmlFor="cube-row">Filas</Label>
           <Select id="cube-row" value={config.rowDim} onChange={(e) => update({ hecho: config.fact, fila: e.target.value })}>
