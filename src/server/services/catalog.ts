@@ -215,7 +215,7 @@ export async function listProducts(db: PrismaClient, clinicId: string, f: Produc
   else if (f.status !== "all") where.active = true;
   const terms = (f.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 4);
   if (terms.length) {
-    where.AND = terms.map((t) => ({ OR: [{ name: { contains: t } }, { code: { contains: t } }, { barcode: { contains: t } }, { description: { contains: t } }] }));
+    where.AND = terms.map((t) => ({ OR: [{ name: { contains: t, mode: "insensitive" as const } }, { code: { contains: t, mode: "insensitive" as const } }, { barcode: { contains: t, mode: "insensitive" as const } }, { description: { contains: t, mode: "insensitive" as const } }] }));
   }
   const rows = await db.product.findMany({
     where,
@@ -286,7 +286,7 @@ export async function searchProducts(db: PrismaClient, clinicId: string, q: stri
   const terms = q.trim().split(/\s+/).filter(Boolean).slice(0, 4);
   if (terms.length === 0) return [];
   return db.product.findMany({
-    where: { clinicId, active: true, AND: terms.map((t) => ({ OR: [{ name: { contains: t } }, { code: { contains: t } }, { barcode: { contains: t } }] })) },
+    where: { clinicId, active: true, AND: terms.map((t) => ({ OR: [{ name: { contains: t, mode: "insensitive" as const } }, { code: { contains: t, mode: "insensitive" as const } }, { barcode: { contains: t, mode: "insensitive" as const } }] })) },
     orderBy: { name: "asc" },
     take: limit,
     select: { id: true, name: true, code: true, kind: true, priceCents: true, promoDiscountPct: true, priceMode: true, stockMilli: true, trackStock: true, unitLabel: true },

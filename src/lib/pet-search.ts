@@ -77,28 +77,28 @@ export function buildPetWhere(clinicId: string, f: PetFilters, today: Date, q?: 
   const and: Prisma.PetWhereInput[] = [];
   if (f.species) and.push({ species: f.species });
   if (f.sex) and.push({ sex: f.sex });
-  if (f.breed) and.push({ breed: { contains: f.breed } });
-  if (f.color) and.push({ color: { contains: f.color } });
-  if (f.microchip) and.push({ microchip: { contains: f.microchip } });
+  if (f.breed) and.push({ breed: { contains: f.breed, mode: "insensitive" as const } });
+  if (f.color) and.push({ color: { contains: f.color, mode: "insensitive" as const } });
+  if (f.microchip) and.push({ microchip: { contains: f.microchip, mode: "insensitive" as const } });
   if (f.neutered !== undefined) and.push({ neutered: f.neutered });
   if (f.adopted !== undefined) and.push({ adopted: f.adopted });
   const birth = birthRangeForAge(f.ageMin, f.ageMax, today);
   if (birth) and.push({ birthDate: birth });
 
   const ownerAnd: Prisma.OwnerWhereInput[] = [];
-  if (f.ownerName) ownerAnd.push(...words(f.ownerName).map((w) => ({ OR: [{ firstName: { contains: w } }, { lastName: { contains: w } }] })));
-  if (f.ownerAddress) ownerAnd.push({ address: { contains: f.ownerAddress } });
-  if (f.ownerPhone) ownerAnd.push({ phone: { contains: f.ownerPhone } });
+  if (f.ownerName) ownerAnd.push(...words(f.ownerName).map((w) => ({ OR: [{ firstName: { contains: w, mode: "insensitive" as const } }, { lastName: { contains: w, mode: "insensitive" as const } }] })));
+  if (f.ownerAddress) ownerAnd.push({ address: { contains: f.ownerAddress, mode: "insensitive" as const } });
+  if (f.ownerPhone) ownerAnd.push({ phone: { contains: f.ownerPhone, mode: "insensitive" as const } });
   if (ownerAnd.length) and.push({ owners: { some: { owner: { clinicId, AND: ownerAnd } } } });
 
   const term = q?.trim();
   if (term) {
     and.push({
       OR: [
-        { name: { contains: term } },
-        { breed: { contains: term } },
-        { microchip: { contains: term } },
-        { owners: { some: { owner: { OR: [{ firstName: { contains: term } }, { lastName: { contains: term } }, { dni: { contains: term } }] } } } },
+        { name: { contains: term, mode: "insensitive" as const } },
+        { breed: { contains: term, mode: "insensitive" as const } },
+        { microchip: { contains: term, mode: "insensitive" as const } },
+        { owners: { some: { owner: { OR: [{ firstName: { contains: term, mode: "insensitive" as const } }, { lastName: { contains: term, mode: "insensitive" as const } }, { dni: { contains: term, mode: "insensitive" as const } }] } } } },
       ],
     });
   }

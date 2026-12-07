@@ -1,8 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 
-/** Cliente contra la base de tests (prisma/test.db, creada por vitest.global-setup.ts). */
+/** URL de la base de tests (Postgres local, recreada por vitest.global-setup.mts en cada corrida). */
+export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgresql://postgres@localhost:5433/huella_test";
+
+/** Cliente contra la base de tests. */
 export function createTestDb() {
-  return new PrismaClient({ datasourceUrl: "file:./test.db" });
+  return new PrismaClient({ datasourceUrl: TEST_DATABASE_URL });
 }
 
 let counter = 0;

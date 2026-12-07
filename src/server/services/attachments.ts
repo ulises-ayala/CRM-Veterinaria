@@ -7,6 +7,7 @@ import type { PrismaClient } from "@prisma/client";
 import { ATTACHMENTS_PER_EVENT_MAX, ATTACHMENT_KIND_LABEL, ATTACHMENT_MAX_BYTES, type AttachmentKind } from "@/lib/constants";
 import { detectFileType, formatBytes, sanitizeFileName, type DetectedFile } from "@/lib/file-type";
 import { DomainError } from "./events";
+import { defaultStorageRoot, mirrorDelete, mirrorUpload } from "../file-mirror";
 
 /** Máximo absoluto: el límite más alto de cualquier tipo (sirve para cortar rápido por Content-Length). */
 export const ATTACHMENT_ABSOLUTE_MAX = Math.max(...Object.values(ATTACHMENT_MAX_BYTES));
@@ -14,9 +15,10 @@ const SEGMENT = /^[a-z0-9]+$/i;
 const STORAGE_KEY = /^[0-9a-f-]{36}\.[a-z0-9]{2,5}$/;
 const HEAD_BYTES = 1024;
 
-function storageRoot() {
-  return process.env.ATTACHMENT_STORAGE_DIR ?? path.join(process.cwd(), "storage");
+export function attachmentStorageRoot() {
+  return process.env.ATTACHMENT_STORAGE_DIR ?? defaultStorageRoot();
 }
+const storageRoot = attachmentStorageRoot;
 
 /** Ruta en disco de un adjunto (o su miniatura), o null si el par no es válido (traversal, absolutos, etc.). */
 export function resolveAttachmentPath(clinicId: string, storageKey: string, thumb = false): string | null {
@@ -32,9 +34,16 @@ async function rmQuiet(p: string | null) {
   if (p) await rm(p, { force: true });
 }
 
+/** Borra el archivo local y su copia en Blob. */
+async function removeStored(p: string | null) {
+  if (!p) return;
+  await rm(p, { force: true });
+  await mirrorDelete(storageRoot(), p);
+}
+
 export async function removeAttachmentFiles(clinicId: string, att: { kind: string; storageKey: string }) {
-  await rmQuiet(resolveAttachmentPath(clinicId, att.storageKey));
-  if (att.kind === "IMAGE") await rmQuiet(resolveAttachmentPath(clinicId, att.storageKey, true));
+  await removeStored(resolveAttachmentPath(clinicId, att.storageKey));
+  if (att.kind === "IMAGE") await removeStored(resolveAttachmentPath(clinicId, att.storageKey, true));
 }
 
 export interface SaveAttachmentArgs {
@@ -122,6 +131,8 @@ export async function saveAttachmentFromStream(db: PrismaClient, args: SaveAttac
         const thumb = await img.clone().resize(480, 480, { fit: "cover", position: sharp.strategy.attention }).webp({ quality: 74 }).toBuffer();
         await writeFile(resolveAttachmentPath(clinicId, storageKey)!, out);
         await writeFile(resolveAttachmentPath(clinicId, storageKey, true)!, thumb);
+        await mirrorUpload(storageRoot(), resolveAttachmentPath(clinicId, storageKey)!, "image/webp");
+        await mirrorUpload(storageRoot(), resolveAttachmentPath(clinicId, storageKey, true)!, "image/webp");
         mimeType = "image/webp";
         sizeBytes = out.length;
       } catch {
@@ -132,6 +143,7 @@ export async function saveAttachmentFromStream(db: PrismaClient, args: SaveAttac
     } else {
       storageKey = `${id}.${kind.ext}`;
       await rename(tmp, resolveAttachmentPath(clinicId, storageKey)!);
+      await mirrorUpload(storageRoot(), resolveAttachmentPath(clinicId, storageKey)!, kind.mime);
     }
 
     try {

@@ -22,12 +22,12 @@ export async function listOwners(db: PrismaClient, clinicId: string, q?: string,
   if (segmentId) where.segments = { some: { segmentId, segment: { clinicId } } };
   if (term) {
     where.OR = [
-      { firstName: { contains: term } },
-      { lastName: { contains: term } },
-      { dni: { contains: term } },
-      { phone: { contains: term } },
-      { email: { contains: term } },
-      { pets: { some: { pet: { name: { contains: term }, clinicId } } } },
+      { firstName: { contains: term, mode: "insensitive" as const } },
+      { lastName: { contains: term, mode: "insensitive" as const } },
+      { dni: { contains: term, mode: "insensitive" as const } },
+      { phone: { contains: term, mode: "insensitive" as const } },
+      { email: { contains: term, mode: "insensitive" as const } },
+      { pets: { some: { pet: { name: { contains: term, mode: "insensitive" as const }, clinicId } } } },
     ];
   }
   const owners = await db.owner.findMany({

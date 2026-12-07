@@ -31,10 +31,10 @@ export async function searchGlobal(
     clinicId,
     AND: terms.map((t) => ({
       OR: [
-        { name: { contains: t } },
-        { breed: { contains: t } },
-        { microchip: { contains: t } },
-        { owners: { some: { owner: { OR: [{ firstName: { contains: t } }, { lastName: { contains: t } }] } } } },
+        { name: { contains: t, mode: "insensitive" as const } },
+        { breed: { contains: t, mode: "insensitive" as const } },
+        { microchip: { contains: t, mode: "insensitive" as const } },
+        { owners: { some: { owner: { OR: [{ firstName: { contains: t, mode: "insensitive" as const } }, { lastName: { contains: t, mode: "insensitive" as const } }] } } } },
       ],
     })),
   };
@@ -42,12 +42,12 @@ export async function searchGlobal(
     clinicId,
     AND: terms.map((t) => ({
       OR: [
-        { firstName: { contains: t } },
-        { lastName: { contains: t } },
-        { dni: { contains: t } },
-        { phone: { contains: t } },
-        { email: { contains: t } },
-        { pets: { some: { pet: { name: { contains: t } } } } },
+        { firstName: { contains: t, mode: "insensitive" as const } },
+        { lastName: { contains: t, mode: "insensitive" as const } },
+        { dni: { contains: t, mode: "insensitive" as const } },
+        { phone: { contains: t, mode: "insensitive" as const } },
+        { email: { contains: t, mode: "insensitive" as const } },
+        { pets: { some: { pet: { name: { contains: t, mode: "insensitive" as const } } } } },
       ],
     })),
   };

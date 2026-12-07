@@ -3,6 +3,7 @@ import { PrismaClient, type Owner } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { rmSync } from "node:fs";
 import path from "node:path";
+import { defaultStorageRoot, mirrorDeleteFolder } from "../src/server/file-mirror";
 import { addDays, todayDate, zonedInstant } from "../src/lib/dates";
 import { reminderMessage } from "../src/lib/messages";
 import { applyClinicalDemo } from "./clinical-demo";
@@ -12,7 +13,8 @@ import { applyAgendaDemo } from "./agenda-demo";
 import { applyStayDemo } from "./stay-demo";
 import { applyStatsDemo } from "./stats-demo";
 
-const db = new PrismaClient();
+// Cliente activo: lo fija `seedDemo` (CLI o reinicio diario de la demo en Vercel).
+let db: PrismaClient;
 
 // PRNG determinístico para que la demo sea reproducible
 let seedState = 20260312;
@@ -26,7 +28,7 @@ const jitter = (n: number) => Math.round((rand() * 2 - 1) * n);
 // Foto demo por mascota (public/images/pets/<slug>.webp)
 const petPhoto = (name: string) => `/images/pets/${name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()}.webp`;
 
-const TODAY = todayDate();
+let TODAY = todayDate();
 const day = (offset: number) => addDays(TODAY, offset);
 
 async function wipe(slug: string) {
@@ -34,7 +36,9 @@ async function wipe(slug: string) {
   if (!clinic) return;
   const where = { clinicId: clinic.id };
   await db.eventAttachment.deleteMany({ where });
-  rmSync(path.join(process.cwd(), "storage", "attachments", clinic.id), { recursive: true, force: true });
+  const attachmentsDir = path.join(defaultStorageRoot(), "attachments", clinic.id);
+  rmSync(attachmentsDir, { recursive: true, force: true });
+  await mirrorDeleteFolder(defaultStorageRoot(), attachmentsDir);
   await db.petTransfer.deleteMany({ where });
   await db.clientSegment.deleteMany({ where });
   await db.cashClosure.deleteMany({ where });
@@ -164,7 +168,7 @@ function expectedWeight(p: PetSpec, atDate: Date): number | null {
   return p.kg < 1 ? Math.round(w * 1000) / 1000 : Math.round(w * 10) / 10;
 }
 
-async function main() {
+async function main(): Promise<string> {
   await wipe("san-roque");
 
   const clinic = await db.clinic.create({
@@ -413,7 +417,7 @@ async function main() {
   const agenda = await applyAgendaDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
   const stays = await applyStayDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
   const stats = await applyStatsDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
-  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja, ${agenda.serviceTypes} tipos de servicio, ${agenda.appointments} turnos de hoy y ${agenda.tickets} pacientes en la sala, ${stays.kennels} jaulas y ${stays.stays} estadías de internación y guardería. Estadísticas: ${stats.localities} barrios, ${stats.owners} clientes sin actividad reciente, ${stats.events} atenciones, ${stats.sales} ventas y ${stats.appointments} turnos históricos.`);
+  return (`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja, ${agenda.serviceTypes} tipos de servicio, ${agenda.appointments} turnos de hoy y ${agenda.tickets} pacientes en la sala, ${stays.kennels} jaulas y ${stays.stays} estadías de internación y guardería. Estadísticas: ${stats.localities} barrios, ${stats.owners} clientes sin actividad reciente, ${stats.events} atenciones, ${stats.sales} ventas y ${stats.appointments} turnos históricos.`);
 }
 
 // ───────────────────────── Cobros (últimos ~6 meses) ─────────────────────────
@@ -507,9 +511,27 @@ async function seedPayments(
   return rows.length;
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(() => db.$disconnect());
+/**
+ * Borra y vuelve a crear la clínica demo "san-roque" (fechas relativas a hoy). Idempotente.
+ * La usa `npm run db:seed` y el reinicio diario de la demo (`/api/cron/demo-reset`).
+ */
+export async function seedDemo(client: PrismaClient): Promise<string> {
+  db = client;
+  // Estado reproducible en cada corrida (en un server "caliente" el módulo sobrevive entre llamadas).
+  seedState = 20260312;
+  payState = 7_331_977;
+  TODAY = todayDate();
+  return main();
+}
+
+// Ejecutado como script (tsx prisma/seed.ts)
+if (process.argv[1] && /seed\.ts$/.test(process.argv[1])) {
+  const client = new PrismaClient();
+  seedDemo(client)
+    .then((summary) => console.log(summary))
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    })
+    .finally(() => client.$disconnect());
+}

@@ -177,7 +177,7 @@ function purchaseWhere(clinicId: string, f: PurchaseFilters): Prisma.PurchaseWhe
   if (f.withDebt) where.balanceCents = { gt: 0 };
   const q = f.q?.trim();
   if (q) {
-    where.OR = [{ invoiceNumber: { contains: q } }, { items: { some: { product: { name: { contains: q } } } } }, { supplier: { name: { contains: q } } }];
+    where.OR = [{ invoiceNumber: { contains: q, mode: "insensitive" as const } }, { items: { some: { product: { name: { contains: q, mode: "insensitive" as const } } } } }, { supplier: { name: { contains: q, mode: "insensitive" as const } } }];
   }
   return where;
 }

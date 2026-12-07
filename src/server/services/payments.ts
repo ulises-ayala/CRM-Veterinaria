@@ -145,10 +145,10 @@ export function paymentWhere(clinicId: string, f: PaymentFilters): Prisma.Paymen
     const terms = q.split(/\s+/).filter(Boolean).slice(0, 4);
     where.AND = terms.map((t) => ({
       OR: [
-        { owner: { firstName: { contains: t } } },
-        { owner: { lastName: { contains: t } } },
-        { pet: { name: { contains: t } } },
-        { description: { contains: t } },
+        { owner: { firstName: { contains: t, mode: "insensitive" as const } } },
+        { owner: { lastName: { contains: t, mode: "insensitive" as const } } },
+        { pet: { name: { contains: t, mode: "insensitive" as const } } },
+        { description: { contains: t, mode: "insensitive" as const } },
       ],
     }));
   }

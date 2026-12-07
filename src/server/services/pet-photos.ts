@@ -4,6 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 import type { PrismaClient } from "@prisma/client";
 import { DomainError } from "./events";
+import { defaultStorageRoot, mirrorDelete, mirrorUpload } from "../file-mirror";
 
 export const PET_PHOTO_MAX_BYTES = 8 * 1024 * 1024;
 export const PET_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -12,9 +13,10 @@ const SEGMENT = /^[a-z0-9]+$/i;
 const FILE_NAME = /^[0-9a-f-]{36}\.webp$/;
 
 /** Raíz del almacenamiento; configurable para tests. */
-function storageRoot() {
-  return process.env.PHOTO_STORAGE_DIR ?? path.join(process.cwd(), "storage");
+export function petPhotoStorageRoot() {
+  return process.env.PHOTO_STORAGE_DIR ?? defaultStorageRoot();
 }
+const storageRoot = petPhotoStorageRoot;
 
 /** Ruta en disco de `<clinicId>/<uuid>.webp`, o null si el par no es válido (traversal, absolutos, etc.). */
 export function resolvePetPhotoPath(clinicId: string, file: string): string | null {
@@ -36,7 +38,9 @@ export function resolvePetPhotoFile(url: string | null | undefined): string | nu
 
 async function removeFileQuietly(url: string | null | undefined) {
   const p = resolvePetPhotoFile(url);
-  if (p) await rm(p, { force: true });
+  if (!p) return;
+  await rm(p, { force: true });
+  await mirrorDelete(storageRoot(), p);
 }
 
 export async function savePetPhoto(
@@ -69,12 +73,14 @@ export async function savePetPhoto(
   if (!full) throw new DomainError("No se pudo guardar la foto.");
   await mkdir(path.dirname(full), { recursive: true });
   await writeFile(full, out);
+  await mirrorUpload(storageRoot(), full, "image/webp");
 
   const photoUrl = `${URL_PREFIX}${clinicId}/${name}`;
   try {
     await db.pet.update({ where: { id: petId }, data: { photoUrl } });
   } catch (e) {
     await rm(full, { force: true });
+    await mirrorDelete(storageRoot(), full);
     throw e;
   }
   await removeFileQuietly(pet.photoUrl);

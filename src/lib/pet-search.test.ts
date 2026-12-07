@@ -35,7 +35,7 @@ describe("buildPetWhere", () => {
     expect(w.clinicId).toBe("c1");
     const text = JSON.stringify(w);
     expect(text).toContain('"adopted":true');
-    expect(text).toContain('"address":{"contains":"Mitre"}');
+    expect(text).toContain('"address":{"contains":"Mitre","mode":"insensitive"}');
     expect(text).toContain('"clinicId":"c1"'); // también dentro del filtro de dueño
   });
   it("sin filtros es solo la clínica", () => {

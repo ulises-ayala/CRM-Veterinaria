@@ -15,7 +15,7 @@ Leé **PLAN.md** antes de cualquier tarea: tiene el modelo de datos, las reglas 
   - `src/lib/` utilidades puras (fechas, formato, edad, urgencia de recordatorios).
 - Mutaciones con **Server Actions** validadas con `zod`. La lógica de negocio va en `src/server/services/`, no en componentes ni en las actions.
 - **Multi-tenant**: toda query del panel filtra por el `clinicId` de la sesión (`requireStaff()`). Nunca aceptar `clinicId` desde el cliente. En el portal, verificar el vínculo `PetOwner` en cada acceso.
-- Prisma sin enums (SQLite): usar strings + constantes/union types en `src/lib/constants.ts`.
+- Prisma sobre PostgreSQL (Neon en producción; Postgres embebido local en el puerto 5433, `npm run db:start`). Sin enums de Prisma: usar strings + constantes/union types en `src/lib/constants.ts`.
 - Fechas: guardar en UTC, mostrar con `date-fns` locale `es`, formato `dd/MM/yyyy`.
 - Tests con `vitest` para `src/server/services/` y `src/lib/`.
 
@@ -43,7 +43,8 @@ Cada skill de diseño tiene un papel; no mezclar criterios contradictorios — a
 
 ## Comandos
 - `npm run dev` · `npm run build` · `npm run lint` · `npm test`
-- `npm run db:migrate` · `npm run db:seed` · `npm run db:reset` (migrar + seed desde cero)
+- `npm run db:migrate` · `npm run db:seed` · `npm run db:reset` (migrar + seed desde cero) · `npm run db:start` / `db:stop` (Postgres local)
+- Búsquedas de texto con `mode: "insensitive"` (Postgres distingue mayúsculas).
 
 ## Credenciales demo
 - Panel: `admin@sanroque.vet` / `demo1234`

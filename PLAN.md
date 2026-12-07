@@ -25,7 +25,7 @@ Fuera de alcance por ahora: facturación, stock, historia clínica detallada, ap
 | Estilos | **Tailwind CSS v4** | Tokens de diseño como CSS variables (necesario para el color de marca por clínica). |
 | UI primitives | Radix UI (o shadcn/ui como base, **muy personalizado**), `lucide-react`, `sonner` (toasts), `vaul` si hace falta drawer | Accesibilidad resuelta, look propio. |
 | Animación | CSS transitions + `motion` solo donde aporte | Seguir criterios de las skills de diseño. |
-| Base de datos | **Prisma + SQLite** en demo (`prisma/dev.db`) | Cero instalación. Migrable a Postgres cambiando el `provider`. **No usar enums de Prisma**: strings + constantes TS (compatibilidad SQLite/Postgres). |
+| Base de datos | **Prisma + PostgreSQL** (Neon en Vercel; Postgres embebido en local, sin Docker) | Archivos en Vercel Blob con caché en disco. **No usar enums de Prisma**: strings + constantes TS. |
 | Validación | `zod` | En cada Server Action. |
 | Auth | Cookie de sesión firmada con `jose` (JWT) + `bcryptjs` | Sin dependencias externas. Dos tipos de sesión: `staff` y `dueno`. |
 | Fechas | `date-fns` con locale `es` | Formato argentino (dd/MM/yyyy), zona `America/Argentina/Buenos_Aires`. |

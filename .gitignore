@@ -57,3 +57,7 @@ next-env.d.ts
 
 # fotos subidas de mascotas
 /storage/
+
+# Postgres local (scripts/local-pg.mjs)
+/.pgdata/
+/.pgdata.log

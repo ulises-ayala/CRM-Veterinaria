@@ -432,9 +432,9 @@ export async function listSales(db: PrismaClient, clinicId: string, f: SaleFilte
       {
         OR: [
           ...(Number.isInteger(num) && num > 0 ? [{ number: num }] : []),
-          ...terms.map((t) => ({ owner: { OR: [{ firstName: { contains: t } }, { lastName: { contains: t } }] } })),
-          ...terms.map((t) => ({ pet: { name: { contains: t } } })),
-          ...terms.map((t) => ({ items: { some: { description: { contains: t } } } })),
+          ...terms.map((t) => ({ owner: { OR: [{ firstName: { contains: t, mode: "insensitive" as const } }, { lastName: { contains: t, mode: "insensitive" as const } }] } })),
+          ...terms.map((t) => ({ pet: { name: { contains: t, mode: "insensitive" as const } } })),
+          ...terms.map((t) => ({ items: { some: { description: { contains: t, mode: "insensitive" as const } } } })),
         ],
       },
     ];

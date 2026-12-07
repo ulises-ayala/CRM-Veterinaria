@@ -2,7 +2,7 @@
 
 Sistema de gestión para veterinarias: fichas de mascotas y dueños, vacunas con **recordatorios automáticos**, agenda de turnos, avisos por WhatsApp y un **portal para dueños** (solo lectura, sin contraseña). Es multi-clínica: nombre, logo, color y plan sanitario de cada clínica viven en la base de datos.
 
-Stack: Next.js 15 (App Router) · TypeScript · Prisma + SQLite · Tailwind CSS v4 · zod · jose + bcryptjs · Vitest · Playwright.
+Stack: Next.js 15 (App Router) · TypeScript · Prisma + PostgreSQL · Tailwind CSS v4 · zod · jose + bcryptjs · Vitest · Playwright.
 
 ## Correr la demo
 
@@ -11,8 +11,8 @@ Requisitos: Node 22 o más nuevo y npm.
 ```bash
 npm install
 cp .env.example .env     # en Windows: copy .env.example .env  (y poné un SESSION_SECRET largo)
-npm run db:reset         # crea la base SQLite y carga la clínica de ejemplo
-npm run dev              # http://localhost:3000
+npm run db:reset         # levanta un Postgres local (sin Docker, en .pgdata/), migra y carga la clínica de ejemplo
+npm run dev              # http://localhost:3000 (arranca el Postgres local si hace falta)
 ```
 
 `DEMO_MODE=true` (en `.env`) muestra credenciales en la landing y el login, y enseña en pantalla el enlace mágico del portal en lugar de depender de un email real.
@@ -39,8 +39,12 @@ npm run shots -- /c/san-roque/portal --no-login          # pantallas públicas
 npm run shots -- /c/san-roque/portal --owner --first-pet # portal logueado como dueño demo
 ```
 
-Los tests de servicios usan una base aparte (`prisma/test.db`), creada y borrada por Vitest. Los E2E leen y usan la base de desarrollo, así que corré antes `npm run db:reset`.
+Los tests de servicios usan una base aparte (`huella_test` en el Postgres local, o `TEST_DATABASE_URL`), que Vitest recrea en cada corrida. Los E2E leen y usan la base de desarrollo, así que corré antes `npm run db:reset`.
 En Git Bash de Windows, anteponé `MSYS_NO_PATHCONV=1` a `npm run shots` para que las rutas con `/` no se conviertan en rutas de disco.
+
+## Producción (Vercel)
+
+Paso a paso en [DEPLOY.md](DEPLOY.md): Neon Postgres + Vercel Blob, variables de entorno y reinicio diario de la demo.
 
 ## Estructura
 

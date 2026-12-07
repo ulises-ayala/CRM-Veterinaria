@@ -110,7 +110,7 @@ export function expenseWhere(clinicId: string, f: ExpenseFilters): Prisma.Expens
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 4)
-      .map((t) => ({ OR: [{ description: { contains: t } }, { supplier: { name: { contains: t } } }] }));
+      .map((t) => ({ OR: [{ description: { contains: t, mode: "insensitive" as const } }, { supplier: { name: { contains: t, mode: "insensitive" as const } } }] }));
   }
   return where;
 }

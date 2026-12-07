@@ -3,11 +3,13 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // En Vercel + Neon: DATABASE_URL es la conexión con pooler (la app) y DATABASE_URL_UNPOOLED la directa (migraciones).
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
-// Sin enums (compatibilidad SQLite/Postgres): los valores válidos viven en src/lib/constants.ts
+// Sin enums (heredado de la etapa SQLite; se mantiene): los valores válidos viven en src/lib/constants.ts
 
 model Clinic {
   id               String   @id @default(cuid())

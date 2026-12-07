@@ -4,7 +4,7 @@ import { PrismaClient } from "@prisma/client";
 const SLUG = "san-roque";
 const OWNER_EMAIL = "dueno@demo.vet";
 
-const db = new PrismaClient({ datasourceUrl: "file:./dev.db" });
+const db = new PrismaClient();
 test.afterAll(async () => {
   await db.$disconnect();
 });

@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { db } from "@/server/db";
 import { OWNER_COOKIE, STAFF_COOKIE, readSession } from "@/server/auth/session";
-import { resolvePetPhotoFile } from "@/server/services/pet-photos";
+import { petPhotoStorageRoot, resolvePetPhotoFile } from "@/server/services/pet-photos";
+import { ensureLocalFile } from "@/server/file-mirror";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ clinicI
   if (!allowed) return notFound();
 
   try {
+    if (!(await ensureLocalFile(petPhotoStorageRoot(), path))) return notFound();
     const bytes = await readFile(path);
     return new Response(new Uint8Array(bytes), {
       headers: {

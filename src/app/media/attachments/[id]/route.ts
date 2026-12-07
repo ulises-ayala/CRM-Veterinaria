@@ -3,7 +3,8 @@ import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { db } from "@/server/db";
 import { getRouteStaff } from "@/server/auth/route-auth";
-import { getAttachmentForClinic, resolveAttachmentPath } from "@/server/services/attachments";
+import { attachmentStorageRoot, getAttachmentForClinic, resolveAttachmentPath } from "@/server/services/attachments";
+import { ensureLocalFile } from "@/server/file-mirror";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!file) return notFound();
   let size: number;
   try {
+    if (!(await ensureLocalFile(attachmentStorageRoot(), file))) return notFound();
     size = (await stat(file)).size;
   } catch {
     return notFound();

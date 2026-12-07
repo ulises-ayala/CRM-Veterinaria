@@ -57,7 +57,7 @@ export async function searchOwners(db: PrismaClient, clinicId: string, q: string
     where: {
       clinicId,
       AND: words.map((w) => ({
-        OR: [{ firstName: { contains: w } }, { lastName: { contains: w } }, { dni: { contains: w } }, { phone: { contains: w } }],
+        OR: [{ firstName: { contains: w, mode: "insensitive" as const } }, { lastName: { contains: w, mode: "insensitive" as const } }, { dni: { contains: w, mode: "insensitive" as const } }, { phone: { contains: w, mode: "insensitive" as const } }],
       })),
     },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],

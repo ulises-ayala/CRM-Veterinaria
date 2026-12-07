@@ -174,7 +174,7 @@ export async function listStayHistory(db: PrismaClient, clinicId: string, f: His
   const where: Prisma.StayWhereInput = { clinicId, status: { in: ["DISCHARGED", "CANCELLED"] } };
   if (f.kind === "HOSPITALIZATION" || f.kind === "BOARDING") where.kind = f.kind;
   const terms = (f.q ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 3);
-  if (terms.length) where.AND = terms.map((t) => ({ OR: [{ pet: { name: { contains: t } } }, { owner: { OR: [{ firstName: { contains: t } }, { lastName: { contains: t } }] } }, { reason: { contains: t } }] }));
+  if (terms.length) where.AND = terms.map((t) => ({ OR: [{ pet: { name: { contains: t, mode: "insensitive" as const } } }, { owner: { OR: [{ firstName: { contains: t, mode: "insensitive" as const } }, { lastName: { contains: t, mode: "insensitive" as const } }] } }, { reason: { contains: t, mode: "insensitive" as const } }] }));
   return db.stay.findMany({
     where,
     orderBy: [{ dischargedAt: "desc" }, { updatedAt: "desc" }],

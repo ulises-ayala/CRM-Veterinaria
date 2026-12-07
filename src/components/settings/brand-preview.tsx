@@ -47,7 +47,7 @@ export function BrandPreview({ color, name, logoUrl }: { color: string; name: st
             <p className="text-[22px] font-medium leading-tight tracking-[-0.02em]">Buen día</p>
             <p className="text-xs text-ink-2">Hoy tenés 6 turnos</p>
           </div>
-          <div className="glass-accent flex items-center gap-2.5 rounded-[16px] p-2">
+          <div className="glass-accent flex flex-wrap items-center gap-2 rounded-[16px] p-2">
             <PetPhoto species="DOG" photoUrl="/images/pets/luna.webp" size="sm" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-semibold">Luna</p>
