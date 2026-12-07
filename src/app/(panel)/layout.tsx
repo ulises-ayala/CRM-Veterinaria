@@ -32,6 +32,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         roleLabel={ROLE_LABEL[user.role as Role] ?? user.role}
         isAdmin={user.role === "ADMIN"}
         canInventory={can(user.role, "inventory_view")}
+        canReports={can(user.role, "reports")}
         overdueCount={overdueCount}
         pendingSalesCount={pendingSales}
         waitingCount={waiting}

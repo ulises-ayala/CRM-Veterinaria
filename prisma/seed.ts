@@ -10,6 +10,7 @@ import { applyCatalogDemo } from "./catalog-demo";
 import { applyCashDemo } from "./cash-demo";
 import { applyAgendaDemo } from "./agenda-demo";
 import { applyStayDemo } from "./stay-demo";
+import { applyStatsDemo } from "./stats-demo";
 
 const db = new PrismaClient();
 
@@ -411,7 +412,8 @@ async function main() {
   const cash = await applyCashDemo(db, clinicId, { adminId: admin.id, receptionId: reception.id });
   const agenda = await applyAgendaDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
   const stays = await applyStayDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
-  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja, ${agenda.serviceTypes} tipos de servicio, ${agenda.appointments} turnos de hoy y ${agenda.tickets} pacientes en la sala, ${stays.kennels} jaulas y ${stays.stays} estadías de internación y guardería.`);
+  const stats = await applyStatsDemo(db, clinicId, { adminId: admin.id, vetId: vet.id, receptionId: reception.id });
+  console.log(`Seed OK → ${clinic.name}: ${nOwners} dueños, ${nPets} mascotas, ${nEvents} eventos, ${nRem} recordatorios, ${appts.length} turnos, ${nPayments} cobros, ${catalog.products} productos y servicios, ${catalog.sales} ventas, ${cash.expenses} egresos, ${cash.debtSales} ventas a cuenta y ${cash.closures} cierres de caja, ${agenda.serviceTypes} tipos de servicio, ${agenda.appointments} turnos de hoy y ${agenda.tickets} pacientes en la sala, ${stays.kennels} jaulas y ${stays.stays} estadías de internación y guardería. Estadísticas: ${stats.localities} barrios, ${stats.owners} clientes sin actividad reciente, ${stats.events} atenciones, ${stats.sales} ventas y ${stats.appointments} turnos históricos.`);
 }
 
 // ───────────────────────── Cobros (últimos ~6 meses) ─────────────────────────

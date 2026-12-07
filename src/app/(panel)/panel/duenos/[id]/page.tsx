@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, ShoppingCart, ChevronLeft, FileText, Wallet, IdCard, Mail, MapPin, MessageCircle, Phone, Stethoscope } from "lucide-react";
+import { Building2, ShoppingCart, ChevronLeft, FileText, Wallet, IdCard, Mail, MapPin, MapPinned, MessageCircle, Phone, Stethoscope } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { can } from "@/server/auth/permissions";
 import { db } from "@/server/db";
-import { getOwner, listSegments } from "@/server/services/owners";
+import { getOwner, listLocalities, listSegments } from "@/server/services/owners";
 import { SegmentTag } from "@/components/owners/segment-tag";
 import { getHealthPlan } from "@/server/services/onboarding";
 import { PersonAvatar } from "@/components/ui/avatar";
@@ -46,7 +46,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   if (!owner) notFound();
   const today = todayDate(clinic.timezone);
   const name = fullName(owner);
-  const [notifications, plan, spent, segments, sales, debt] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id), listSegments(db, clinicId), ownerSales(db, clinicId, owner.id, 5), ownerBalance(db, clinicId, owner.id)]);
+  const [notifications, plan, spent, segments, sales, debt, localities] = await Promise.all([listOwnerNotifications(db, clinicId, owner.id), getHealthPlan(db, clinicId), ownerPaymentsTotal(db, clinicId, owner.id), listSegments(db, clinicId), ownerSales(db, clinicId, owner.id, 5), ownerBalance(db, clinicId, owner.id), listLocalities(db, clinicId)]);
   const wa = whatsappLink(owner.phone, `Hola ${owner.firstName}, te escribimos de ${clinic.name}.`);
 
   const contact = [
@@ -54,6 +54,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
     { icon: Mail, label: "Email", value: owner.email },
     { icon: IdCard, label: "DNI", value: owner.dni },
     { icon: MapPin, label: "Dirección", value: owner.address },
+    { icon: MapPinned, label: "Barrio o localidad", value: owner.locality },
   ];
 
   const referral = [
@@ -103,7 +104,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             today={toDateInput(today)}
             defaults={{ client: { key: `o:${owner.id}`, kind: "owner", petId: null, ownerId: owner.id, label: name } }}
           />
-          <EditOwnerButton owner={{ id: owner.id, firstName: owner.firstName, lastName: owner.lastName, dni: owner.dni, email: owner.email, phone: owner.phone, address: owner.address, notes: owner.notes, referredByName: owner.referredByName, referredByClinic: owner.referredByClinic, referredByPhone: owner.referredByPhone, referredByEmail: owner.referredByEmail, segmentIds: owner.segments.map((s) => s.segmentId) }} segments={segments} />
+          <EditOwnerButton owner={{ id: owner.id, firstName: owner.firstName, lastName: owner.lastName, dni: owner.dni, email: owner.email, phone: owner.phone, address: owner.address, locality: owner.locality, notes: owner.notes, referredByName: owner.referredByName, referredByClinic: owner.referredByClinic, referredByPhone: owner.referredByPhone, referredByEmail: owner.referredByEmail, segmentIds: owner.segments.map((s) => s.segmentId) }} segments={segments} localities={localities} />
           {can(user.role, "delete") && (
             <DeleteButton
               action={deleteOwnerAction.bind(null, owner.id)}

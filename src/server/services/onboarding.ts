@@ -119,6 +119,7 @@ export async function registerPetWithHealth(
           email: ownerInput.email,
           dni: ownerInput.dni,
           address: ownerInput.address,
+          locality: ownerInput.locality ?? null,
           notes: ownerInput.notes,
         },
       });

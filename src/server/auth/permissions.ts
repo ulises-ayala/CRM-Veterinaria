@@ -9,13 +9,15 @@ export type Permission =
   /** Alta/edición de catálogo, proveedores, compras y ajustes de stock; ver costos, márgenes y stock valorizado. */
   | "inventory"
   /** Anular una venta (devuelve stock y cobros). */
-  | "void_sale";
+  | "void_sale"
+  /** Estadísticas, reportes y análisis (ADMIN y VET). Lo que muestra plata además pide "finance". */
+  | "reports";
 
 const ADMIN_ONLY: Permission[] = ["configure", "finance", "inventory", "void_sale"];
 
 /**
  * ADMIN: todo. VET: todo menos configuración, análisis financiero, gestión de inventario/compras y anular ventas
- * (sí ve catálogo y stock). RECEPTION: además no borra ni ve inventario (vende desde el POS, que le muestra el stock).
+ * (sí ve catálogo y stock). RECEPTION: además no borra, no ve inventario ni estadísticas (vende desde el POS, que le muestra el stock).
  * "finance" = vista Análisis de Cobros (los movimientos los ven y cargan todos).
  */
 export function can(role: string, permission: Permission): boolean {
@@ -23,7 +25,7 @@ export function can(role: string, permission: Permission): boolean {
   if (r === "ADMIN") return true;
   if (ADMIN_ONLY.includes(permission)) return false;
   if (r === "VET") return true;
-  return permission !== "delete" && permission !== "inventory_view";
+  return permission !== "delete" && permission !== "inventory_view" && permission !== "reports";
 }
 
 /** Descuento manual máximo (en %, renglones + global) que cada rol puede aplicar en una venta. */

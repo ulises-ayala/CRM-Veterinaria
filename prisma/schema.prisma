@@ -99,6 +99,8 @@ model Owner {
   email            String?
   phone            String?
   address          String?
+  // Barrio o localidad (zona): agrupa las estadísticas por zona. Texto libre con sugerencias de las ya cargadas.
+  locality         String?
   notes            String?
   // "Derivado por": colega que derivó al cliente (va en el dueño: la derivación es de la relación con la clínica).
   referredByName   String?
@@ -122,6 +124,7 @@ model Owner {
 
   @@unique([clinicId, email])
   @@index([clinicId, lastName])
+  @@index([clinicId, locality])
 }
 
 model Pet {

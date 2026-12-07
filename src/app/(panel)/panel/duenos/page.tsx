@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MessageCircle, Phone, SearchX } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { db } from "@/server/db";
-import { listOwners, listSegments } from "@/server/services/owners";
+import { listLocalities, listOwners, listSegments } from "@/server/services/owners";
 import { SegmentTag } from "@/components/owners/segment-tag";
 import { chipClass } from "@/components/ui/chip-class";
 import { getHealthPlan } from "@/server/services/onboarding";
@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Dueños" };
 export default async function OwnersPage({ searchParams }: { searchParams: Promise<{ q?: string; segmento?: string }> }) {
   const { clinicId, clinic } = await requireStaff();
   const { q, segmento } = await searchParams;
-  const [segments, total, plan] = await Promise.all([listSegments(db, clinicId), db.owner.count({ where: { clinicId } }), getHealthPlan(db, clinicId)]);
+  const [segments, total, plan, localities] = await Promise.all([listSegments(db, clinicId), db.owner.count({ where: { clinicId } }), getHealthPlan(db, clinicId), listLocalities(db, clinicId)]);
   const activeSegment = segments.find((s) => s.id === segmento);
   const owners = await listOwners(db, clinicId, q, activeSegment?.id);
   const href = (id?: string) => {
@@ -38,7 +38,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
       <PageHeader
         title="Dueños"
         description={`${plural(total, "familia registrada", "familias registradas")} en tu clínica.`}
-        actions={<NewOwnerLauncher autoOpen plan={plan} today={today} />}
+        actions={<NewOwnerLauncher autoOpen plan={plan} today={today} localities={localities} />}
       />
       <SearchInput placeholder="Buscá por nombre, DNI, teléfono o mascota" className="mb-4 max-w-xl" />
       {segments.length > 0 && (
@@ -58,7 +58,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
         q || activeSegment ? (
           <EmptyState icon={<SearchX />} title="No encontramos a nadie" description={q ? `Nada coincide con “${q}”${activeSegment ? ` en el segmento ${activeSegment.name}` : ""}. Probá con otro nombre, el DNI o el nombre de la mascota.` : `Ningún cliente tiene el segmento ${activeSegment?.name}.`} />
         ) : (
-          <EmptyState illustration={ILLUSTRATIONS.emptyPets} title="Todavía no cargaste dueños" description="Empezá por el primero; después le sumás sus mascotas." action={<NewOwnerLauncher plan={plan} today={today} />} />
+          <EmptyState illustration={ILLUSTRATIONS.emptyPets} title="Todavía no cargaste dueños" description="Empezá por el primero; después le sumás sus mascotas." action={<NewOwnerLauncher plan={plan} today={today} localities={localities} />} />
         )
       ) : (
         <ul className="divide-y divide-line border-y border-line">

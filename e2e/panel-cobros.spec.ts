@@ -26,7 +26,7 @@ test("registrar un cobro lo muestra en Movimientos y suma en Análisis", async (
   await expect(page.getByRole("heading", { level: 1, name: "Cobros" })).toBeVisible();
 
   // Ingresos antes de registrar
-  // Un clic justo mientras la página hidrata puede perder la navegación del router: se reintenta hasta que llega.
+  // En producción, las navegaciones que solo cambian ?params a veces no se confirman (problema conocido, en investigación): se reintenta.
   await expect(async () => {
     await page.getByRole("link", { name: "Análisis" }).click();
     await expect(page).toHaveURL(/vista=analisis/, { timeout: 3_000 });

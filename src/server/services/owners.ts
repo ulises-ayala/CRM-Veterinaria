@@ -42,6 +42,15 @@ export async function listOwners(db: PrismaClient, clinicId: string, q?: string,
   return owners.sort((a, b) => byName.compare(a.lastName, b.lastName) || byName.compare(a.firstName, b.firstName));
 }
 
+/** Barrios y localidades ya cargados en la clínica (para sugerir al escribir), de la más usada a la menos. */
+export async function listLocalities(db: PrismaClient, clinicId: string): Promise<string[]> {
+  const rows = await db.owner.groupBy({ by: ["locality"], where: { clinicId, locality: { not: null } }, _count: { _all: true } });
+  return rows
+    .filter((r) => r.locality)
+    .sort((a, b) => b._count._all - a._count._all || byName.compare(a.locality!, b.locality!))
+    .map((r) => r.locality!);
+}
+
 const byName = new Intl.Collator("es", { sensitivity: "base" });
 
 export async function getOwner(db: PrismaClient, clinicId: string, id: string) {

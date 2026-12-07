@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { createOwnerAction, updateOwnerAction } from "@/server/actions/owners";
+import { LocalityField } from "@/components/owners/locality-field";
 import { SegmentPicker, type SegmentOption } from "@/components/owners/segment-picker";
 import type { FieldErrors } from "@/lib/schemas";
 
@@ -19,6 +20,7 @@ export interface OwnerFormValues {
   email: string | null;
   phone: string | null;
   address: string | null;
+  locality: string | null;
   notes: string | null;
   referredByName: string | null;
   referredByClinic: string | null;
@@ -27,7 +29,7 @@ export interface OwnerFormValues {
   segmentIds: string[];
 }
 
-export function OwnerFormDialog({ owner, trigger, segments = [] }: { owner?: OwnerFormValues; trigger?: React.ReactNode; segments?: SegmentOption[] }) {
+export function OwnerFormDialog({ owner, trigger, segments = [], localities = [] }: { owner?: OwnerFormValues; trigger?: React.ReactNode; segments?: SegmentOption[]; localities?: string[] }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
@@ -91,6 +93,7 @@ export function OwnerFormDialog({ owner, trigger, segments = [] }: { owner?: Own
                 <Input id="o-address" name="address" defaultValue={owner?.address ?? ""} />
               </Field>
             </div>
+            <LocalityField id="o-locality" localities={localities} defaultValue={owner?.locality} error={errors.locality?.[0]} />
             <Field label="Notas" htmlFor="o-notes" error={errors.notes?.[0]}>
               <Textarea id="o-notes" name="notes" placeholder="Ej: prefiere que le escriban por la tarde" defaultValue={owner?.notes ?? ""} />
             </Field>
@@ -126,11 +129,12 @@ export function OwnerFormDialog({ owner, trigger, segments = [] }: { owner?: Own
   );
 }
 
-export function EditOwnerButton({ owner, segments }: { owner: OwnerFormValues; segments: SegmentOption[] }) {
+export function EditOwnerButton({ owner, segments, localities }: { owner: OwnerFormValues; segments: SegmentOption[]; localities: string[] }) {
   return (
     <OwnerFormDialog
       owner={owner}
       segments={segments}
+      localities={localities}
       trigger={
         <Button variant="secondary" size="sm">
           <Pencil className="size-3.5" aria-hidden /> Editar

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogBody, DialogFooter, SheetContent } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { LocalityField } from "@/components/owners/locality-field";
 import { PetOnboardingSheet, type NewOwnerDraft } from "@/components/pets/pet-onboarding";
 import { createOwnerAction } from "@/server/actions/owners";
 import { newOwnerSchema } from "@/lib/onboarding-schemas";
@@ -22,12 +23,15 @@ export function NewOwnerLauncher({
   plan,
   today,
   autoOpen,
+  localities = [],
   label = "Nuevo dueño",
   variant = "primary",
 }: {
   plan: PlanItem[];
   today: string;
   autoOpen?: boolean;
+  /** Barrios ya cargados, para sugerir. */
+  localities?: string[];
   label?: string;
   variant?: "primary" | "secondary" | "night";
 }) {
@@ -77,7 +81,7 @@ export function NewOwnerLauncher({
     const fd = new FormData(e.currentTarget);
     if (withPet) {
       const draft = Object.fromEntries(
-        ["firstName", "lastName", "phone", "email", "dni", "address", "notes"].map((k) => [k, String(fd.get(k) ?? "")]),
+        ["firstName", "lastName", "phone", "email", "dni", "address", "locality", "notes"].map((k) => [k, String(fd.get(k) ?? "")]),
       );
       const r = newOwnerSchema.safeParse(draft);
       if (!r.success) {
@@ -142,6 +146,7 @@ export function NewOwnerLauncher({
                   <Input id="no-address" name="address" autoComplete="off" />
                 </Field>
               </div>
+              <LocalityField id="no-locality" localities={localities} error={errors.locality?.[0]} />
               <Field label="Notas" htmlFor="no-notes" error={errors.notes?.[0]}>
                 <Textarea id="no-notes" name="notes" placeholder="Ej: prefiere que le escriban por la tarde" />
               </Field>

@@ -43,6 +43,7 @@ export const newOwnerSchema = z.object({
     .refine((v) => v === null || z.string().email().safeParse(v).success, "Ingresá un email válido"),
   dni: optional(20),
   address: optional(150),
+  locality: optional(60),
   notes: optional(1000),
 });
 

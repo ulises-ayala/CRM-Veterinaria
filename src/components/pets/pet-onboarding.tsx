@@ -40,6 +40,7 @@ export interface NewOwnerDraft {
   email?: string;
   dni?: string;
   address?: string;
+  locality?: string;
   notes?: string;
 }
 

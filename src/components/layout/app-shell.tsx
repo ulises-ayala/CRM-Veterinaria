@@ -11,6 +11,7 @@ import {
   Boxes,
   CalendarDays,
   CalendarPlus,
+  ChartColumn,
   ClipboardPlus,
   DoorOpen,
   LayoutDashboard,
@@ -34,7 +35,7 @@ import { HuellaMark } from "@/components/ui/logo";
 import { NAV_ITEMS } from "./nav";
 import { CommandPalette, type PaletteMode } from "./command-palette";
 
-const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings, cart: ShoppingCart, boxes: Boxes, door: DoorOpen, bed: BedDouble };
+const ICONS = { home: LayoutDashboard, users: Users, paw: PawPrint, calendar: CalendarDays, bell: Bell, wallet: Wallet, settings: Settings, cart: ShoppingCart, boxes: Boxes, door: DoorOpen, bed: BedDouble, chart: ChartColumn };
 
 /** Menú "+ Nuevo": cada opción navega a su página con ?nuevo=1 (los flujos los conecta cada pantalla). */
 const NEW_ITEMS = [
@@ -57,6 +58,7 @@ interface ShellProps {
   roleLabel: string;
   isAdmin: boolean;
   canInventory: boolean;
+  canReports: boolean;
   overdueCount: number;
   pendingSalesCount: number;
   waitingCount: number;
@@ -67,11 +69,11 @@ interface ShellProps {
   children: React.ReactNode;
 }
 
-function NavList({ isAdmin, canInventory, overdueCount, pendingSalesCount, waitingCount, stayCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; overdueCount: number; pendingSalesCount: number; waitingCount: number; stayCount: number; onNavigate?: () => void }) {
+function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSalesCount, waitingCount, stayCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; canReports: boolean; overdueCount: number; pendingSalesCount: number; waitingCount: number; stayCount: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-0.5">
-      {NAV_ITEMS.filter((i) => (!("adminOnly" in i && i.adminOnly) || isAdmin) && (!("inventoryOnly" in i && i.inventoryOnly) || canInventory)).map((item) => {
+      {NAV_ITEMS.filter((i) => (!("adminOnly" in i && i.adminOnly) || isAdmin) && (!("inventoryOnly" in i && i.inventoryOnly) || canInventory) && (!("reportsOnly" in i && i.reportsOnly) || canReports)).map((item) => {
         const Icon = ICONS[item.icon];
         const active = "exact" in item && item.exact ? pathname === item.href : [item.href, ...("also" in item ? item.also : [])].some((h) => pathname.startsWith(h));
         return (
@@ -144,7 +146,7 @@ function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { on
           <span className="mt-0.5 block text-xs text-night-fg-2">Panel de gestión</span>
         </span>
       </Link>
-      <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} waitingCount={props.waitingCount} stayCount={props.stayCount} onNavigate={props.onNavigate} />
+      <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} canReports={props.canReports} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} waitingCount={props.waitingCount} stayCount={props.stayCount} onNavigate={props.onNavigate} />
       <div className="mt-auto">
         <div className="rounded-card bg-night-2 p-3">
           <div className="flex items-center gap-3">

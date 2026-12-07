@@ -28,6 +28,7 @@ export function FinanceFilters({
   full,
   category,
   method,
+  defaultPreset = DEFAULT_PRESET,
 }: {
   preset: PeriodPreset;
   from: string;
@@ -37,6 +38,8 @@ export function FinanceFilters({
   full: boolean;
   category: string;
   method: string;
+  /** Período que se muestra cuando la URL no trae ?periodo (no se escribe en la URL). */
+  defaultPreset?: PeriodPreset;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -54,7 +57,7 @@ export function FinanceFilters({
 
   function setPreset(p: PeriodPreset) {
     update({
-      periodo: p === DEFAULT_PRESET ? null : p,
+      periodo: p === defaultPreset ? null : p,
       desde: p === "custom" ? from : null,
       hasta: p === "custom" ? to : null,
     });

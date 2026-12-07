@@ -65,6 +65,7 @@ export const ownerSchema = z.object({
   email: optionalEmail,
   phone: optionalText(30),
   address: optionalText(150),
+  locality: optionalText(60),
   notes: optionalText(1000),
   referredByName: optionalText(80),
   referredByClinic: optionalText(80),

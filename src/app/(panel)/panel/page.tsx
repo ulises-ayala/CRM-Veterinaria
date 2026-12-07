@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, ChartColumn, Plus } from "lucide-react";
 import { requireStaff } from "@/server/auth/staff";
 import { db } from "@/server/db";
 import { listOpenReminders } from "@/server/services/reminders";
@@ -149,6 +149,13 @@ export default async function HomePage() {
                 <Link href="/panel/internacion" className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
                   <span className="tnum font-semibold text-ink-2">{stayHome.hospitalized}</span> {stayHome.hospitalized === 1 ? "internado" : "internados"} · <span className="tnum font-semibold text-ink-2">{stayHome.boarding}</span> en guardería
                   {stayHome.overdueDoses > 0 && <> · <span className="tnum font-semibold text-danger-ink">{stayHome.overdueDoses}</span> {stayHome.overdueDoses === 1 ? "dosis atrasada" : "dosis atrasadas"}</>}
+                </Link>
+              </p>
+            )}
+            {can(user.role, "reports") && (
+              <p className="mt-1.5 text-[13px] text-ink-3">
+                <Link href="/panel/estadisticas" className="inline-flex items-center gap-1 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink">
+                  <ChartColumn className="size-3.5" aria-hidden /> Estadísticas: cómo viene la clínica
                 </Link>
               </p>
             )}
