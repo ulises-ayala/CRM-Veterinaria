@@ -76,7 +76,7 @@ export function SaleActions({
     <div className="flex flex-wrap items-center gap-2.5">
       {printBtn}
       {status === "COMPLETED" && balanceCents > 0 && (
-        <Button variant="soft" onClick={() => { setAmount(centsToInput(balanceCents)); setPayOpen(true); }}><HandCoins className="size-4" aria-hidden strokeWidth={1.75} /> Cobrar saldo</Button>
+        <Button variant="money" onClick={() => { setAmount(centsToInput(balanceCents)); setPayOpen(true); }}><HandCoins className="size-4" aria-hidden strokeWidth={1.75} /> Cobrar saldo</Button>
       )}
       <Link href="/panel/ventas/nueva" className={buttonClass("ghost", "md")}><Plus className="size-4" aria-hidden strokeWidth={1.75} /> Nueva venta</Link>
       {status === "COMPLETED" && canVoid && (

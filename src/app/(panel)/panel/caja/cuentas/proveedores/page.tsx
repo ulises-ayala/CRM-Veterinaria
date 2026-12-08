@@ -53,7 +53,7 @@ export default async function SupplierDebtsPage() {
                     </p>
                   </div>
                   <p className="display-num text-[26px]" aria-label={`Se le debe ${formatARS(r.balanceCents)}`}><Figure value={formatARS(r.balanceCents)} /></p>
-                  <PayAccountButton kind="supplier" targetId={r.supplierId} balanceCents={r.balanceCents} name={r.name} size="sm" variant="soft" label="Pagar" />
+                  <PayAccountButton kind="supplier" targetId={r.supplierId} balanceCents={r.balanceCents} name={r.name} size="sm" variant="money" label="Pagar" />
                 </li>
               ))}
             </ul>

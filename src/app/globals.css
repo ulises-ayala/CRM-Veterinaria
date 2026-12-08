@@ -309,9 +309,10 @@
   border: 1px solid var(--edge);
   box-shadow: 0 1px 2px oklch(0.25 0.03 250 / 0.07);
 }
-/* Rayado diagonal para vencidos/pendientes en barras y celdas (toma el color del texto) */
-@utility hatch {
-  background-image: repeating-linear-gradient(135deg, color-mix(in oklch, currentColor 55%, transparent) 0 1.5px, transparent 1.5px 6px);
+/* Canto fino del color de `--tone` (botones de color de la paleta); se marca al pasar el mouse. */
+@utility tone-edge {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--tone) 24%, transparent);
+  &:hover { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--tone) 42%, transparent); }
 }
 
 html {
@@ -428,7 +429,6 @@ input, textarea, select {
 .dialog-content[data-side="left"][data-state="closed"] { animation: drawer-left-out 220ms var(--ease-drawer) both; }
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes fade-up { from { opacity: 0; transform: translateY(4px); } }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* Gráficos: el trazo se dibuja; con movimiento reducido solo aparece (opacidad). */

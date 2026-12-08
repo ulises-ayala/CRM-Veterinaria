@@ -96,13 +96,13 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-              <MessageCircle className="size-4 text-[var(--wa)]" strokeWidth={1.75} aria-hidden /> WhatsApp
+            <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("whatsapp", "md")}>
+              <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden /> WhatsApp
             </a>
           )}
-          <PortalAccessButton ownerId={owner.id} ownerFirstName={owner.firstName} phone={owner.phone} clinicName={clinic.name} />
+          <PortalAccessButton ownerId={owner.id} ownerFirstName={owner.firstName} phone={owner.phone} clinicName={clinic.name} variant="soft" />
           <NewPaymentButton
-            variant="secondary"
+            variant="money"
             today={toDateInput(today)}
             defaults={{ client: { key: `o:${owner.id}`, kind: "owner", petId: null, ownerId: owner.id, label: name } }}
           />
@@ -200,7 +200,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
                 <p className="display-num text-[40px] text-danger-ink">{formatARS(debt)}</p>
                 <p className="mt-2 text-[13px] text-ink-2">Es lo que {owner.firstName} debe de ventas a cuenta.</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <PayAccountButton kind="owner" targetId={owner.id} balanceCents={debt} name={name} size="sm" variant="soft" />
+                  <PayAccountButton kind="owner" targetId={owner.id} balanceCents={debt} name={name} size="sm" variant="money" />
                   <Link href={`/panel/caja/cuentas/clientes/${owner.id}`} className="text-[13px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">Ver cuenta corriente</Link>
                 </div>
               </>
@@ -235,7 +235,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             <p className="mt-4 text-[12.5px] text-ink-3">{owner.email ? "También puede pedir el acceso con su email en:" : "Dirección del portal de la clínica:"}</p>
             <div className="mt-1.5 flex items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-control bg-sunken px-3 py-2 font-mono text-xs text-ink-2">/c/{clinic.slug}</code>
-              <CopyButton path={`/c/${clinic.slug}`} />
+              <CopyButton value={`/c/${clinic.slug}`} what="Enlace del portal" />
             </div>
           </Section>
 

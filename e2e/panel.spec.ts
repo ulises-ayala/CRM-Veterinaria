@@ -79,8 +79,9 @@ test("crear un turno en la agenda", async ({ page }) => {
   // cambiar el estado desde el turno
   await row.click();
   const sheet = page.getByRole("dialog", { name: petName });
-  await sheet.getByRole("button", { name: "Confirmado" }).click();
-  await expect(page.getByText(/confirmado/i).first()).toBeVisible();
+  const confirmed = sheet.getByRole("button", { name: "Confirmado" });
+  await confirmed.click();
+  await expect(confirmed).toHaveAttribute("aria-pressed", "true");
 });
 
 test("filtrar la agenda por profesional muestra solo sus turnos", async ({ page }) => {

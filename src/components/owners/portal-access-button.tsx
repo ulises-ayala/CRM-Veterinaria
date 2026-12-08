@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import QRCode from "qrcode";
 import { Check, Copy, MessageCircle, RefreshCw, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonClass, type ButtonProps } from "@/components/ui/button";
@@ -49,6 +48,8 @@ export function PortalAccessButton({
         return;
       }
       // El QR va siempre negro sobre blanco (en modo oscuro también): es lo que mejor leen las cámaras.
+      // La librería del QR se baja recién al abrir el diálogo (no pesa en la ficha).
+      const { default: QRCode } = await import("qrcode");
       const svg = await QRCode.toString(res.url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#111418", light: "#ffffff" } });
       setLink({ url: res.url, svg });
     });

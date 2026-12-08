@@ -161,7 +161,6 @@ const DETAIL_INCLUDE = {
 export async function getStayDetail(db: PrismaClient, clinicId: string, id: string) {
   return db.stay.findFirst({ where: { id, clinicId }, include: DETAIL_INCLUDE });
 }
-export type StayDetail = NonNullable<Awaited<ReturnType<typeof getStayDetail>>>;
 
 export interface HistoryFilters {
   kind?: string;

@@ -98,7 +98,6 @@ Reglas:
 ## 7. Datos y gráficos
 
 - **Barras en franja**: barras verticales finas con radio completo; la serie principal en `ink`, comparativas en `brand-300`, alertas en `danger` (brasa).
-- **Rayado diagonal** (`.hatch`) para lo vencido/pendiente dentro de barras o celdas.
 - Tooltips: píldora de tinta (`night`) con texto blanco.
 - Ejes y grillas en `line`; nada de cajas alrededor de los gráficos más allá del panel.
 
@@ -110,7 +109,7 @@ Reglas:
 
 | Componente | Notas v3 |
 |---|---|
-| `Button` | Píldoras. `primary` y `night` = tinta (una principal por vista) · `secondary` = blanco con canto · `soft` = tinte de marca · `ghost` · `danger` (brasa). `icon` = círculo blanco. |
+| `Button` | Píldoras. Cada variante comunica una intención: `primary`/`night` = tinta, la acción principal (una por vista) · `secondary` = blanco con canto, neutra · `soft` = marca (portal, dueño) · `whatsapp` = verde · `money` = manteca (cobros) · `schedule` = índigo (agenda/turnos) · `dangerSoft` = brasa suave (eliminar) · `danger` = brasa llena (confirmar borrado) · `ghost`. Las de color tienen canto del mismo tono (`tone-edge`). Hover con mouse: sube 1px y el ícono crece apenas; al apretar se hunde (`scale .97`). `icon` = círculo. |
 | `Badge` / `Chip` | píldoras planas; `Chip` seleccionado = tinta, sin seleccionar = blanco translúcido |
 | `Segmented` | pista `sunken` en píldora, opción activa = píldora blanca con canto |
 | `Card` | panel `.glass` (objetos y secciones) |
@@ -139,6 +138,8 @@ Mobile-first. Mismo lenguaje (acero + vidrio + tinta) con más foto: **la foto d
 ## 12. Landing
 
 Hero sobre el degradé acero con titular enorme y liviano (Urbanist 400–500), CTA de tinta + CTA blanco; capturas del producto en marcos de vidrio; módulos en tiles de vidrio; footer negro a todo el ancho (subárbol `.dark`) con columnas de producto, demo y contacto.
+
+En el celular el landing se aliviana: sin capturas ni foto en el hero; "Cómo funciona" y los planes son carruseles con scroll-snap y puntos (`bits/carousel.tsx`, hasta `lg`); los módulos son desplegables de solo texto; las preguntas frecuentes van en un único desplegable con cada respuesta a la vista.
 
 ## 13. Verificación visual (obligatoria)
 

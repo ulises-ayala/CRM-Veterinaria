@@ -15,6 +15,7 @@ import type { FieldErrors } from "@/lib/schemas";
 import { PetPicker, type PetOption } from "./pet-picker";
 import { suggestSlots, type DayHours } from "@/lib/business-hours";
 import { cn } from "@/lib/format";
+import { durationLabel } from "@/lib/appointments";
 import { serviceDot } from "./service-colors";
 import type { ServiceTypeOption, StaffOption } from "./types";
 
@@ -42,12 +43,6 @@ interface Busy {
 
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-function durationLabel(n: number) {
-  if (n < 60) return `${n} min`;
-  const h = Math.floor(n / 60);
-  const m = n % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
-}
 
 /** Turnos del día (intervalos) para sugerir horarios libres. Se vuelve a pedir al cambiar el día. */
 function useDayBusy(date: string, open: boolean, excludeId?: string) {
@@ -366,7 +361,7 @@ export function NewAppointmentButton({
   const [open, setOpen] = React.useState(false);
   return (
     <>
-      <Button variant="secondary" size={size} onClick={() => setOpen(true)}>
+      <Button variant="schedule" size={size} onClick={() => setOpen(true)}>
         <CalendarPlus className="size-3.5" aria-hidden strokeWidth={1.75} /> Nuevo turno
       </Button>
       <AppointmentFormDialog open={open} onOpenChange={setOpen} draft={{ date: today, time: "" }} fixedPet={pet} staff={staff} serviceTypes={serviceTypes} currentStaffId={currentStaffId} today={today} />

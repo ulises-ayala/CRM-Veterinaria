@@ -15,7 +15,6 @@ import {
   admitStay,
   cancelStay,
   checkInReservation,
-  deleteStayEntry,
   dischargePreview,
   dischargeStay,
   resolveDose,
@@ -136,15 +135,6 @@ export async function addEntryAction(stayId: string, raw: unknown) {
       at = d;
     }
     await addStayEntry(db, { clinicId, stayId, authorId: user.id, ...v, at });
-    return {};
-  });
-}
-
-export async function deleteEntryAction(entryId: string) {
-  return run(async () => {
-    const { clinicId, user } = await requireStaff();
-    if (!canStay(user.role, "HOSPITALIZATION", "orders")) throw new ForbiddenError();
-    await deleteStayEntry(db, clinicId, z.string().min(1).parse(entryId));
     return {};
   });
 }

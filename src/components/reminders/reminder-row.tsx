@@ -155,9 +155,9 @@ export function ReminderRow({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => markNotified("WHATSAPP")}
-            className={buttonClass("secondary", "sm", "max-sm:h-10 max-sm:px-4")}
+            className={buttonClass("whatsapp", "sm", "max-sm:h-10 max-sm:px-4")}
           >
-            <MessageCircle className="size-3.5 text-[var(--wa)]" strokeWidth={1.75} aria-hidden /> WhatsApp
+            <MessageCircle className="size-3.5" strokeWidth={1.75} aria-hidden /> WhatsApp
           </a>
         ) : (
           <Button size="sm" variant="secondary" disabled title="El dueño no tiene teléfono cargado" className="max-sm:h-10 max-sm:px-4">

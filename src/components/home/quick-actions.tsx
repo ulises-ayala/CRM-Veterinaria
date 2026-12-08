@@ -36,7 +36,7 @@ export function QuickActions() {
         <PickPetButton className={buttonClass("night", "md")}>
           <ClipboardPlus className="size-4" strokeWidth={1.75} aria-hidden /> Registrar evento
         </PickPetButton>
-        <Link href="/panel/agenda?nuevo=1" className={buttonClass("secondary", "md")}>
+        <Link href="/panel/agenda?nuevo=1" className={buttonClass("schedule", "md")}>
           <CalendarPlus className="size-4" strokeWidth={1.75} aria-hidden /> Nuevo turno
         </Link>
         <Link href="/panel/mascotas?nuevo=1" className={buttonClass("secondary", "md")}>

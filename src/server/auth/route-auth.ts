@@ -1,5 +1,5 @@
 import { db } from "@/server/db";
-import { OWNER_COOKIE, STAFF_COOKIE, readSession } from "./session";
+import { STAFF_COOKIE, readSession } from "./session";
 
 /** Staff autenticado para Route Handlers: devuelve null (no redirige) si no hay sesión válida. */
 export async function getRouteStaff() {
@@ -10,12 +10,4 @@ export async function getRouteStaff() {
     select: { id: true, name: true, role: true, clinicId: true },
   });
   return user ? { user, clinicId: user.clinicId } : null;
-}
-
-/** Dueño autenticado para Route Handlers (null si no hay sesión). */
-export async function getRouteOwner() {
-  const session = await readSession(OWNER_COOKIE);
-  if (!session || session.typ !== "owner") return null;
-  const owner = await db.owner.findFirst({ where: { id: session.sub, clinicId: session.clinicId }, select: { id: true, clinicId: true } });
-  return owner ?? null;
 }

@@ -20,8 +20,6 @@ export const requireStaff = cache(async () => {
   return { user: rest, clinic, clinicId: clinic.id };
 });
 
-export type StaffContext = Awaited<ReturnType<typeof requireStaff>>;
-
 /** Para Server Actions: lanza si el rol no alcanza (chequeo siempre en servidor). */
 export async function requirePermission(permission: Permission) {
   const ctx = await requireStaff();

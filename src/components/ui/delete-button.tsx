@@ -26,7 +26,7 @@ export function DeleteButton({
   const [pending, startTransition] = React.useTransition();
   return (
     <>
-      <Button variant="ghost" size="sm" className="text-danger-ink hover:bg-danger-soft hover:text-danger-ink" onClick={() => setOpen(true)}>
+      <Button variant="dangerSoft" size="sm" onClick={() => setOpen(true)}>
         <Trash2 className="size-3.5" aria-hidden /> Eliminar
       </Button>
       <ConfirmDialog

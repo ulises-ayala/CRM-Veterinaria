@@ -5,10 +5,6 @@ import type { PrismaClient } from "@prisma/client";
  * y que la mascota (y el dueño) pertenezcan a la clínica del slug. Nunca se lee una mascota por id a secas.
  */
 
-export async function getPortalOwner(db: PrismaClient, clinicId: string, ownerId: string) {
-  return db.owner.findFirst({ where: { id: ownerId, clinicId } });
-}
-
 export async function listOwnerPets(db: PrismaClient, clinicId: string, ownerId: string) {
   return db.pet.findMany({
     where: { clinicId, owners: { some: { ownerId, owner: { clinicId } } } },

@@ -156,7 +156,7 @@ export function IndicatorsView({ ind }: { ind: Indicators }) {
                       <AlertTriangle className="size-3" aria-hidden strokeWidth={1.75} /> Hace {r.days === 1 ? "1 día" : `${n(r.days)} días`}
                     </Badge>
                     {r.waHref && (
-                      <a href={r.waHref} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm", "max-sm:h-10")} aria-label={`Avisar a ${r.ownerName ?? "el dueño"} por WhatsApp`}>
+                      <a href={r.waHref} target="_blank" rel="noopener noreferrer" className={buttonClass("whatsapp", "sm", "max-sm:h-10")} aria-label={`Avisar a ${r.ownerName ?? "el dueño"} por WhatsApp`}>
                         <MessageCircle className="size-3.5" aria-hidden strokeWidth={1.75} /> Avisar
                       </a>
                     )}

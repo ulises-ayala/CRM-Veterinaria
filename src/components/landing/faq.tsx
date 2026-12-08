@@ -12,7 +12,7 @@ const FAQ = [
   { q: "¿Tiene internación?", a: "Sí, con guardería incluida: mapa de jaulas, evolución con signos vitales, plan de dosis con las atrasadas marcadas y cargos que van a la cuenta del cliente. Al dar el alta, la epicrisis se imprime o se manda por email." },
   { q: "¿Puedo exportar reportes a Excel?", a: "Sí. Los reportes (visitas, clientes sin actividad, deuda de clientes, ventas por rubro y vencidos) se exportan a CSV, que se abre directo en Excel, o se imprimen. También hay un análisis tipo tabla dinámica." },
   { q: "¿Cuántos usuarios y roles hay?", a: "Cada clínica suma a su equipo con tres roles: administración, veterinario y recepción. Cada uno ve lo que necesita; por ejemplo, las estadísticas son de administración y veterinarios." },
-  { q: "¿Cuánto cuesta?", a: "Hay tres planes mensuales según el tamaño de tu equipo, desde USD 29 por mes. Todos arrancan con 30 días gratis y sin tarjeta." },
+  { q: "¿Cuánto cuesta?", a: "Hay tres planes mensuales según el tamaño de tu equipo, desde USD 25 por mes, que se abonan en pesos al dólar oficial del día. Todos arrancan con 14 días gratis y sin tarjeta." },
   { q: "¿Tiene permanencia mínima?", a: "No. Se paga mes a mes y cancelás cuando quieras. Si pagás el año completo, te regalamos 2 meses." },
   { q: "¿Cómo empiezo?", a: "Probando la demo: tiene una clínica de ejemplo con dueños, mascotas, turnos, internados, ventas y caja cargados para que la recorras sin compromiso." },
 ];
@@ -30,16 +30,35 @@ export function Faq() {
             </div>
           </div>
           <FadeIn delay={0.1}>
-            <div className="space-y-2">
+            {/* En el celular: un solo desplegable con todas las preguntas y sus respuestas a la vista */}
+            <details className="faq-item group glass rounded-[24px] transition-colors duration-300 open:bg-white/85 sm:hidden">
+              <summary className="flex cursor-pointer items-center justify-between gap-4 rounded-[24px] py-4 pl-6 pr-4 text-[17px] font-semibold tracking-[-0.01em]">
+                Ver las {FAQ.length} preguntas
+                <span className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink transition-[transform,background-color,color] duration-300 ease-[var(--ease-out)] group-open:rotate-45 group-open:bg-night group-open:text-night-fg">
+                  <Plus className="size-4" strokeWidth={1.75} aria-hidden />
+                </span>
+              </summary>
+              <dl className="divide-y divide-line px-6 pb-3">
+                {FAQ.map((f) => (
+                  <div key={f.q} className="py-4">
+                    <dt className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink">{f.q}</dt>
+                    <dd className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{f.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+
+            {/* Desde sm: una pregunta por desplegable */}
+            <div className="hidden space-y-2 sm:block">
               {FAQ.map((f) => (
                 <details key={f.q} className="faq-item group glass rounded-[24px] transition-colors duration-300 open:bg-white/85">
-                  <summary className="flex cursor-pointer items-center justify-between gap-6 rounded-[24px] py-4 pl-6 pr-4 text-[17px] font-semibold tracking-[-0.01em] sm:text-[19px]">
+                  <summary className="flex cursor-pointer items-center justify-between gap-6 rounded-[24px] py-4 pl-6 pr-4 text-[19px] font-semibold tracking-[-0.01em]">
                     {f.q}
                     <span className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink transition-[transform,background-color,color] duration-300 ease-[var(--ease-out)] group-open:rotate-45 group-open:bg-night group-open:text-night-fg">
                       <Plus className="size-4" strokeWidth={1.75} aria-hidden />
                     </span>
                   </summary>
-                  <p className="max-w-xl pb-6 pl-6 pr-16 text-[15px] leading-relaxed text-ink-2 sm:text-[16px]">{f.a}</p>
+                  <p className="max-w-xl pb-6 pl-6 pr-16 text-[16px] leading-relaxed text-ink-2">{f.a}</p>
                 </details>
               ))}
             </div>

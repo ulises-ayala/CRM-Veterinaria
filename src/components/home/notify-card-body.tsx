@@ -59,9 +59,9 @@ function WhatsAppButton({ item }: { item: NotifyItem }) {
           toast.success(`Aviso registrado a ${item.ownerName ?? "el dueño"}`, { description: `${item.title} de ${item.petName}` });
         })
       }
-      className={cn(buttonClass("secondary", "icon", cls), pending && "opacity-60")}
+      className={cn(buttonClass("whatsapp", "icon", cls), pending && "opacity-60")}
     >
-      <MessageCircle className="size-[18px] text-[var(--wa)]" strokeWidth={1.75} aria-hidden />
+      <MessageCircle className="size-[18px]" strokeWidth={1.75} aria-hidden />
     </a>
   );
 }

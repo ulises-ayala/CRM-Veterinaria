@@ -63,13 +63,13 @@ export default async function DebtorsPage() {
                     <p className="display-num order-last basis-full text-[26px] sm:order-none sm:basis-auto sm:text-right" aria-label={`Debe ${formatARS(r.balanceCents)}`}><Figure value={formatARS(r.balanceCents)} /></p>
                     <div className="flex items-center gap-1.5">
                       {wa ? (
-                        <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm", "max-sm:h-10")}>
-                          <MessageCircle className="size-3.5 text-[var(--wa)]" aria-hidden strokeWidth={1.75} /> Avisar
+                        <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("whatsapp", "sm", "max-sm:h-10")}>
+                          <MessageCircle className="size-3.5" aria-hidden strokeWidth={1.75} /> Avisar
                         </a>
                       ) : (
                         <span className={buttonClass("secondary", "sm", "pointer-events-none opacity-50 max-sm:h-10")} title="No tiene teléfono cargado"><MessageCircle className="size-3.5" aria-hidden strokeWidth={1.75} /> Avisar</span>
                       )}
-                      <PayAccountButton kind="owner" targetId={r.ownerId} balanceCents={r.balanceCents} name={r.name} size="sm" variant="soft" label="Cobrar" />
+                      <PayAccountButton kind="owner" targetId={r.ownerId} balanceCents={r.balanceCents} name={r.name} size="sm" variant="money" label="Cobrar" />
                     </div>
                   </li>
                 );

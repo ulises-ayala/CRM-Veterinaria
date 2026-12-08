@@ -29,9 +29,6 @@ export const ILLUSTRATIONS = {
   welcome: "/images/illustrations/welcome.svg",
 } as const;
 
-export type SceneKey = keyof typeof SCENES;
-export type IllustrationKey = keyof typeof ILLUSTRATIONS;
-
 /** Foto demo de una mascota por nombre (mismo slug que usa el seed). */
 export function petPhotoPath(name: string): string {
   return `/images/pets/${name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()}.webp`;

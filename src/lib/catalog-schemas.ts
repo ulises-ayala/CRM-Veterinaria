@@ -11,7 +11,6 @@ import {
 } from "./constants";
 import { parseAmountToCents } from "./money";
 import { parseQty } from "./sales-math";
-import { dateInput } from "./schemas";
 
 const text = (max: number) =>
   z
@@ -91,7 +90,6 @@ export const productSchema = z.object({
   paymentCategory: z.enum(PAYMENT_CATEGORIES, { message: "Elegí la categoría de cobro" }),
   active: bool,
 });
-export type ProductFormValues = z.infer<typeof productSchema>;
 
 export const supplierSchema = z.object({
   name: z.string().trim().min(1, "Ingresá el nombre").max(100),
@@ -154,7 +152,6 @@ export const saleCartSchema = z.object({
     .default([]),
   note: z.string().trim().max(300).nullable().optional(),
 });
-export type SaleCart = z.infer<typeof saleCartSchema>;
 
 export const orderLinesSchema = z.object({
   eventId: id,
@@ -184,5 +181,3 @@ export const purchaseSchema = z.object({
 });
 
 export const voidSchema = z.object({ reason: z.string().trim().max(300).optional() });
-
-export const parseInvoiceDate = dateInput;

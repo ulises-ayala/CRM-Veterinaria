@@ -55,7 +55,7 @@ export default async function DailyCashPage() {
         description="Lo que entró y salió hoy por medio de pago, y el arqueo del efectivo para cerrar el turno."
         actions={
           <>
-            <NewPaymentButton today={todayInput} label="Registrar cobro" variant="secondary" />
+            <NewPaymentButton today={todayInput} label="Registrar cobro" variant="money" />
             <NewExpenseButton categories={admin ? [...MANUAL_EXPENSE_CATEGORIES] : [...FRONTDESK_EXPENSE_CATEGORIES]} today={todayInput} todayOnly={!admin} variant="secondary" />
           </>
         }

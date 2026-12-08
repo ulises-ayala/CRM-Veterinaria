@@ -4,23 +4,13 @@ import { z } from "zod";
 import { db } from "@/server/db";
 import { requirePermission, requireStaff } from "@/server/auth/staff";
 import { eventSchema, petSchema } from "@/lib/schemas";
-import { addPetOwner, createPet, deletePet, removePetOwner, setPrimaryOwner, updatePet } from "@/server/services/pets";
+import { addPetOwner, deletePet, removePetOwner, setPrimaryOwner, updatePet } from "@/server/services/pets";
 import { createEvent, updateEventDetails } from "@/server/services/events";
 import { deleteAttachment } from "@/server/services/attachments";
 import { transferPet } from "@/server/services/transfers";
 import { newOwnerSchema } from "@/lib/onboarding-schemas";
 import { formatDate } from "@/lib/dates";
 import { formObject, run } from "./util";
-
-export async function createPetAction(fd: FormData) {
-  return run(async () => {
-    const { clinicId } = await requireStaff();
-    const ownerId = z.string().min(1, "Elegí el dueño o la dueña").parse(fd.get("ownerId"));
-    const input = petSchema.parse(formObject(fd));
-    const pet = await createPet(db, clinicId, ownerId, input);
-    return { id: pet.id, name: pet.name };
-  });
-}
 
 export async function updatePetAction(id: string, fd: FormData) {
   return run(async () => {

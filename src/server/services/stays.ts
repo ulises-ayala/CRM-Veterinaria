@@ -279,13 +279,6 @@ export async function addStayEntry(db: PrismaClient, input: EntryInput) {
   });
 }
 
-export async function deleteStayEntry(db: PrismaClient, clinicId: string, entryId: string) {
-  const e = await db.stayEntry.findFirst({ where: { id: entryId, stay: { clinicId } }, include: { stay: { select: { status: true } } } });
-  if (!e) throw new DomainError("La anotación no existe.");
-  if (e.stay.status !== "ACTIVE") throw new DomainError("La estadía ya está cerrada.");
-  await db.stayEntry.delete({ where: { id: entryId } });
-}
-
 // ───────────────────────── Indicaciones y dosis ─────────────────────────
 
 export interface OrderInput {

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { petPhotoPath } from "@/lib/assets";
 import { cn } from "@/lib/format";
+import { CarouselDots, RAIL, SLIDE, useSnapCarousel } from "./bits/carousel";
 import { type MotionPreference, travel, useElapsed, useMotionPreference, usePlayback } from "./bits/motion-preference";
 import { Container, Sheet, SheetHeader } from "./sheet";
 
@@ -213,6 +214,17 @@ export function HowItWorks() {
     setRunKey((k) => k + 1);
   }, []);
 
+  // Hasta lg los pasos son un carrusel: sigue al paso activo y, si el usuario desliza, ese paso pasa a ser el activo
+  const { ref: railRef, scrollTo } = useSnapCarousel<HTMLOListElement>({
+    slides: ":scope > li",
+    onSettle: (i) => {
+      if (i !== index) jump(i);
+    },
+  });
+  useEffect(() => {
+    scrollTo(index);
+  }, [index, scrollTo]);
+
   // 0..3: cuánto del hilo está lleno (en pasos)
   const fill = Math.min(LAST, index + (leaving ? 1 : 0));
   const wrapping = index === 0 && !leaving;
@@ -226,16 +238,9 @@ export function HowItWorks() {
         </SheetHeader>
 
         <div ref={ref} {...bind} className="mt-14 sm:mt-20">
-          <ol className="relative grid grid-cols-1 gap-4 lg:grid-cols-4 lg:gap-3">
-            {/* Hilo que se llena: horizontal en desktop, vertical en mobile */}
-            <span aria-hidden className="absolute bottom-5 left-[19px] top-5 w-0.5 rounded-full bg-line-strong lg:bottom-auto lg:left-5 lg:right-[calc(25%-38px)] lg:h-0.5 lg:w-auto" />
-            <motion.span
-              aria-hidden
-              className="absolute bottom-5 left-[19px] top-5 w-0.5 origin-top rounded-full bg-night lg:hidden"
-              initial={false}
-              animate={{ scaleY: fill / LAST }}
-              transition={fillTransition}
-            />
+          <ol ref={railRef} className={cn(RAIL, "lg:grid-cols-4")}>
+            {/* Hilo que se llena (desktop); en el carrusel lo reemplazan los puntos */}
+            <span aria-hidden className="absolute left-5 right-[calc(25%-38px)] top-5 hidden h-0.5 rounded-full bg-line-strong lg:block" />
             <motion.span
               aria-hidden
               className="absolute left-5 right-[calc(25%-38px)] top-5 hidden h-0.5 origin-left rounded-full bg-night lg:block"
@@ -249,7 +254,7 @@ export function HowItWorks() {
               return (
                 <motion.li
                   key={`${title}-${pref}`}
-                  className="relative flex flex-col pl-12 lg:pl-0 lg:pt-16"
+                  className={cn(SLIDE, "relative flex flex-col lg:pt-16")}
                   initial={pref === "reduced" ? false : { opacity: 0, y: travel(pref, 12) }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "0px 0px -8% 0px" }}
@@ -261,7 +266,7 @@ export function HowItWorks() {
                     aria-hidden
                     onClick={() => jump(i)}
                     className={cn(
-                      "absolute left-0 top-0 grid size-10 place-items-center rounded-full font-display text-[15px] font-semibold transition-[background-color,color,box-shadow] duration-300 active:scale-95",
+                      "absolute left-0 top-0 hidden size-10 place-items-center rounded-full font-display text-[15px] font-semibold transition-[background-color,color,box-shadow] duration-300 active:scale-95 lg:grid",
                       isActive ? "bg-night text-night-fg shadow-[0_0_0_5px_color-mix(in_oklch,var(--night)_12%,transparent)]" : done ? "pill-white text-ink" : "pill-white text-ink-3",
                     )}
                   >
@@ -280,6 +285,7 @@ export function HowItWorks() {
                       <Chip active={isActive && started} runKey={runKey} pref={pref} upcoming={wide && started && i > index} />
                     </div>
                     <div className="px-3 pb-3 pt-4">
+                      <p aria-hidden className="mb-1 text-[12.5px] font-semibold text-ink-3 lg:hidden">Paso {i + 1} de {STEPS.length}</p>
                       <h3 className="text-[20px] font-medium leading-tight tracking-[-0.025em]">
                         <button
                           type="button"
@@ -297,6 +303,12 @@ export function HowItWorks() {
               );
             })}
           </ol>
+          <CarouselDots
+            className="mt-4 lg:hidden"
+            labels={STEPS.map((s, i) => `Ver paso ${i + 1}: ${s.title}`)}
+            active={index}
+            onSelect={jump}
+          />
         </div>
       </Container>
     </Sheet>

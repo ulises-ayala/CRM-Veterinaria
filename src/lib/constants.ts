@@ -57,12 +57,6 @@ export const EVENT_CATEGORY_LABEL: Record<EventCategory, string> = {
 
 export const REMINDER_STATUSES = ["PENDING", "NOTIFIED", "DONE", "CANCELLED"] as const;
 export type ReminderStatus = (typeof REMINDER_STATUSES)[number];
-export const REMINDER_STATUS_LABEL: Record<ReminderStatus, string> = {
-  PENDING: "Pendiente",
-  NOTIFIED: "Avisado",
-  DONE: "Cumplido",
-  CANCELLED: "Cancelado",
-};
 
 export const APPOINTMENT_STATUSES = ["SCHEDULED", "CONFIRMED", "DONE", "NO_SHOW", "CANCELLED"] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
@@ -75,10 +69,8 @@ export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
 };
 
 export const NOTIFICATION_CHANNELS = ["EMAIL", "WHATSAPP", "IN_APP"] as const;
-export type NotificationChannelName = (typeof NOTIFICATION_CHANNELS)[number];
 
 export const DEFAULT_TIMEZONE = "America/Argentina/Buenos_Aires";
-export const DEFAULT_LEAD_DAYS = 7;
 
 export const PAYMENT_CATEGORIES = [
   "CONSULTATION",
@@ -145,11 +137,8 @@ export type ProductKind = (typeof PRODUCT_KINDS)[number];
 export const PRODUCT_KIND_LABEL: Record<ProductKind, string> = { PRODUCT: "Producto", SERVICE: "Servicio" };
 
 export const PRICE_MODES = ["FIXED", "OPEN"] as const;
-export type PriceMode = (typeof PRICE_MODES)[number];
 export const DESCRIPTION_MODES = ["FIXED", "OPEN"] as const;
-export type DescriptionMode = (typeof DESCRIPTION_MODES)[number];
 export const UNIT_MODES = ["UNIT", "FRACTIONAL"] as const;
-export type UnitMode = (typeof UNIT_MODES)[number];
 export const UNIT_LABELS = ["u", "kg", "g", "l", "ml", "m"] as const;
 
 export const SALE_STATUSES = ["OPEN", "COMPLETED", "VOIDED", "CANCELLED"] as const;
@@ -252,11 +241,9 @@ export const ACTIVE_TICKET_STATUSES = ["WAITING", "CALLED", "IN_PROGRESS", "READ
 
 export const TICKET_PRIORITIES = ["NORMAL", "URGENT"] as const;
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
-export const TICKET_PRIORITY_LABEL: Record<TicketPriority, string> = { NORMAL: "Normal", URGENT: "Urgente" };
 
 /** Anticipación del aviso automático de turnos (horas). */
 export const NOTICE_LEAD_OPTIONS = [2, 4, 12, 24, 48, 72] as const;
-export const DEFAULT_NOTICE_LEAD_HOURS = 24;
 
 // ───────────────────────── Internación y guardería (Fase 14) ─────────────────────────
 

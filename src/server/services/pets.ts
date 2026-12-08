@@ -52,14 +52,6 @@ export async function getPetDetail(db: PrismaClient, clinicId: string, id: strin
   });
 }
 
-export async function createPet(db: PrismaClient, clinicId: string, ownerId: string, input: PetInput) {
-  const owner = await db.owner.findFirst({ where: { id: ownerId, clinicId } });
-  if (!owner) throw new DomainError("El dueño no existe.");
-  return db.pet.create({
-    data: { ...input, clinicId, owners: { create: { ownerId: owner.id, isPrimary: true } } },
-  });
-}
-
 export async function updatePet(db: PrismaClient, clinicId: string, id: string, input: PetInput) {
   const pet = await db.pet.findFirst({ where: { id, clinicId } });
   if (!pet) throw new DomainError("La mascota no existe.");

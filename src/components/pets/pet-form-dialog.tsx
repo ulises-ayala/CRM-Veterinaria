@@ -137,19 +137,6 @@ export function PetFormDialog({
   );
 }
 
-export function EditPetButton({ pet }: { pet: PetFormValues }) {
-  return (
-    <PetFormDialog
-      pet={pet}
-      trigger={
-        <Button variant="secondary" size="sm">
-          <Pencil className="size-3.5" aria-hidden strokeWidth={1.75} /> Editar
-        </Button>
-      }
-    />
-  );
-}
-
 /** Menú ⋯ de la ficha: Editar / Eliminar (con confirmación). */
 export function PetActionsMenu({
   pet,

@@ -13,7 +13,7 @@ export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative pb-14 pt-28 sm:pb-20 sm:pt-40">
       <Container>
-        <Eyebrow className="rise">Gestión para veterinarias<span className="hidden sm:inline">, con portal para los dueños</span></Eyebrow>
+        <Eyebrow className="rise"><span>Gestión para veterinarias<span className="hidden sm:inline">, con portal para los dueños</span></span></Eyebrow>
         <h1
           id="hero-title"
           className="rise mt-7 text-[44px] leading-[0.98] tracking-[-0.05em] text-ink sm:text-[76px] lg:text-[96px]"
@@ -46,15 +46,16 @@ export function Hero() {
           </div>
         </div>
 
-        {/* El producto y un paciente: captura real del panel en un marco de vidrio + foto con la actividad en vivo encima */}
-        <div className="rise mt-12 grid grid-cols-1 gap-3 sm:mt-16 lg:grid-cols-12" style={{ "--i": 4 } as React.CSSProperties}>
+        {/* El producto y un paciente: captura real del panel en un marco de vidrio + foto con la actividad en vivo encima.
+            En el celular no se muestra: apilado era una pared de imágenes que no sumaba. Sin `priority`: las imágenes son lazy,
+            así el celular (donde están ocultas) no las descarga y en desktop, al estar cerca del pliegue, cargan igual enseguida. */}
+        <div className="rise mt-16 hidden grid-cols-1 gap-3 sm:grid lg:grid-cols-12" style={{ "--i": 4 } as React.CSSProperties}>
           <div className="glass relative order-1 overflow-hidden rounded-[28px] p-1.5 sm:rounded-[32px] sm:p-2 lg:order-2 lg:col-span-4">
             <div className="relative h-[420px] overflow-hidden rounded-[22px] bg-sunken sm:h-[480px] lg:h-full lg:min-h-[480px] lg:rounded-[24px]">
               <Image
                 src={SCENES.heroClinica}
                 alt="Un border collie descansando en el piso de una clínica mientras alguien lo acaricia"
                 fill
-                priority
                 sizes="(min-width:1024px) 400px, 92vw"
                 className="object-cover object-[58%_40%]"
               />
@@ -71,7 +72,6 @@ export function Hero() {
             shots={[{ src: "/images/screens/panel-inicio.webp", alt: "Pantalla de inicio del panel de Huella: el próximo turno, la agenda de hoy y a quién hay que avisar" }]}
             path="huella.app/panel"
             sizes="(min-width:1280px) 780px, (min-width:1024px) 62vw, 92vw"
-            priority
           />
         </div>
 

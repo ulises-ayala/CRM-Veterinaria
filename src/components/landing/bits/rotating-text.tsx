@@ -24,10 +24,8 @@ import {
   type Target,
   type TargetAndTransition
 } from 'motion/react';
+import { cn } from "@/lib/format";
 
-function cn(...classes: (string | undefined | null | boolean)[]): string {
-  return classes.filter(Boolean).join(' ');
-}
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 

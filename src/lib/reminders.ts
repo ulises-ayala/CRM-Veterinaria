@@ -15,7 +15,3 @@ export const URGENCY_LABEL: Record<Urgency, string> = {
   SOON: "Esta semana",
   FUTURE: "Próximo",
 };
-
-export function isOpenReminder(status: string) {
-  return status === "PENDING" || status === "NOTIFIED";
-}

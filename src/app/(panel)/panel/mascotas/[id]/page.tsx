@@ -208,7 +208,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
             </>
           )}
           <NewPaymentButton
-            variant="secondary"
+            variant="money"
             label="Registrar cobro"
             today={todayInput}
             defaults={{
@@ -217,11 +217,11 @@ export default async function PetPage({ params, searchParams }: { params: Promis
             }}
           />
           {waGeneral && (
-            <a href={waGeneral} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-              <MessageCircle className="size-4 text-[var(--wa)]" strokeWidth={1.75} aria-hidden /> Avisar por WhatsApp
+            <a href={waGeneral} target="_blank" rel="noopener noreferrer" className={buttonClass("whatsapp", "md")}>
+              <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden /> Avisar por WhatsApp
             </a>
           )}
-          {primary && <PortalAccessButton ownerId={primary.id} ownerFirstName={primary.firstName} phone={primary.phone} clinicName={clinic.name} />}
+          {primary && <PortalAccessButton ownerId={primary.id} ownerFirstName={primary.firstName} phone={primary.phone} clinicName={clinic.name} variant="soft" />}
           <PetDocumentsMenu petId={pet.id} />
           <PetActionsMenu
             pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, adopted: pet.adopted, adoptedAt: pet.adoptedAt ? toDateInput(pet.adoptedAt) : null, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}

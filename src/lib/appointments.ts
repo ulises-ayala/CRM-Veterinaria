@@ -2,7 +2,13 @@ import { z } from "zod";
 import { APPOINTMENT_STATUSES } from "./constants";
 import { localToInstant } from "./dates";
 
-export const DURATION_OPTIONS = [15, 20, 30, 45, 60, 90, 120] as const;
+/** Duración legible: "45 min", "1 h", "1 h 30 min". */
+export function durationLabel(min: number) {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
 
 /** Tono semántico por estado de turno (Badge + bloques de la agenda). */
 export const APPT_TONE = { SCHEDULED: "neutral", CONFIRMED: "ok", DONE: "info", NO_SHOW: "warn", CANCELLED: "danger" } as const;

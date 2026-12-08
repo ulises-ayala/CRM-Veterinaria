@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EVENT_CATEGORIES, PAYMENT_CATEGORIES, PAYMENT_METHODS, SEXES, SPECIES } from "./constants";
+import { PAYMENT_CATEGORIES, PAYMENT_METHODS, SEXES, SPECIES } from "./constants";
 import { parseAmountToCents } from "./money";
 import { parseDateInput } from "./dates";
 
@@ -129,8 +129,6 @@ export const paymentSchema = z.object({
   ownerId: optionalId,
   petId: optionalId,
 });
-
-export const eventTypeCategory = z.enum(EVENT_CATEGORIES);
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Ingresá un email válido"),

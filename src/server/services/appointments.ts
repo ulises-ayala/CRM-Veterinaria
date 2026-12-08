@@ -139,8 +139,6 @@ const appointmentInclude = {
   serviceType: { select: { id: true, name: true, area: true, color: true } },
 } satisfies Prisma.AppointmentInclude;
 
-export type AppointmentWithRelations = Prisma.AppointmentGetPayload<{ include: typeof appointmentInclude }>;
-
 /** Turnos en [from, to). Orden cronológico. */
 export async function listAppointments(db: PrismaClient, clinicId: string, from: Date, to: Date) {
   return db.appointment.findMany({

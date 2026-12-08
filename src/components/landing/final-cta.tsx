@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, LayoutDashboard, Smartphone } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { FadeIn } from "./bits/fade-in";
-import { CopyButton } from "./copy-button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Container } from "./sheet";
 
 function Credential({ label, value }: { label: string; value: string }) {
@@ -12,7 +12,7 @@ function Credential({ label, value }: { label: string; value: string }) {
         <p className="text-[12px] text-ink-2">{label}</p>
         <p className="truncate font-mono text-[14px] text-ink">{value}</p>
       </div>
-      <CopyButton value={value} label={label} />
+      <CopyButton value={value} what={label} variant="ghost" />
     </div>
   );
 }

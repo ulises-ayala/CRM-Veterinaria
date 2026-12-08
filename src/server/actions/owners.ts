@@ -5,7 +5,7 @@ import { requirePermission, requireStaff } from "@/server/auth/staff";
 import { ownerSchema } from "@/lib/schemas";
 import { z } from "zod";
 import { SEGMENT_COLORS } from "@/lib/constants";
-import { createOwner, createSegment, deleteOwner, deleteSegment, updateOwner } from "@/server/services/owners";
+import { createOwner, createSegment, deleteOwner, updateOwner } from "@/server/services/owners";
 import { fullName } from "@/lib/format";
 import { issueStaffAccessToken } from "@/server/services/portal-tokens";
 import { requestOrigin } from "@/server/request-url";
@@ -48,14 +48,6 @@ export async function createSegmentAction(fd: FormData) {
     const color = z.string().parse(fd.get("color") ?? SEGMENT_COLORS[0]);
     const seg = await createSegment(db, clinicId, name, color);
     return { id: seg.id, name: seg.name, color: seg.color };
-  });
-}
-
-export async function deleteSegmentAction(id: string) {
-  return run(async () => {
-    const { clinicId } = await requirePermission("delete");
-    await deleteSegment(db, clinicId, id);
-    return {};
   });
 }
 

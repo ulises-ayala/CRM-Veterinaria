@@ -1,4 +1,4 @@
-import { BedDouble, Bone, ClipboardList, Eye, FileText, HeartPulse, Pill, Utensils } from "lucide-react";
+import { BedDouble, Bone, Eye, FileText, HeartPulse, Pill, Utensils } from "lucide-react";
 import type { DoseState } from "@/lib/stays";
 import type { StayEntryKind } from "@/lib/constants";
 
@@ -12,7 +12,6 @@ export const ENTRY_ICON: Record<StayEntryKind, typeof HeartPulse> = {
 };
 
 export const KIND_ICON = { HOSPITALIZATION: BedDouble, BOARDING: Bone } as const;
-export const PLAN_ICON = ClipboardList;
 
 /** Estilo de la hora de una dosis: atrasada = rojo, ahora = ámbar, próxima = neutro. Siempre con texto además del color. */
 export const DOSE_STYLE: Record<DoseState, string> = {

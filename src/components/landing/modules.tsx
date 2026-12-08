@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { ArrowRight, BedDouble, ChartColumn, Check, Stethoscope, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowRight, BedDouble, ChartColumn, Check, Plus, Stethoscope, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/format";
 import { travel, useMotionPreference } from "./bits/motion-preference";
@@ -168,94 +168,130 @@ export function Modules() {
     <Sheet tone="stage" id="modulos" labelledBy="modulos-titulo">
       <Container>
         <SheetHeader id="modulos-titulo" eyebrow="Todo Huella, por módulo" title="Más que vacunas:" muted="la clínica entera.">
-          Atención, internación, mostrador, caja y números en un solo sistema, con los mismos datos de punta a punta. Elegí un área y mirá el panel real, con datos de ejemplo.
+          Atención, internación, mostrador, caja y números en un solo sistema, con los mismos datos de punta a punta.
+          <span className="hidden sm:inline"> Elegí un área y mirá el panel real, con datos de ejemplo.</span>
         </SheetHeader>
 
-        {/* Selector: pista hundida con la opción activa en tinta. En mobile se desliza dentro de su caja, sin ensanchar la página */}
-        <div className="-mx-5 mt-10 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:mt-14 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div
-            role="tablist"
-            aria-label="Áreas de Huella"
-            onKeyDown={onKeyDown}
-            className="inline-flex gap-1 rounded-full bg-sunken p-1"
-          >
-            {AREAS.map((a, i) => {
-              const on = i === active;
-              return (
-                <button
-                  key={a.id}
-                  ref={(el) => { tabRefs.current[i] = el; }}
-                  type="button"
-                  role="tab"
-                  id={`modulo-tab-${a.id}`}
-                  aria-selected={on}
-                  aria-controls="modulo-panel"
-                  tabIndex={on ? 0 : -1}
-                  onClick={() => select(i)}
-                  className={cn(
-                    "flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] sm:px-5 sm:text-[15px]",
-                    on ? "bg-night text-night-fg" : "text-ink-2 hover:bg-white/70 hover:text-ink",
-                  )}
-                >
-                  <a.Icon className="size-4" strokeWidth={1.75} aria-hidden />
-                  {a.tab}
-                </button>
-              );
-            })}
-          </div>
+        {/* En el celular: un desplegable por área, solo texto (las capturas del panel no se leen en una pantalla chica) */}
+        <div className="mt-8 space-y-2 sm:hidden">
+          {AREAS.map((a) => (
+            <details key={a.id} className="faq-item group glass rounded-[24px] transition-colors duration-300 open:bg-white/85">
+              <summary className="flex cursor-pointer items-center gap-3 rounded-[24px] p-3 text-[17px] font-semibold tracking-[-0.01em]">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-night text-night-fg" aria-hidden>
+                  <a.Icon className="size-[18px]" strokeWidth={1.75} />
+                </span>
+                <span className="flex-1">{a.tab}</span>
+                <span className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink transition-[transform,background-color,color] duration-300 ease-[var(--ease-out)] group-open:rotate-45 group-open:bg-night group-open:text-night-fg">
+                  <Plus className="size-4" strokeWidth={1.75} aria-hidden />
+                </span>
+              </summary>
+              <div className="px-5 pb-6 pt-2">
+                <h3 className="text-[20px] font-medium leading-tight tracking-[-0.03em] text-ink">{a.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{a.lead}</p>
+                <ul className="mt-4 space-y-3">
+                  {a.bullets.map((b) => (
+                    <li key={b} className="flex gap-3 text-[14.5px] leading-relaxed text-ink">
+                      <span className="pill-white mt-0.5 grid size-6 shrink-0 place-items-center rounded-full" aria-hidden>
+                        <Check className="size-3.5" strokeWidth={2.25} />
+                      </span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          ))}
         </div>
 
-        <div
-          role="tabpanel"
-          id="modulo-panel"
-          tabIndex={0}
-          aria-labelledby={`modulo-tab-${area.id}`}
-          className="mt-8 grid grid-cols-1 gap-8 rounded-card lg:mt-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={area.id}
-              initial={{ opacity: 0, y: travel(pref, 10) }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
-              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
-              className="lg:pt-4"
-            >
-              <h3 className="text-[28px] font-medium leading-[1.06] tracking-[-0.035em] text-ink sm:text-[36px]">{area.title}</h3>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-2 sm:text-[16px]">{area.lead}</p>
-              <ul className="mt-7 space-y-3.5">
-                {area.bullets.map((b) => (
-                  <li key={b} className="flex gap-3 text-[14.5px] leading-relaxed text-ink sm:text-[15px]">
-                    <span className="pill-white mt-0.5 grid size-6 shrink-0 place-items-center rounded-full" aria-hidden>
-                      <Check className="size-3.5" strokeWidth={2.25} />
-                    </span>
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          </AnimatePresence>
+        {/* Desde sm: pestañas por área con el panel real */}
+        <div className="hidden sm:block">
 
-          <div className="min-w-0">
-            <Frame shot={shot} />
-            <div role="group" aria-label={`Pantallas de ${area.tab}`} className="mt-4 flex flex-wrap gap-2">
-              {area.shots.map((s, k) => {
-                const on = s.src === shot.src;
+          {/* Selector: pista hundida con la opción activa en tinta. En mobile se desliza dentro de su caja, sin ensanchar la página */}
+          <div className="mt-14 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              role="tablist"
+              aria-label="Áreas de Huella"
+              onKeyDown={onKeyDown}
+              className="inline-flex gap-1 rounded-full bg-sunken p-1"
+            >
+              {AREAS.map((a, i) => {
+                const on = i === active;
                 return (
                   <button
-                    key={s.src}
+                    key={a.id}
+                    ref={(el) => { tabRefs.current[i] = el; }}
                     type="button"
-                    aria-pressed={on}
-                    onClick={() => setShotIdx((v) => ({ ...v, [area.id]: k }))}
+                    role="tab"
+                    id={`modulo-tab-${a.id}`}
+                    aria-selected={on}
+                    aria-controls="modulo-panel"
+                    tabIndex={on ? 0 : -1}
+                    onClick={() => select(i)}
                     className={cn(
-                      "h-9 rounded-full px-4 text-[13.5px] font-medium transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97]",
-                      on ? "bg-night text-night-fg" : "pill-white text-ink-2 hover:bg-white hover:text-ink",
+                      "flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] sm:px-5 sm:text-[15px]",
+                      on ? "bg-night text-night-fg" : "text-ink-2 hover:bg-white/70 hover:text-ink",
                     )}
                   >
-                    {s.label}
+                    <a.Icon className="size-4" strokeWidth={1.75} aria-hidden />
+                    {a.tab}
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          <div
+            role="tabpanel"
+            id="modulo-panel"
+            tabIndex={0}
+            aria-labelledby={`modulo-tab-${area.id}`}
+            className="mt-8 grid grid-cols-1 gap-8 rounded-card lg:mt-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={area.id}
+                initial={{ opacity: 0, y: travel(pref, 10) }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+                className="lg:pt-4"
+              >
+                <h3 className="text-[28px] font-medium leading-[1.06] tracking-[-0.035em] text-ink sm:text-[36px]">{area.title}</h3>
+                <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-2 sm:text-[16px]">{area.lead}</p>
+                <ul className="mt-7 space-y-3.5">
+                  {area.bullets.map((b) => (
+                    <li key={b} className="flex gap-3 text-[14.5px] leading-relaxed text-ink sm:text-[15px]">
+                      <span className="pill-white mt-0.5 grid size-6 shrink-0 place-items-center rounded-full" aria-hidden>
+                        <Check className="size-3.5" strokeWidth={2.25} />
+                      </span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="min-w-0">
+              <Frame shot={shot} />
+              <div role="group" aria-label={`Pantallas de ${area.tab}`} className="mt-4 flex flex-wrap gap-2">
+                {area.shots.map((s, k) => {
+                  const on = s.src === shot.src;
+                  return (
+                    <button
+                      key={s.src}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setShotIdx((v) => ({ ...v, [area.id]: k }))}
+                      className={cn(
+                        "h-9 rounded-full px-4 text-[13.5px] font-medium transition-[background-color,color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97]",
+                        on ? "bg-night text-night-fg" : "pill-white text-ink-2 hover:bg-white hover:text-ink",
+                      )}
+                    >
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

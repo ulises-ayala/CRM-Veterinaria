@@ -22,6 +22,7 @@ import {
 import { SERVICE_AREAS, SERVICE_AREA_LABEL, SERVICE_COLORS, SERVICE_COLOR_LABEL, type ServiceArea, type ServiceColor } from "@/lib/constants";
 import type { FieldErrors } from "@/lib/schemas";
 import { cn } from "@/lib/format";
+import { durationLabel } from "@/lib/appointments";
 import { formatARS } from "@/lib/money";
 
 export interface ServiceTypeRow {
@@ -43,12 +44,6 @@ export interface ServiceProductOption {
   priceCents: number;
 }
 
-function durationLabel(n: number) {
-  if (n < 60) return `${n} min`;
-  const h = Math.floor(n / 60);
-  const m = n % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
-}
 
 function TypeForm({ type, products, onDone }: { type?: ServiceTypeRow; products: ServiceProductOption[]; onDone: () => void }) {
   const router = useRouter();

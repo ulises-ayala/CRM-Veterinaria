@@ -76,9 +76,9 @@ export function WhatsAppNotice({ appt, size = "sm", className }: { appt: ApptDat
           router.refresh();
         }
       }}
-      className={buttonClass("secondary", size, className)}
+      className={buttonClass("whatsapp", size, className)}
     >
-      <MessageCircle className="size-3.5 text-[var(--wa)]" aria-hidden strokeWidth={1.75} /> Avisar
+      <MessageCircle className="size-3.5" aria-hidden strokeWidth={1.75} /> Avisar
     </a>
   );
 }

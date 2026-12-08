@@ -71,16 +71,6 @@ export function formatDate(date: Date): string {
   return format(new Date(date.getTime()), "dd/MM/yyyy", { locale: es });
 }
 
-/** "12 de marzo de 2027" */
-export function formatDateLong(date: Date): string {
-  return format(date, "d 'de' MMMM 'de' yyyy", { locale: es });
-}
-
-/** "12 mar 2027" */
-export function formatDateShort(date: Date): string {
-  return format(date, "d MMM yyyy", { locale: es }).replace(".", "");
-}
-
 /** "jueves 3 de diciembre" */
 export function formatDayName(date: Date): string {
   return format(date, "EEEE d 'de' MMMM", { locale: es });
