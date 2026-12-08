@@ -16,20 +16,20 @@ import { FadeIn } from "./bits/fade-in";
 const PLANS = [
   {
     name: "Consultorio",
-    price: 25,
+    price: 15,
     for: "Para el veterinario que atiende solo o con una persona en el mostrador.",
     features: ["Hasta 2 usuarios", "Fichas, historia clínica y vacunas", "Recordatorios y avisos por WhatsApp", "Agenda y sala de espera", "Portal para los dueños"],
   },
   {
     name: "Clínica",
-    price: 50,
+    price: 28,
     featured: true,
     for: "Para la clínica con mostrador, internación y petshop.",
     features: ["Hasta 6 usuarios", "Todo lo de Consultorio", "Internación y guardería", "Punto de venta, inventario y compras", "Caja y cuentas corrientes", "Estadísticas y reportes"],
   },
   {
     name: "Centro",
-    price: 80,
+    price: 40,
     for: "Para equipos grandes que quieren arrancar acompañados.",
     features: ["Usuarios ilimitados", "Todo lo de Clínica", "Cargamos tus datos desde Excel", "Capacitación para tu equipo", "Soporte prioritario por WhatsApp"],
   },
