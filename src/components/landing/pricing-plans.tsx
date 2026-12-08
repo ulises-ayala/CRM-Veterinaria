@@ -67,7 +67,7 @@ export function PricingPlans() {
               className={cn(
                 SLIDE,
                 "flex flex-col rounded-[28px] p-2",
-                featured ? "night-scope bg-night text-night-fg shadow-[0_30px_60px_-30px_rgb(15_23_42/0.6)]" : "glass",
+                featured ? "night-scope bg-night text-night-fg shadow-[0_30px_60px_-30px_rgb(15_23_42/0.6)]" : "glass glass-solid",
               )}
             >
               <div className="px-5 pb-2 pt-5 sm:px-6 sm:pt-6">
@@ -131,7 +131,7 @@ export function PricingPlans() {
           );
         })}
       </div>
-      <CarouselDots className="mt-4 lg:hidden" labels={PLANS.map((p) => `Ver plan ${p.name}`)} active={rail.active} onSelect={rail.scrollTo} />
+      <CarouselDots className="dark mt-4 lg:hidden" labels={PLANS.map((p) => `Ver plan ${p.name}`)} active={rail.active} onSelect={rail.scrollTo} />
     </>
   );
 }
@@ -150,7 +150,7 @@ function PeriodSwitch({ value, onChange }: { value: Period; onChange: (p: Period
   }
 
   return (
-    <div className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-12">
+    <div className="dark mt-10 flex flex-col items-center gap-3 sm:mt-12">
       <div role="radiogroup" aria-label="Período de pago" onKeyDown={onKeyDown} className="glass relative grid h-12 grid-cols-2 rounded-full p-1">
         <span
           aria-hidden

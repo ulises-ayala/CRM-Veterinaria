@@ -14,6 +14,10 @@ html:has(.landing) { scroll-behavior: smooth; }
   background-repeat: repeat, no-repeat, no-repeat;
 }
 
+/* Tarjetas de vidrio sobre la sección negra de planes: el vidrio se compone sobre el fondo de la página
+   (como si estuviera sobre el claro), así la tarjeta se ve igual y no se agrisa con el negro de atrás. */
+.glass-solid { background-color: var(--bg); background-image: linear-gradient(var(--surface), var(--surface)); }
+
 /* Acordeón nativo */
 .faq-item summary { list-style: none; }
 .faq-item summary::-webkit-details-marker { display: none; }
