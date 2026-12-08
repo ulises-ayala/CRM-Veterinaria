@@ -60,6 +60,7 @@ export function PricingPlans() {
           const yearPrice = p.price * PAID_MONTHS;
           const href = contactWhatsAppUrl(`¡Hola! Quiero probar Huella con el plan ${p.name} (${yearly ? "anual" : "mensual"}).`);
           const muted = featured ? "text-night-fg-2" : "text-ink-2";
+          const priceMuted = featured ? "text-brand-fg/85" : "text-ink-2";
           return (
             <FadeIn
               key={p.name}
@@ -76,13 +77,15 @@ export function PricingPlans() {
                   {featured && <span className="rounded-full bg-white/12 px-3 py-1 text-[12px] font-medium text-night-fg">El más elegido</span>}
                 </div>
                 <p className={cn("mt-2 min-h-[3em] text-[14.5px] leading-snug", muted)}>{p.for}</p>
-
-                <p key={period} className="rise mt-6 flex items-baseline gap-1.5 motion-reduce:animate-none">
-                  <span className={cn("text-[15px] font-medium", muted)}>USD</span>
+              </div>
+              {/* El precio en su propio panel de la paleta: tinte de marca, y la marca plena en el plan destacado */}
+              <div className={cn("mx-1 mt-4 rounded-[22px] px-5 py-5 sm:px-6", featured ? "bg-brand text-brand-fg" : "bg-brand-100 text-ink")}>
+                <p key={period} className="rise flex items-baseline gap-1.5 motion-reduce:animate-none">
+                  <span className={cn("text-[15px] font-medium", priceMuted)}>USD</span>
                   <span className="display-num text-[56px] leading-none tracking-[-0.05em] tnum">{yearly ? yearPrice : p.price}</span>
-                  <span className={cn("text-[15px]", muted)}>{yearly ? "/ año" : "/ mes"}</span>
+                  <span className={cn("text-[15px]", priceMuted)}>{yearly ? "/ año" : "/ mes"}</span>
                 </p>
-                <p className={cn("mt-3 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]", muted)}>
+                <p className={cn("mt-3 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px]", priceMuted)}>
                   {yearly ? (
                     <>
                       <s className="tnum">USD {p.price * 12}</s>
@@ -96,9 +99,9 @@ export function PricingPlans() {
                     </span>
                   )}
                 </p>
-                <p className={cn("mt-1 text-[13px]", featured ? "text-night-fg-2" : "text-ink-3")}>En pesos, al dólar oficial del día.</p>
+                <p className={cn("mt-1 text-[13px]", priceMuted)}>En pesos, al dólar oficial del día.</p>
               </div>
-              <ul className={cn("mx-1 mt-5 flex-1 space-y-2.5 rounded-[22px] p-5 text-[14.5px]", featured ? "bg-white/[0.06]" : "bg-white/55")}>
+              <ul className={cn("mx-1 mt-2 flex-1 space-y-2.5 rounded-[22px] p-5 text-[14.5px]", featured ? "bg-white/[0.06]" : "bg-white/55")}>
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
                     <span className={cn("mt-px grid size-5 shrink-0 place-items-center rounded-full", featured ? "bg-night-fg text-night" : "bg-night text-night-fg")}>
