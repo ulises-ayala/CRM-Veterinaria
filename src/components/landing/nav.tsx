@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { HuellaWordmark } from "@/components/ui/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/format";
 
 export const NAV_LINKS = [
   { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#modulos", label: "Módulos" },
-  { href: "#para-la-clinica", label: "Para la clínica" },
   { href: "#para-los-duenos", label: "Para los dueños" },
+  { href: "#planes", label: "Planes" },
   { href: "#preguntas", label: "Preguntas" },
 ];
 
@@ -81,6 +82,7 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
+          <ThemeToggle className="glass-strong size-12 max-sm:hidden" />
           <Link href="/login" className={buttonClass("primary", "lg", "h-12 gap-2.5 pl-6 pr-1.5")}>
             Ingresar
             <span className="grid size-9 place-items-center rounded-full bg-night-fg text-night" aria-hidden>
@@ -121,6 +123,10 @@ export function LandingNav() {
               );
             })}
           </ul>
+          <div className="mt-1 flex items-center justify-between border-t border-line px-4 pb-2 pt-3">
+            <span className="text-[15px] text-ink-2">Tema</span>
+            <ThemeToggle />
+          </div>
         </div>
       )}
     </header>

@@ -16,6 +16,7 @@ import { NewPetLauncher } from "@/components/pets/pet-onboarding";
 import { EditOwnerButton } from "@/components/owners/owner-form-dialog";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { CopyButton } from "@/components/ui/copy-button";
+import { PortalAccessButton } from "@/components/owners/portal-access-button";
 import { deleteOwnerAction } from "@/server/actions/owners";
 import { listOwnerNotifications } from "@/server/services/notify";
 import { ownerPaymentsTotal } from "@/server/services/payments";
@@ -96,9 +97,10 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         <div className="flex flex-wrap items-center gap-2.5">
           {wa && (
             <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-              <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" strokeWidth={1.75} aria-hidden /> WhatsApp
+              <MessageCircle className="size-4 text-[var(--wa)]" strokeWidth={1.75} aria-hidden /> WhatsApp
             </a>
           )}
+          <PortalAccessButton ownerId={owner.id} ownerFirstName={owner.firstName} phone={owner.phone} clinicName={clinic.name} />
           <NewPaymentButton
             variant="secondary"
             today={toDateInput(today)}
@@ -226,13 +228,14 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
             )}
           </Section>
 
-          <Section className="glass rise rounded-card p-5 sm:p-6" title="Acceso al portal">
+          <Section className="glass rise rounded-card p-5 sm:p-6" title="Portal del dueño">
             <p className="text-[13px] leading-relaxed text-ink-2">
-              {owner.email ? "Compartile este enlace: entra con su email y ve las vacunas y turnos de sus mascotas." : "Cargá su email para que pueda entrar al portal."}
+              Ve las vacunas, los turnos y el historial de sus mascotas desde el celular. Con <strong className="font-semibold text-ink">Acceso al portal</strong> le mandás su enlace personal por WhatsApp o le mostrás el QR: entra sin email ni contraseña.
             </p>
-            <div className="mt-3.5 flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-control bg-sunken px-3 py-2 font-mono text-xs text-ink-2">/c/{clinic.slug}/portal</code>
-              <CopyButton path={`/c/${clinic.slug}/portal`} />
+            <p className="mt-4 text-[12.5px] text-ink-3">{owner.email ? "También puede pedir el acceso con su email en:" : "Dirección del portal de la clínica:"}</p>
+            <div className="mt-1.5 flex items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-control bg-sunken px-3 py-2 font-mono text-xs text-ink-2">/c/{clinic.slug}</code>
+              <CopyButton path={`/c/${clinic.slug}`} />
             </div>
           </Section>
 

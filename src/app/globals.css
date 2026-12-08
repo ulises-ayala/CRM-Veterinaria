@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Modo oscuro por clase (`.dark` en <html>, o en un subárbol como el footer). Ver DESIGN.md §3.1 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ───────────────────────────────────────────────────────────
    Huella v3 "Cristal clínico" — tokens (ver DESIGN.md §3–§5)
    Degradé acero de fondo, paneles de vidrio claro con canto blanco, tinta como acción
@@ -88,12 +91,117 @@
   /* Una sola sombra, difusa y azulada: solo para lo que flota */
   --elev-pop: 0 1px 2px oklch(0.25 0.03 250 / 0.08), 0 16px 40px -12px oklch(0.25 0.04 250 / 0.3);
 
+  /* Vidrio: brillo superior, fondo de popovers/toasts y velo de diálogos */
+  --shine: oklch(1 0 0 / 0.55);
+  --pop: oklch(0.975 0.003 250 / 0.94);
+  --scrim: oklch(0.25 0.03 250 / 0.34);
+  --skeleton-a: oklch(0.2 0.02 250 / 0.06);
+  --skeleton-b: oklch(1 0 0 / 0.45);
+  /* Verde de WhatsApp para íconos sobre vidrio */
+  --wa: oklch(0.5 0.14 150);
+
   /* Grano neutro muy fino: quita el bandeado del degradé y da textura a la tarjeta de acento */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.33 0 0 0 0 0.38 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
   --grain-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
 }
 
+/* ───────────────────────────────────────────────────────────
+   Modo oscuro "Cristal nocturno": grafito azulado de fondo, vidrio oscuro con canto apenas claro.
+   La tinta se invierte (acciones = píldora clara), la marca sigue siendo el acento.
+   `--color-white` pasa a ser el vidrio elevado: así `bg-white/45` y compañía se adaptan solos.
+   Lo que tiene que seguir siendo blanco de verdad (texto sobre fotos, el iPhone) usa `snow`.
+   ─────────────────────────────────────────────────────────── */
+.dark {
+  color-scheme: dark;
+
+  --tint-base: oklch(0.24 0.008 250);
+  --brand-50: color-mix(in oklch, var(--brand) 10%, var(--tint-base));
+  --brand-100: color-mix(in oklch, var(--brand) 18%, var(--tint-base));
+  --brand-200: color-mix(in oklch, var(--brand) 30%, var(--tint-base));
+  --brand-300: color-mix(in oklch, var(--brand) 55%, var(--tint-base));
+  /* En oscuro los tonos "profundos" de marca se usan como texto: van hacia el claro */
+  --brand-600: color-mix(in oklch, var(--brand) 88%, white);
+  --brand-700: color-mix(in oklch, var(--brand) 68%, white);
+  --brand-800: color-mix(in oklch, var(--brand) 50%, white);
+  --bg-top: color-mix(in oklch, var(--brand) 16%, oklch(0.27 0.025 250));
+  --bg-mid: oklch(0.205 0.012 250);
+  --bg: oklch(0.17 0.008 250);
+
+  --surface: oklch(0.235 0.008 250 / 0.72);
+  --surface-strong: oklch(0.225 0.008 250 / 0.88);
+  --surface-solid: oklch(0.215 0.008 250);
+  --edge: oklch(1 0 0 / 0.09);
+  --field: oklch(0.26 0.008 250 / 0.9);
+  --sunken: oklch(1 0 0 / 0.055);
+  --line: oklch(1 0 0 / 0.08);
+  --line-strong: oklch(1 0 0 / 0.16);
+
+  --ink: oklch(0.96 0.003 250);
+  --ink-2: oklch(0.81 0.01 250);
+  --ink-3: oklch(0.68 0.012 250);
+
+  --night: oklch(0.95 0.004 250);
+  --night-2: oklch(0.86 0.006 250);
+  --night-fg: oklch(0.19 0.006 250);
+  --night-fg-2: oklch(0.42 0.01 250);
+
+  --apricot: oklch(0.86 0.13 92);
+  --apricot-soft: oklch(0.31 0.055 85);
+  --apricot-ink: oklch(0.89 0.1 92);
+
+  --danger: oklch(0.6 0.17 38);
+  --danger-ink: oklch(0.8 0.1 38);
+  --danger-soft: oklch(0.3 0.06 38);
+  --warn: oklch(0.76 0.14 72);
+  --warn-ink: oklch(0.84 0.1 75);
+  --warn-soft: oklch(0.3 0.05 72);
+  --ok: oklch(0.62 0.11 160);
+  --ok-ink: oklch(0.82 0.09 160);
+  --ok-soft: oklch(0.29 0.04 160);
+  --info: oklch(0.64 0.12 270);
+  --info-ink: oklch(0.82 0.08 272);
+  --info-soft: oklch(0.3 0.05 270);
+
+  --sp-dog: oklch(0.4 0.06 70);
+  --sp-dog-ink: oklch(0.88 0.07 70);
+  --sp-cat: oklch(0.4 0.06 30);
+  --sp-cat-ink: oklch(0.88 0.06 30);
+  --sp-bird: oklch(0.4 0.05 190);
+  --sp-bird-ink: oklch(0.88 0.06 190);
+  --sp-rabbit: oklch(0.4 0.05 330);
+  --sp-rabbit-ink: oklch(0.88 0.06 330);
+  --sp-rodent: oklch(0.42 0.06 95);
+  --sp-rodent-ink: oklch(0.9 0.07 95);
+  --sp-reptile: oklch(0.4 0.05 150);
+  --sp-reptile-ink: oklch(0.88 0.06 150);
+
+  --elev-pop: 0 1px 2px oklch(0 0 0 / 0.3), 0 18px 44px -12px oklch(0 0 0 / 0.6);
+  --shine: oklch(1 0 0 / 0.05);
+  --pop: oklch(0.24 0.008 250 / 0.96);
+  --scrim: oklch(0.08 0.01 250 / 0.6);
+  --skeleton-a: oklch(1 0 0 / 0.05);
+  --skeleton-b: oklch(1 0 0 / 0.11);
+  --wa: oklch(0.74 0.16 150);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+
+  --color-white: oklch(0.275 0.008 250);
+}
+
+/* Bloques que son oscuros en los dos modos (pantalla de llamados, foto del login, visor de imágenes):
+   conservan la tinta del modo claro. */
+.keep-night {
+  --night: oklch(0.2 0.006 250);
+  --night-2: oklch(0.28 0.008 250);
+  --night-fg: oklch(0.98 0.003 250);
+  --night-fg-2: oklch(0.76 0.01 250);
+}
+
 @theme inline {
+  /* Blanco real, igual en los dos modos (texto sobre fotos, mockups de teléfono, badges de peligro) */
+  --color-snow: #fff;
+  /* Tinta oscura fija para texto sobre la manteca brillante */
+  --color-apricot-fg: oklch(0.38 0.08 80);
+
   --font-sans: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
 
@@ -172,7 +280,7 @@
 @utility glass {
   background-color: var(--surface);
   border: 1px solid var(--edge);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.55);
+  box-shadow: inset 0 1px 0 var(--shine);
 }
 /* Lo que flota sobre contenido: más opaco y con desenfoque. */
 @utility glass-strong {
@@ -183,7 +291,7 @@
 }
 /* Popovers, menús, diálogos y barras flotantes: casi opaco (se lee bien sobre cualquier cosa) + desenfoque. */
 @utility glass-pop {
-  background-color: oklch(0.975 0.003 250 / 0.94);
+  background-color: var(--pop);
   border: 1px solid var(--edge);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
@@ -209,6 +317,9 @@
 html {
   background: var(--bg);
   color-scheme: light;
+}
+html.dark { color-scheme: dark; }
+html {
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -286,7 +397,7 @@ input, textarea, select {
   to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(100deg, oklch(0.2 0.02 250 / 0.06) 30%, oklch(1 0 0 / 0.45) 50%, oklch(0.2 0.02 250 / 0.06) 70%);
+  background: linear-gradient(100deg, var(--skeleton-a) 30%, var(--skeleton-b) 50%, var(--skeleton-a) 70%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
   border-radius: 0.75rem;
@@ -340,3 +451,6 @@ html { -webkit-tap-highlight-color: color-mix(in oklch, var(--brand) 18%, transp
 @media print {
   html, body { background: #fff !important; }
 }
+
+/* Al cambiar de tema, sin transiciones (evita que cada panel "funda" por separado). */
+.theme-switching, .theme-switching * { transition: none !important; }

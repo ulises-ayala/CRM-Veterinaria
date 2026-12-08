@@ -41,7 +41,7 @@ export default async function OwnerAccountPage({ params }: { params: Promise<{ i
           <>
             <Link href={`/panel/duenos/${acc.owner.id}`} className={buttonClass("ghost", "md")}>Ver ficha</Link>
             <Link href={`/imprimir/cuentas/${acc.owner.id}`} className={buttonClass("secondary", "md")}><Printer className="size-4" aria-hidden strokeWidth={1.75} /> Resumen de cuenta</Link>
-            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}><MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" aria-hidden strokeWidth={1.75} /> Avisar</a>}
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}><MessageCircle className="size-4 text-[var(--wa)]" aria-hidden strokeWidth={1.75} /> Avisar</a>}
             {acc.balanceCents > 0 && <PayAccountButton kind="owner" targetId={acc.owner.id} balanceCents={acc.balanceCents} name={name} />}
           </>
         }

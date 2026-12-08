@@ -143,7 +143,7 @@ function MethodStack({ rows }: { rows: BreakdownRow[] }) {
 function personTint(name: string) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return { background: `oklch(0.92 0.05 ${h})`, color: `oklch(0.38 0.08 ${h})` };
+  return { background: `light-dark(oklch(0.92 0.05 ${h}), oklch(0.34 0.05 ${h}))`, color: `light-dark(oklch(0.38 0.08 ${h}), oklch(0.88 0.06 ${h}))` };
 }
 
 export function FinanceAnalysis({ s }: { s: FinanceSummary }) {

@@ -7,6 +7,7 @@ import { STAFF_COOKIE, readSession } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { LoginForm } from "./login-form";
 import { HuellaWordmark } from "@/components/ui/logo";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { SCENES, petPhotoPath } from "@/lib/assets";
 
@@ -24,15 +25,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const demo = process.env.DEMO_MODE === "true";
 
   return (
-    <div className="grid min-h-dvh gap-3 p-2 sm:p-3 lg:grid-cols-[1.05fr_1fr]">
-      {/* Foto del consultorio en un panel, con la marca y una novedad de vidrio encima */}
-      <aside className="night-scope relative isolate hidden overflow-hidden rounded-[32px] bg-night p-4 text-night-fg lg:flex lg:flex-col lg:justify-between">
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      {/* Mitad izquierda: foto del consultorio a sangre, con la marca y una novedad de vidrio encima */}
+      <aside className="night-scope keep-night relative isolate hidden overflow-hidden bg-night p-6 text-night-fg lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:justify-between xl:p-8">
         <Image src={SCENES.consultorio} alt="" fill priority sizes="55vw" className="-z-20 object-cover" style={{ objectPosition: "50% 30%" }} />
         <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[72%] bg-gradient-to-t from-night/90 via-night/55 to-transparent" />
         <Link href="/" aria-label="Huella, inicio" className="glass-strong flex h-12 w-fit items-center rounded-full pl-1.5 pr-4 text-ink">
           <HuellaWordmark className="gap-2 [&>span:last-child]:text-[19px]" />
         </Link>
-        <div className="p-6 pb-4">
+        <div className="p-4 pb-2 xl:p-6">
           <h2 className="max-w-[34rem] text-[52px] leading-[0.98] tracking-[-0.045em] text-night-fg">
             Cada mascota tiene su historia. <span className="text-night-fg-2">Que no se te pase ninguna vacuna.</span>
           </h2>
@@ -54,12 +55,16 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
       </aside>
 
-      <main className="glass flex flex-col rounded-[28px] px-5 py-5 sm:rounded-[32px] sm:px-10 sm:py-8">
+      {/* Mitad derecha: el formulario sobre el fondo, sin tarjeta */}
+      <main className="flex min-h-dvh flex-col bg-white/45 px-5 py-5 backdrop-blur-xl sm:px-10 sm:py-8 lg:border-l lg:border-white/70">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="pill-white inline-flex h-10 items-center gap-1.5 rounded-full pl-3 pr-4 text-sm font-medium text-ink-2 transition-colors hover:bg-white hover:text-ink">
             <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden /> Volver
           </Link>
-          <div className="lg:hidden"><HuellaWordmark className="[&>span:last-child]:text-[20px]" /></div>
+          <div className="flex items-center gap-3">
+            <div className="lg:hidden"><HuellaWordmark className="[&>span:last-child]:text-[20px]" /></div>
+            <ThemeToggle />
+          </div>
         </div>
         <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
           <h1 className="text-[40px] leading-[1.02] tracking-[-0.04em] sm:text-[44px]">Ingresá al panel</h1>

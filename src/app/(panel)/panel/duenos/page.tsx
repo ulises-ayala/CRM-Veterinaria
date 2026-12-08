@@ -100,7 +100,7 @@ export default async function OwnersPage({ searchParams }: { searchParams: Promi
                     </a>
                   )}
                   {wa && (
-                    <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Escribir por WhatsApp a ${fullName(o)}`} className="pill-white grid size-10 place-items-center rounded-full text-[oklch(0.5_0.14_150)] transition-[background-color,transform] duration-150 hover:bg-white active:scale-95">
+                    <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={`Escribir por WhatsApp a ${fullName(o)}`} className="pill-white grid size-10 place-items-center rounded-full text-[var(--wa)] transition-[background-color,transform] duration-150 hover:bg-white active:scale-95">
                       <MessageCircle className="size-[18px]" strokeWidth={1.75} aria-hidden />
                     </a>
                   )}

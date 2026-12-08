@@ -165,8 +165,8 @@ function Lightbox({
   return (
     <RadixDialog.Root open={open} onOpenChange={(o) => !o && onIndex(null)}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="dialog-overlay fixed inset-0 z-[80] bg-night/90" />
-        <RadixDialog.Content className="dialog-content fixed inset-0 z-[80] flex flex-col focus:outline-none" aria-describedby={undefined}>
+        <RadixDialog.Overlay className="dialog-overlay keep-night fixed inset-0 z-[80] bg-night/90" />
+        <RadixDialog.Content className="dialog-content keep-night fixed inset-0 z-[80] flex flex-col focus:outline-none" aria-describedby={undefined}>
           <RadixDialog.Title className="sr-only">{cur?.fileName ?? "Imagen"}</RadixDialog.Title>
           <div className="flex items-center justify-between gap-3 px-4 py-3 text-night-fg">
             <p className="min-w-0 truncate text-sm font-medium">
@@ -174,16 +174,16 @@ function Lightbox({
             </p>
             <div className="flex items-center gap-1.5">
               {cur && (
-                <a href={url(cur.id)} download={cur.fileName} aria-label="Descargar" className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-white/10">
+                <a href={url(cur.id)} download={cur.fileName} aria-label="Descargar" className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-snow/10">
                   <Download className="size-[18px]" aria-hidden strokeWidth={1.75} />
                 </a>
               )}
               {cur && canDelete && (
-                <button type="button" aria-label="Eliminar imagen" onClick={() => onDelete(cur)} className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-white/10">
+                <button type="button" aria-label="Eliminar imagen" onClick={() => onDelete(cur)} className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-snow/10">
                   <Trash2 className="size-[18px]" aria-hidden strokeWidth={1.75} />
                 </button>
               )}
-              <RadixDialog.Close aria-label="Cerrar" className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-white/10">
+              <RadixDialog.Close aria-label="Cerrar" className="grid size-10 place-items-center rounded-control text-night-fg transition-colors hover:bg-snow/10">
                 <X className="size-5" strokeWidth={1.75} />
               </RadixDialog.Close>
             </div>
@@ -195,10 +195,10 @@ function Lightbox({
             )}
             {images.length > 1 && (
               <>
-                <button type="button" onClick={() => go(-1)} aria-label="Imagen anterior" className="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-night-fg transition-[background-color,transform] hover:bg-white/20 active:scale-95">
+                <button type="button" onClick={() => go(-1)} aria-label="Imagen anterior" className="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-snow/10 text-night-fg transition-[background-color,transform] hover:bg-snow/20 active:scale-95">
                   <ChevronLeft className="size-5" strokeWidth={1.75} />
                 </button>
-                <button type="button" onClick={() => go(1)} aria-label="Imagen siguiente" className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-night-fg transition-[background-color,transform] hover:bg-white/20 active:scale-95">
+                <button type="button" onClick={() => go(1)} aria-label="Imagen siguiente" className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-snow/10 text-night-fg transition-[background-color,transform] hover:bg-snow/20 active:scale-95">
                   <ChevronRight className="size-5" strokeWidth={1.75} />
                 </button>
               </>

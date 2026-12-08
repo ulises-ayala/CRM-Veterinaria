@@ -9,6 +9,8 @@ import { HowItWorks } from "@/components/landing/how-it-works";
 import { Modules } from "@/components/landing/modules";
 import { LandingNav } from "@/components/landing/nav";
 import { Owners } from "@/components/landing/owners";
+import { Pricing } from "@/components/landing/pricing";
+import { WhatsAppFloat } from "@/components/landing/whatsapp-float";
 import { Steps } from "@/components/landing/steps";
 
 export default function Landing() {
@@ -25,10 +27,12 @@ export default function Landing() {
         <ClinicStory />
         <Owners />
         <Steps />
+        <Pricing />
         <Faq />
         <FinalCta demo={demo} />
       </main>
       <Footer />
+      <WhatsAppFloat />
     </div>
     </MotionConfig>
   );

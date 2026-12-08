@@ -7,7 +7,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const OUT = path.resolve("public/images/product");
+const OUT = path.resolve("public/images/screens");
 const DESKTOP = { width: 1360, height: 850 };
 const MOBILE = { width: 390, height: 844 };
 const opts = { locale: "es-AR", timezoneId: "America/Argentina/Buenos_Aires", deviceScaleFactor: 2, reducedMotion: "reduce" };
@@ -112,6 +112,8 @@ try {
   await m.getByRole("link", { name: /Entrar a mis mascotas/ }).click();
   await m.getByRole("button", { name: /Entrar a mis mascotas/ }).click();
   await m.waitForURL(/\/c\/san-roque\/portal\/?$/, { timeout: 60_000 });
+  // Margen de la barra de estado del iPhone (safe area): el landing la dibuja encima de la captura
+  await m.addStyleTag({ content: "body{padding-top:50px!important}" });
   await save(m, "portal-movil");
   await mobile.close();
   }

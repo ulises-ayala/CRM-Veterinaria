@@ -6,7 +6,7 @@ import { db } from "@/server/db";
 import { getClinicBySlug, endOwnerSession, startOwnerSession } from "@/server/auth/owner-session";
 import { consumeLoginToken, requestLoginToken } from "@/server/services/portal-tokens";
 import { getEmailChannel } from "@/server/notifications";
-import { headers } from "next/headers";
+import { requestOrigin } from "@/server/request-url";
 
 export interface MagicLinkState {
   status?: "idle" | "sent" | "error";
@@ -17,13 +17,6 @@ export interface MagicLinkState {
 }
 
 const emailSchema = z.string().trim().toLowerCase().email("Ingresá un email válido");
-
-async function baseUrl() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 export async function requestMagicLinkAction(slug: string, _prev: MagicLinkState, fd: FormData): Promise<MagicLinkState> {
   const clinic = await getClinicBySlug(slug);
@@ -37,7 +30,7 @@ export async function requestMagicLinkAction(slug: string, _prev: MagicLinkState
   const issued = await requestLoginToken(db, clinic.id, parsed.data, new Date(), demo ? { maxPerHour: 10_000 } : {});
   let demoLink: string | undefined;
   if (issued) {
-    const link = `${await baseUrl()}/c/${slug}/portal/acceso?token=${issued.token}`;
+    const link = `${await requestOrigin()}/c/${slug}/portal/acceso?token=${issued.token}`;
     await getEmailChannel().send(issued.owner.email, {
       subject: `Tu acceso al portal de ${clinic.name}`,
       body: `Hola ${issued.owner.firstName}! Entrá a tus mascotas con este enlace (vale 30 minutos y se usa una sola vez): ${link}`,

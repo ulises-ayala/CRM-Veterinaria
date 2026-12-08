@@ -1,12 +1,14 @@
 // Capturas de pantalla para verificación visual.
 // Uso: npm run shots -- /panel /panel/mascotas [--first-pet] [--no-login] [--owner[=slug]]
 // Requiere el dev server corriendo (npm run dev). BASE_URL opcional (default http://localhost:3000).
+// SHOTS_THEME=dark captura en modo oscuro (archivos *.dark.png).
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = path.resolve("screenshots");
+const THEME = process.env.SHOTS_THEME === "dark" ? "dark" : "light";
 const args = process.argv.slice(2);
 const noLogin = args.includes("--no-login");
 const firstPet = args.includes("--first-pet");
@@ -40,6 +42,7 @@ try {
       timezoneId: "America/Argentina/Buenos_Aires",
       deviceScaleFactor: name === "mobile" ? 2 : 1,
       reducedMotion: "reduce",
+      colorScheme: THEME,
     });
     const page = await context.newPage();
     const errors = [];
@@ -87,7 +90,7 @@ try {
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(400);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      const file = path.join(OUT, `${slug(route)}.${name}.png`);
+      const file = path.join(OUT, `${slug(route)}.${name}${THEME === "dark" ? ".dark" : ""}.png`);
       await page.screenshot({ path: file, fullPage: true });
       saved.push(file);
       console.log(`✓ ${name.padEnd(7)} ${route}${overflow > 0 ? `  ⚠ desborde horizontal ${overflow}px` : ""}`);

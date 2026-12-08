@@ -98,7 +98,7 @@ export function usePetPhoto(petId: string, photoUrl: string | null | undefined) 
 function BusyVeil({ busy }: { busy: boolean }) {
   return busy ? (
     <span className="absolute inset-0 z-10 grid place-items-center rounded-[inherit] bg-black/30" role="status" aria-label="Subiendo foto">
-      <span className="size-6 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+      <span className="size-6 animate-spin rounded-full border-2 border-snow/40 border-t-snow" />
     </span>
   ) : null;
 }

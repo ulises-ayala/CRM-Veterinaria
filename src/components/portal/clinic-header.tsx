@@ -1,5 +1,6 @@
 import { LogOut, PawPrint } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 /** Marca de la clínica, protagonista del portal: logo + nombre arriba, en una píldora de vidrio. */
 export function ClinicHeader({
@@ -28,6 +29,7 @@ export function ClinicHeader({
           <p className="text-[12.5px] leading-tight text-ink-2">Portal de mascotas</p>
         </div>
       </div>
+      <ThemeToggle className="size-14" />
       {logout && (
         <form action={logout}>
           <Button type="submit" variant="secondary" aria-label="Salir del portal" className="h-14 gap-1.5 px-4 sm:px-5">

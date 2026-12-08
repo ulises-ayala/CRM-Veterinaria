@@ -49,6 +49,21 @@ Reglas:
 - Contraste mínimo AA en todo texto. Sobre la zona acero (primeros ~200px), solo `ink`/`ink-2`.
 - Sin colores "neón" ni degradés de marca saturados. Los únicos degradés: el fondo acero, la tarjeta de acento (`.glass-accent`) y el degradé del hero del landing.
 
+### 3.1 Modo oscuro ("Cristal nocturno")
+
+- Se activa con la clase `.dark` en `<html>`. Por defecto sigue al sistema; la elección manual queda en `localStorage` (`huella-theme`). El script de `<head>` (`src/components/theme/theme-script.ts`) la aplica antes de pintar. Las hojas de `/imprimir` quedan siempre claras.
+- Selector: `ThemeToggle` (círculo luna/sol) en el nav del landing, el login y el portal. En el panel está en el menú de la cuenta.
+- Los tokens se redefinen en `.dark` dentro de `globals.css`:
+  - Fondo grafito azulado, vidrio oscuro con canto `oklch(1 0 0 / 0.09)`.
+  - La tinta (`night`) se invierte: las acciones son píldoras claras.
+  - Los `-soft` pasan a tintes oscuros y los `-ink` a claros.
+  - `brand-600/700/800` van hacia el claro, porque se usan como texto.
+- `--color-white` pasa a ser el vidrio elevado, así `bg-white/45` y similares se adaptan solos. Para blanco real (texto sobre fotos, mockups, badges de peligro) usar **`snow`**.
+- Texto sobre `bg-apricot` brillante: `text-apricot-fg`, que es fijo.
+- `.keep-night` conserva la tinta oscura en los dos modos: pantalla de llamados, foto del login, visor de imágenes, banners con foto.
+- Un subárbol con `.dark`, como el footer del landing, toma los tokens oscuros aunque la página esté en claro.
+- Para valores puntuales, usar `light-dark(claro, oscuro)`.
+
 ## 4. Tipografía
 
 - **Única familia: *Urbanist Variable*** (`@fontsource-variable/urbanist`), geométrica y limpia.
@@ -69,7 +84,7 @@ Reglas:
   - `.pill-white` — botón/círculo blanco con canto (`field` + `edge`).
 - **Elevación**: sin sombras en reposo. `shadow-pop` (difusa, azulada, corta) solo para lo que flota.
 - **Espaciado**: huecos entre paneles 12–16px; padding de panel 20–24px; dentro de un panel 12–20px.
-- **Layout panel**: **sidebar de vidrio flotante** (248px, separada 12px de los bordes, radio 28px) con logo de la clínica, navegación en píldoras (activa = tinta) y usuario abajo; **topbar transparente** con fecha en dos tonos, buscador píldora blanco y botón **"+ Nuevo"** de tinta. Contenido max ~1240px.
+- **Layout panel**: **sidebar de vidrio anclada al borde** (260px, alto de pantalla, nunca scrollea: los ítems se achican con `clamp` en pantallas bajas) con logo de la clínica y navegación en píldoras (activa = tinta); **topbar** con fecha en dos tonos, buscador píldora, botón **"+ Nuevo"** de tinta y la **cuenta** como ícono de persona (menú con tema, configuración y cerrar sesión). Contenido max ~1240px.
 
 ## 6. Imágenes e ilustración
 
@@ -123,7 +138,7 @@ Mobile-first. Mismo lenguaje (acero + vidrio + tinta) con más foto: **la foto d
 
 ## 12. Landing
 
-Hero sobre el degradé acero con titular enorme y liviano (Urbanist 400–500), CTA de tinta + CTA blanco; capturas del producto en marcos de vidrio; módulos en tiles de vidrio; footer de tinta con la marca gigante en trazo fino.
+Hero sobre el degradé acero con titular enorme y liviano (Urbanist 400–500), CTA de tinta + CTA blanco; capturas del producto en marcos de vidrio; módulos en tiles de vidrio; footer negro a todo el ancho (subárbol `.dark`) con columnas de producto, demo y contacto.
 
 ## 13. Verificación visual (obligatoria)
 

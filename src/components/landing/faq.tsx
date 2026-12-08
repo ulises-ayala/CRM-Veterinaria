@@ -12,6 +12,8 @@ const FAQ = [
   { q: "¿Tiene internación?", a: "Sí, con guardería incluida: mapa de jaulas, evolución con signos vitales, plan de dosis con las atrasadas marcadas y cargos que van a la cuenta del cliente. Al dar el alta, la epicrisis se imprime o se manda por email." },
   { q: "¿Puedo exportar reportes a Excel?", a: "Sí. Los reportes (visitas, clientes sin actividad, deuda de clientes, ventas por rubro y vencidos) se exportan a CSV, que se abre directo en Excel, o se imprimen. También hay un análisis tipo tabla dinámica." },
   { q: "¿Cuántos usuarios y roles hay?", a: "Cada clínica suma a su equipo con tres roles: administración, veterinario y recepción. Cada uno ve lo que necesita; por ejemplo, las estadísticas son de administración y veterinarios." },
+  { q: "¿Cuánto cuesta?", a: "Hay tres planes mensuales según el tamaño de tu equipo, desde USD 29 por mes. Todos arrancan con 30 días gratis y sin tarjeta." },
+  { q: "¿Tiene permanencia mínima?", a: "No. Se paga mes a mes y cancelás cuando quieras. Si pagás el año completo, te regalamos 2 meses." },
   { q: "¿Cómo empiezo?", a: "Probando la demo: tiene una clínica de ejemplo con dueños, mascotas, turnos, internados, ventas y caja cargados para que la recorras sin compromiso." },
 ];
 
@@ -22,7 +24,7 @@ export function Faq() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div>
             <div className="lg:sticky lg:top-28">
-              <SheetHeader id="preguntas-titulo" eyebrow="Preguntas" title="Preguntas," muted="respondidas en criollo.">
+              <SheetHeader id="preguntas-titulo" eyebrow="Ayuda" title="Preguntas frecuentes">
                 Lo que suelen preguntar las veterinarias antes de probar.
               </SheetHeader>
             </div>

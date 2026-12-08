@@ -54,7 +54,7 @@ export function TicketCard({
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="max-w-full truncate text-[17px] font-semibold leading-tight tracking-[-0.01em]">{t.petName}</span>
               {urgent && active && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger px-2 py-0.5 text-[11px] font-semibold text-white">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-danger px-2 py-0.5 text-[11px] font-semibold text-snow">
                   <AlertTriangle className="size-3" strokeWidth={1.75} aria-hidden /> Urgente
                 </span>
               )}

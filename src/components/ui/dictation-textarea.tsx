@@ -160,7 +160,7 @@ export function DictationTextarea({
             title={listening ? "Detener dictado" : "Dictar con la voz"}
             className={cn(
               "absolute right-2 top-2 grid size-10 place-items-center rounded-full transition-[background-color,color,transform] duration-150 active:scale-95",
-              listening ? "bg-danger text-white" : "bg-sunken text-ink-2 hover:bg-line hover:text-ink",
+              listening ? "bg-danger text-snow" : "bg-sunken text-ink-2 hover:bg-line hover:text-ink",
             )}
           >
             {starting ? <Loader2 className="size-[18px] animate-spin" aria-hidden /> : listening ? <Square className="size-3.5 fill-current" aria-hidden /> : <Mic className="size-[18px]" aria-hidden />}

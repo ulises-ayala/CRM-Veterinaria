@@ -68,7 +68,7 @@ export function Hero() {
           </div>
           <ShotFrame
             className="order-2 lg:order-1 lg:col-span-8"
-            shots={[{ src: "/images/product/panel-inicio.webp", alt: "Pantalla de inicio del panel de Huella: el próximo turno, la agenda de hoy y a quién hay que avisar" }]}
+            shots={[{ src: "/images/screens/panel-inicio.webp", alt: "Pantalla de inicio del panel de Huella: el próximo turno, la agenda de hoy y a quién hay que avisar" }]}
             path="huella.app/panel"
             sizes="(min-width:1280px) 780px, (min-width:1024px) 62vw, 92vw"
             priority

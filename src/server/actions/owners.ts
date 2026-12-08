@@ -7,6 +7,9 @@ import { z } from "zod";
 import { SEGMENT_COLORS } from "@/lib/constants";
 import { createOwner, createSegment, deleteOwner, deleteSegment, updateOwner } from "@/server/services/owners";
 import { fullName } from "@/lib/format";
+import { issueStaffAccessToken } from "@/server/services/portal-tokens";
+import { requestOrigin } from "@/server/request-url";
+import { DomainError } from "@/server/services/events";
 import { formObject, run } from "./util";
 
 const segmentIdsOf = (fd: FormData) => fd.getAll("segmentIds").filter((v): v is string => typeof v === "string" && v.length > 0);
@@ -53,5 +56,18 @@ export async function deleteSegmentAction(id: string) {
     const { clinicId } = await requirePermission("delete");
     await deleteSegment(db, clinicId, id);
     return {};
+  });
+}
+
+/**
+ * Enlace personal al portal para un dueño (WhatsApp, copiar o QR en el mostrador). Entra sin email ni contraseña.
+ */
+export async function createPortalLinkAction(ownerId: string) {
+  return run(async () => {
+    const { clinicId, clinic } = await requireStaff();
+    const issued = await issueStaffAccessToken(db, clinicId, z.string().min(1).parse(ownerId));
+    if (!issued) throw new DomainError("No encontramos a ese dueño.");
+    const url = `${await requestOrigin()}/c/${clinic.slug}/portal/acceso?token=${issued.token}`;
+    return { url, expiresAt: issued.expiresAt.toISOString() };
   });
 }

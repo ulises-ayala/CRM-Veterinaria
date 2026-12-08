@@ -5,6 +5,11 @@ import type { PrismaClient } from "@prisma/client";
 export const LOGIN_TOKEN_TTL_MS = 30 * 60 * 1000;
 /** Tope de links pedidos por dueño en la última hora (evita spam de correo). */
 export const MAX_LINKS_PER_HOUR = 5;
+/**
+ * Vigencia del enlace que genera la veterinaria desde el panel (WhatsApp o QR en el mostrador):
+ * más largo que el del email porque el dueño puede abrirlo horas o días después. Igual se usa una sola vez.
+ */
+export const STAFF_LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function hashToken(raw: string): string {
   return createHash("sha256").update(raw).digest("hex");
@@ -36,6 +41,26 @@ export async function requestLoginToken(
     data: { ownerId: owner.id, tokenHash: hashToken(token), expiresAt: new Date(now.getTime() + LOGIN_TOKEN_TTL_MS) },
   });
   return { token, owner: { id: owner.id, firstName: owner.firstName, email: owner.email } };
+}
+
+/**
+ * Enlace de acceso generado por el staff para un dueño de SU clínica. No necesita email: sirve para
+ * mandarlo por WhatsApp o mostrarlo como QR. Generar uno nuevo NO anula los anteriores: si recepción ya
+ * mandó uno por WhatsApp y después muestra el QR, los dos siguen andando (cada uno, una sola vez).
+ * Devuelve null si el dueño no es de la clínica.
+ */
+export async function issueStaffAccessToken(
+  db: PrismaClient,
+  clinicId: string,
+  ownerId: string,
+  now: Date = new Date(),
+): Promise<{ token: string; expiresAt: Date; owner: { id: string; firstName: string; phone: string | null } } | null> {
+  const owner = await db.owner.findFirst({ where: { id: ownerId, clinicId } });
+  if (!owner) return null;
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(now.getTime() + STAFF_LINK_TTL_MS);
+  await db.ownerLoginToken.create({ data: { ownerId: owner.id, tokenHash: hashToken(token), expiresAt } });
+  return { token, expiresAt, owner: { id: owner.id, firstName: owner.firstName, phone: owner.phone } };
 }
 
 /**

@@ -34,7 +34,7 @@ export function CallsScreen({ clinicName, logoUrl, calls, waiting }: { clinicNam
   const [first, ...rest] = calls;
 
   return (
-    <div className="night-scope fixed inset-0 z-[80] flex flex-col overflow-hidden bg-night text-night-fg">
+    <div className="night-scope keep-night fixed inset-0 z-[80] flex flex-col overflow-hidden bg-night text-night-fg">
       <header className="flex items-center justify-between gap-6 px-8 py-6 sm:px-14">
         <div className="flex min-w-0 items-center gap-4">
           {logoUrl ? (

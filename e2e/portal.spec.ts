@@ -84,3 +84,33 @@ test("una clínica que no existe devuelve 404", async ({ page }) => {
   const res = await page.goto("/c/no-existe/portal");
   expect(res?.status()).toBe(404);
 });
+
+test("recepción genera el enlace desde la ficha del dueño y el dueño entra sin email", async ({ page, browser }) => {
+  const owner = await db.owner.findFirstOrThrow({ where: { email: OWNER_EMAIL, clinic: { slug: SLUG } } });
+  await page.goto("/login");
+  await page.fill("#email", "admin@sanroque.vet");
+  await page.fill("#password", "demo1234");
+  await Promise.all([page.waitForURL(/\/panel/), page.click('button[type="submit"]')]);
+
+  await page.goto(`/panel/duenos/${owner.id}`);
+  await page.getByRole("button", { name: "Acceso al portal" }).click();
+  await expect(page.getByRole("img", { name: /Código QR/ })).toBeVisible();
+  const wa = await page.getByRole("link", { name: /Enviar por WhatsApp/ }).getAttribute("href");
+  const text = new URL(wa!).searchParams.get("text") ?? "";
+  const link = text.match(/https?:\/\/\S+/)?.[0];
+  expect(link).toContain(`/c/${SLUG}/portal/acceso?token=`);
+
+  // El dueño, en su propio celular (sin la sesión de la veterinaria)
+  const ownerCtx = await browser.newContext();
+  const ownerPage = await ownerCtx.newPage();
+  await ownerPage.goto(link!);
+  await ownerPage.getByRole("button", { name: /Entrar a mis mascotas/ }).click();
+  await expect(ownerPage.getByRole("heading", { level: 1 })).toContainText(owner.firstName);
+  await ownerCtx.close();
+});
+
+test("la dirección corta de la clínica lleva al portal", async ({ page }) => {
+  await page.goto(`/c/${SLUG}`);
+  await expect(page).toHaveURL(new RegExp(`/c/${SLUG}/portal/?$`));
+  await expect(page.getByText(/Pedile tu enlace a/)).toBeVisible();
+});

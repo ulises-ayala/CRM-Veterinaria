@@ -13,7 +13,7 @@ import { SPECIES_LABEL, type Species } from "@/lib/constants";
 import { ageLabel } from "@/lib/age";
 import { greeting, petStatus } from "@/lib/portal-copy";
 import { todayDate } from "@/lib/dates";
-import { plural } from "@/lib/format";
+import { plural, whatsappLink } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const clinic = await getClinicBySlug((await params).slug);
@@ -29,7 +29,12 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
   if (!ctx) {
     return (
       <main className="py-3 sm:py-6">
-        <LoginCard slug={slug} clinicName={clinic.name} demo={process.env.DEMO_MODE === "true"} />
+        <LoginCard
+          slug={slug}
+          clinicName={clinic.name}
+          demo={process.env.DEMO_MODE === "true"}
+          askLinkHref={whatsappLink(clinic.phone, `¡Hola! Quiero mi enlace para entrar al portal de mascotas de ${clinic.name}. Mi nombre es `)}
+        />
       </main>
     );
   }

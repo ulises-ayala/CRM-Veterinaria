@@ -58,7 +58,7 @@ function RegisterChip({ active, runKey, pref, upcoming }: ChipProps) {
       <span
         className={cn(
           "flex h-9 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-[background-color,transform] duration-150",
-          saved ? "bg-ok text-white" : pressed ? "bg-night-2 text-night-fg" : "bg-night text-night-fg",
+          saved ? "bg-ok text-snow" : pressed ? "bg-night-2 text-night-fg" : "bg-night text-night-fg",
           pressed && pref === "full" && "scale-[0.97]",
         )}
       >
@@ -149,7 +149,7 @@ function PortalChip({ active, runKey, pref, upcoming }: ChipProps) {
         <span
           className={cn(
             "flex h-9 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium transition-[background-color,transform] duration-150",
-            done ? "bg-ok text-white" : pressed ? "bg-night-2 text-night-fg" : "bg-night text-night-fg",
+            done ? "bg-ok text-snow" : pressed ? "bg-night-2 text-night-fg" : "bg-night text-night-fg",
             pressed && pref === "full" && "scale-[0.97]",
           )}
         >

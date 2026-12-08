@@ -33,9 +33,9 @@ const AREAS: Area[] = [
       "Sala de espera por servicio, con urgencias primero, mensajes entre recepción y consultorio y pantalla para la TV.",
     ],
     shots: [
-      { label: "Historia clínica", src: "/images/product/panel-ficha.webp", alt: "Ficha de una mascota en el panel: datos, línea de tiempo de eventos y recordatorios", path: "huella.app/panel/mascotas" },
-      { label: "Agenda", src: "/images/product/panel-agenda.webp", alt: "Agenda del día en el panel con los turnos de la clínica", path: "huella.app/panel/agenda" },
-      { label: "Sala de espera", src: "/images/product/panel-sala.webp", alt: "Tablero de la sala de espera por servicio, con tiempos de espera, una urgencia y mensajes", path: "huella.app/panel/sala" },
+      { label: "Historia clínica", src: "/images/screens/panel-ficha.webp", alt: "Ficha de una mascota en el panel: datos, línea de tiempo de eventos y recordatorios", path: "huella.app/panel/mascotas" },
+      { label: "Agenda", src: "/images/screens/panel-agenda.webp", alt: "Agenda del día en el panel con los turnos de la clínica", path: "huella.app/panel/agenda" },
+      { label: "Sala de espera", src: "/images/screens/panel-sala.webp", alt: "Tablero de la sala de espera por servicio, con tiempos de espera, una urgencia y mensajes", path: "huella.app/panel/sala" },
     ],
   },
   {
@@ -51,8 +51,8 @@ const AREAS: Area[] = [
       "Epicrisis imprimible o por email, y calendario de reservas para la guardería.",
     ],
     shots: [
-      { label: "Tablero", src: "/images/product/panel-internacion.webp", alt: "Tablero de internación con el mapa de jaulas, un paciente con sus signos vitales y las dosis de hoy", path: "huella.app/panel/internacion" },
-      { label: "Paciente internado", src: "/images/product/panel-internacion-detalle.webp", alt: "Detalle de una internación: diagnóstico, dosis pendiente atrasada y curva de signos vitales", path: "huella.app/panel/internacion/…" },
+      { label: "Tablero", src: "/images/screens/panel-internacion.webp", alt: "Tablero de internación con el mapa de jaulas, un paciente con sus signos vitales y las dosis de hoy", path: "huella.app/panel/internacion" },
+      { label: "Paciente internado", src: "/images/screens/panel-internacion-detalle.webp", alt: "Detalle de una internación: diagnóstico, dosis pendiente atrasada y curva de signos vitales", path: "huella.app/panel/internacion/…" },
     ],
   },
   {
@@ -68,8 +68,8 @@ const AREAS: Area[] = [
       "Compras a proveedores que actualizan costo y stock.",
     ],
     shots: [
-      { label: "Punto de venta", src: "/images/product/panel-venta.webp", alt: "Pantalla de nueva venta con tres ítems en el carrito, total a cobrar y medios de pago", path: "huella.app/panel/ventas/nueva" },
-      { label: "Inventario", src: "/images/product/panel-inventario.webp", alt: "Catálogo de inventario con productos y servicios, precios, costos, márgenes y stock", path: "huella.app/panel/inventario" },
+      { label: "Punto de venta", src: "/images/screens/panel-venta.webp", alt: "Pantalla de nueva venta con tres ítems en el carrito, total a cobrar y medios de pago", path: "huella.app/panel/ventas/nueva" },
+      { label: "Inventario", src: "/images/screens/panel-inventario.webp", alt: "Catálogo de inventario con productos y servicios, precios, costos, márgenes y stock", path: "huella.app/panel/inventario" },
     ],
   },
   {
@@ -85,8 +85,8 @@ const AREAS: Area[] = [
       "Resumen financiero con la posición económica del período.",
     ],
     shots: [
-      { label: "Resumen", src: "/images/product/panel-caja.webp", alt: "Resumen de caja con la posición económica, lo que se cobra, lo que se paga y el stock a costo", path: "huella.app/panel/caja" },
-      { label: "Cuentas corrientes", src: "/images/product/panel-cuentas.webp", alt: "Cuentas corrientes de clientes con la deuda por antigüedad y el ranking de deudores", path: "huella.app/panel/caja/cuentas" },
+      { label: "Resumen", src: "/images/screens/panel-caja.webp", alt: "Resumen de caja con la posición económica, lo que se cobra, lo que se paga y el stock a costo", path: "huella.app/panel/caja" },
+      { label: "Cuentas corrientes", src: "/images/screens/panel-cuentas.webp", alt: "Cuentas corrientes de clientes con la deuda por antigüedad y el ranking de deudores", path: "huella.app/panel/caja/cuentas" },
     ],
   },
   {
@@ -102,9 +102,9 @@ const AREAS: Area[] = [
       "Análisis tipo tabla dinámica: elegís filas, columnas y medida.",
     ],
     shots: [
-      { label: "Indicadores", src: "/images/product/panel-estadisticas.webp", alt: "Indicadores de la clínica: clientes activos, pacientes por zona y gráficos de visitas por mes", path: "huella.app/panel/estadisticas" },
-      { label: "Reportes", src: "/images/product/panel-reportes.webp", alt: "Reporte de bitácora de visitas con filtros y botón para exportar a CSV", path: "huella.app/panel/estadisticas" },
-      { label: "Análisis", src: "/images/product/panel-analisis.webp", alt: "Tabla dinámica de ventas por rubro y mes con mapa de calor", path: "huella.app/panel/estadisticas" },
+      { label: "Indicadores", src: "/images/screens/panel-estadisticas.webp", alt: "Indicadores de la clínica: clientes activos, pacientes por zona y gráficos de visitas por mes", path: "huella.app/panel/estadisticas" },
+      { label: "Reportes", src: "/images/screens/panel-reportes.webp", alt: "Reporte de bitácora de visitas con filtros y botón para exportar a CSV", path: "huella.app/panel/estadisticas" },
+      { label: "Análisis", src: "/images/screens/panel-analisis.webp", alt: "Tabla dinámica de ventas por rubro y mes con mapa de calor", path: "huella.app/panel/estadisticas" },
     ],
   },
 ];

@@ -29,8 +29,8 @@ export function PetHero({
   const overlay = !!photoUrl;
   const title = (
     <>
-      <h1 className={cn("break-words text-[44px] leading-[0.98] tracking-[-0.045em] sm:text-[60px]", overlay ? "text-white" : "text-ink")}>{name}</h1>
-      {subtitle && <p className={cn("mt-2 text-[16px] leading-snug sm:text-[17px]", overlay ? "text-white/90" : "text-ink-2")}>{subtitle}</p>}
+      <h1 className={cn("break-words text-[44px] leading-[0.98] tracking-[-0.045em] sm:text-[60px]", overlay ? "text-snow" : "text-ink")}>{name}</h1>
+      {subtitle && <p className={cn("mt-2 text-[16px] leading-snug sm:text-[17px]", overlay ? "text-snow/90" : "text-ink-2")}>{subtitle}</p>}
       {deceased && (
         <span className={cn("mt-3 inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-semibold", overlay ? "bg-white/90 text-ink" : "bg-sunken text-ink")}>En el recuerdo</span>
       )}

@@ -33,7 +33,7 @@ export function DialogContent({
 }) {
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[oklch(0.25_0.03_250/0.34)] backdrop-blur-[3px]" />
+      <RadixDialog.Overlay className="dialog-overlay fixed inset-0 z-50 bg-[var(--scrim)] backdrop-blur-[3px]" />
       <RadixDialog.Content
         data-side={side}
                 className={cn(

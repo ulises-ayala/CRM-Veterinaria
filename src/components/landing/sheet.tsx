@@ -82,7 +82,7 @@ export function SheetHeader({
 
 /** Las capturas del panel tienen una versión de celular (`-movil.webp`, 780×1688) que se muestra debajo de 640px. */
 const MOBILE_MEDIA = "(max-width: 639px)";
-const hasMobileShot = (src: string) => src.startsWith("/images/product/panel-");
+const hasMobileShot = (src: string) => src.startsWith("/images/screens/panel-");
 const mobileShot = (src: string) => src.replace(/\.webp$/, "-movil.webp");
 
 /** Marco de captura: alto de teléfono en el celular, proporción de escritorio desde `sm`. */

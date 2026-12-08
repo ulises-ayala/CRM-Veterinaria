@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/urbanist";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { themeScript } from "@/components/theme/theme-script";
 
 export const metadata: Metadata = {
   title: { default: "Huella — gestión para veterinarias", template: "%s · Huella" },
@@ -9,14 +10,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#a3b4c6",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#a3b4c6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1d232b" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR">
+    // La clase `dark` la pone el script antes de hidratar: no es un desajuste real
+    <html lang="es-AR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-dvh">
         {children}
         <Toaster />

@@ -90,7 +90,7 @@ export function TabCount({ n, active, tone }: { n: number; active?: boolean; ton
     <span
       className={cn(
         "tnum grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold",
-        tone === "apricot" ? "bg-apricot text-apricot-ink" : active ? "bg-white/15 text-night-fg" : "bg-sunken text-ink-2",
+        tone === "apricot" ? "bg-apricot text-apricot-fg" : active ? "bg-white/15 text-night-fg" : "bg-sunken text-ink-2",
       )}
     >
       {n}

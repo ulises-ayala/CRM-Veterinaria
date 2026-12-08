@@ -61,7 +61,7 @@ function WhatsAppButton({ item }: { item: NotifyItem }) {
       }
       className={cn(buttonClass("secondary", "icon", cls), pending && "opacity-60")}
     >
-      <MessageCircle className="size-[18px] text-[oklch(0.5_0.14_150)]" strokeWidth={1.75} aria-hidden />
+      <MessageCircle className="size-[18px] text-[var(--wa)]" strokeWidth={1.75} aria-hidden />
     </a>
   );
 }

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { ArrowRight, Mail, MailCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Mail, MailCheck, MessageCircle, Sparkles } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { SceneBanner } from "@/components/portal/scene-banner";
@@ -21,7 +21,27 @@ function Submit() {
   );
 }
 
-export function LoginCard({ slug, clinicName, demo }: { slug: string; clinicName: string; demo: boolean }) {
+/** "Pedile tu enlace a la veterinaria": la alternativa al email (sin email cargado, o si el correo no llega). */
+function AskLink({ href, clinicName, lead }: { href: string; clinicName: string; lead: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-5 flex items-center gap-3 rounded-[22px] border border-edge bg-sunken p-3.5 pr-4 transition-colors duration-150 hover:bg-line"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-field text-[var(--wa)]">
+        <MessageCircle className="size-[18px]" strokeWidth={1.75} aria-hidden />
+      </span>
+      <span className="min-w-0 text-[14px] leading-snug">
+        <span className="block text-ink-2">{lead}</span>
+        <span className="font-semibold text-ink">Pedile tu enlace a {clinicName} por WhatsApp</span>
+      </span>
+    </a>
+  );
+}
+
+export function LoginCard({ slug, clinicName, demo, askLinkHref }: { slug: string; clinicName: string; demo: boolean; askLinkHref: string | null }) {
   const [state, action] = useActionState(requestMagicLinkAction.bind(null, slug), {} as MagicLinkState);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -51,6 +71,7 @@ export function LoginCard({ slug, clinicName, demo }: { slug: string; clinicName
             <input type="hidden" name="email" value={state.email ?? ""} />
             <p className="text-[13.5px] text-ink-2">¿No te llegó? Mirá en spam o <button type="submit" className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">pedí otro enlace</button>.</p>
           </form>
+          {askLinkHref && <AskLink href={askLinkHref} clinicName={clinicName} lead="¿Sigue sin llegar?" />}
         </div>
       </div>
     );
@@ -61,7 +82,7 @@ export function LoginCard({ slug, clinicName, demo }: { slug: string; clinicName
       <div className="rise glass rounded-[30px] p-2">
         <SceneBanner src={SCENES.hogarAbrazo} alt="Una chica abraza a su perro golden en el sillón" priority position="60% 40%" className="aspect-[6/5] sm:aspect-[16/11]">
           <p className="inline-flex h-8 items-center rounded-full bg-white/90 px-3.5 text-[13px] font-medium text-ink">{clinicName}</p>
-          <h1 className="mt-3 text-[34px] leading-[0.98] tracking-[-0.045em] text-white sm:text-[52px]">Las mascotas de tu familia, en tu celular</h1>
+          <h1 className="mt-3 text-[34px] leading-[0.98] tracking-[-0.045em] text-snow sm:text-[52px]">Las mascotas de tu familia, en tu celular</h1>
         </SceneBanner>
       </div>
       <div className="rise glass rounded-[30px] p-5 sm:p-7" style={{ ["--i" as string]: 1 }}>
@@ -92,6 +113,7 @@ export function LoginCard({ slug, clinicName, demo }: { slug: string; clinicName
           </Field>
           <Submit />
         </form>
+        {askLinkHref && <AskLink href={askLinkHref} clinicName={clinicName} lead="¿No tenés email cargado en la veterinaria?" />}
         {demo && (
           <div className="mt-6 rounded-[22px] border border-edge bg-apricot-soft p-4 text-apricot-ink">
             <p className="text-[13px] font-semibold">Modo demo</p>

@@ -109,7 +109,7 @@ export function ClinicForm({ clinic }: { clinic: ClinicFormValues }) {
                             )}
                             style={{ background: p.hex }}
                           >
-                            {on && <Check className="size-4 text-white drop-shadow" aria-hidden strokeWidth={1.75} />}
+                            {on && <Check className="size-4 text-snow drop-shadow" aria-hidden strokeWidth={1.75} />}
                           </button>
                         );
                       })}

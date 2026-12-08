@@ -5,10 +5,10 @@ import { cn } from "@/lib/format";
 import { Container, Sheet, SheetHeader, ShotFrame } from "./sheet";
 
 const STEPS = [
-  { title: "Una ficha clara por mascota", text: "Foto, línea de tiempo, peso, dueño y recordatorios en una sola pantalla. Sin revolver carpetas.", src: "/images/product/panel-ficha.webp", alt: "Ficha de Bruno en el panel: datos, línea de tiempo de eventos y recordatorios" },
-  { title: "A quién avisar, con un toque", text: "Los vencidos y los de esta semana, ordenados. El mensaje de WhatsApp sale escrito: solo apretás enviar.", src: "/images/product/panel-recordatorios.webp", alt: "Lista de recordatorios del panel, ordenados por urgencia, con botón de WhatsApp" },
-  { title: "La agenda del día de un vistazo", text: "Turnos, estados y mascotas con su foto. Sabés quién viene antes de que cruce la puerta.", src: "/images/product/panel-agenda.webp", alt: "Agenda del día en el panel con los turnos de la clínica" },
-  { title: "Todo el día en una pantalla", text: "Al entrar ves el próximo turno y a quién hay que avisar hoy. Nada que buscar.", src: "/images/product/panel-inicio.webp", alt: "Pantalla de inicio del panel con la agenda de hoy y los avisos pendientes" },
+  { title: "Una ficha clara por mascota", text: "Foto, línea de tiempo, peso, dueño y recordatorios en una sola pantalla. Sin revolver carpetas.", src: "/images/screens/panel-ficha.webp", alt: "Ficha de Bruno en el panel: datos, línea de tiempo de eventos y recordatorios" },
+  { title: "A quién avisar, con un toque", text: "Los vencidos y los de esta semana, ordenados. El mensaje de WhatsApp sale escrito: solo apretás enviar.", src: "/images/screens/panel-recordatorios.webp", alt: "Lista de recordatorios del panel, ordenados por urgencia, con botón de WhatsApp" },
+  { title: "La agenda del día de un vistazo", text: "Turnos, estados y mascotas con su foto. Sabés quién viene antes de que cruce la puerta.", src: "/images/screens/panel-agenda.webp", alt: "Agenda del día en el panel con los turnos de la clínica" },
+  { title: "Todo el día en una pantalla", text: "Al entrar ves el próximo turno y a quién hay que avisar hoy. Nada que buscar.", src: "/images/screens/panel-inicio.webp", alt: "Pantalla de inicio del panel con la agenda de hoy y los avisos pendientes" },
 ];
 
 export function ClinicStory() {

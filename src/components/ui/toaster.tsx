@@ -12,7 +12,7 @@ export function Toaster() {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-[20px] !border !border-edge !bg-[oklch(0.975_0.003_250/0.9)] !backdrop-blur-xl !text-ink !shadow-pop !font-sans !text-sm !p-4",
+            "!rounded-[20px] !border !border-edge !bg-[var(--pop)] !backdrop-blur-xl !text-ink !shadow-pop !font-sans !text-sm !p-4",
           title: "!font-semibold",
           description: "!text-ink-2",
           success: "[&_[data-icon]]:!text-ok",

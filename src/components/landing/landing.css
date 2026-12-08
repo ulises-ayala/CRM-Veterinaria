@@ -24,14 +24,6 @@ html:has(.landing) { scroll-behavior: smooth; }
   .lift:hover, .lift:active { transform: none; }
 }
 
-/* Marca gigante del footer: peso finísimo, relleno de tinta clara que se desvanece hacia abajo. */
-.footer-mark {
-  color: transparent;
-  background-image: linear-gradient(180deg, color-mix(in oklch, var(--night-fg) 20%, transparent) 10%, color-mix(in oklch, var(--night-fg) 3%, transparent) 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
 /* Acordeón nativo */
 .faq-item summary { list-style: none; }
 .faq-item summary::-webkit-details-marker { display: none; }

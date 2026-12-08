@@ -64,7 +64,7 @@ export default async function DebtorsPage() {
                     <div className="flex items-center gap-1.5">
                       {wa ? (
                         <a href={wa} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "sm", "max-sm:h-10")}>
-                          <MessageCircle className="size-3.5 text-[oklch(0.5_0.14_150)]" aria-hidden strokeWidth={1.75} /> Avisar
+                          <MessageCircle className="size-3.5 text-[var(--wa)]" aria-hidden strokeWidth={1.75} /> Avisar
                         </a>
                       ) : (
                         <span className={buttonClass("secondary", "sm", "pointer-events-none opacity-50 max-sm:h-10")} title="No tiene teléfono cargado"><MessageCircle className="size-3.5" aria-hidden strokeWidth={1.75} /> Avisar</span>

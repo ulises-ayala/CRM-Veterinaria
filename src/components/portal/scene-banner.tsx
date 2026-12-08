@@ -21,7 +21,7 @@ export function SceneBanner({
   children?: React.ReactNode;
 }) {
   return (
-    <div className={cn("relative isolate overflow-hidden rounded-[24px] bg-night", className)}>
+    <div className={cn("relative isolate overflow-hidden rounded-[24px] bg-night keep-night", className)}>
       <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="-z-20 object-cover" style={{ objectPosition: position }} />
       {children && (
         <>

@@ -17,21 +17,24 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   PawPrint,
   Plus,
   Search,
   Settings,
   ShoppingCart,
+  Sun,
   TrendingDown,
   UserPlus,
+  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
 import { cn, initials } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { DropdownContent, DropdownItem, DropdownMenu, DropdownTrigger } from "@/components/ui/dropdown";
-import { HuellaMark } from "@/components/ui/logo";
+import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
+import { useTheme } from "@/components/theme/theme";
 import { NAV_ITEMS } from "./nav";
 import { CommandPalette, type PaletteMode } from "./command-palette";
 
@@ -83,7 +86,8 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex h-10 items-center gap-3 rounded-full px-3.5 text-[14.5px] font-medium",
+              // Alto fluido: con poco alto de ventana (zoom alto) los ítems se achican en vez de pedir scroll.
+              "group flex h-[clamp(30px,4.3dvh,40px)] shrink-0 items-center gap-3 rounded-full px-3.5 text-[14.5px] font-medium",
               "transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.98]",
               active ? "bg-night text-night-fg" : "text-ink-2 hover:bg-white/70 hover:text-ink",
             )}
@@ -92,7 +96,7 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
             <span className="flex-1">{item.label}</span>
             {item.icon === "cart" && pendingSalesCount > 0 && (
               <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-ink"
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-fg"
                 aria-label={`${pendingSalesCount} pendientes de cobro`}
               >
                 {pendingSalesCount}
@@ -100,7 +104,7 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
             )}
             {item.icon === "door" && waitingCount > 0 && (
               <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-ink"
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-fg"
                 aria-label={`${waitingCount} en espera`}
               >
                 {waitingCount}
@@ -108,7 +112,7 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
             )}
             {item.icon === "bed" && stayCount > 0 && (
               <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-ink"
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-fg"
                 aria-label={`${stayCount} internados o en guardería`}
               >
                 {stayCount}
@@ -116,7 +120,7 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
             )}
             {item.icon === "bell" && overdueCount > 0 && (
               <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white"
+                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-snow"
                 aria-label={`${overdueCount} vencidos`}
               >
                 {overdueCount}
@@ -129,10 +133,10 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
   );
 }
 
-function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { onNavigate?: () => void }) {
+function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel" | "userName" | "roleLabel" | "logoutAction"> & { onNavigate?: () => void }) {
   return (
-    <div className="flex h-full flex-col px-3 pb-3 pt-4 text-ink">
-      <Link href="/panel" onClick={props.onNavigate} className={cn("mb-6 flex items-center gap-3 rounded-full px-1.5 py-1", props.onNavigate && "pr-11")}>
+    <div className="flex h-full flex-col px-3 pb-3 pt-[clamp(12px,2dvh,18px)] text-ink">
+      <Link href="/panel" onClick={props.onNavigate} className={cn("mb-[clamp(10px,2.6dvh,24px)] flex shrink-0 items-center gap-3 rounded-full px-1.5 py-1", props.onNavigate && "pr-11")}>
         {props.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={props.logoUrl} alt="" className="size-11 rounded-full border border-edge object-cover" />
@@ -147,31 +151,53 @@ function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel"> & { on
         </span>
       </Link>
       <NavList isAdmin={props.isAdmin} canInventory={props.canInventory} canReports={props.canReports} overdueCount={props.overdueCount} pendingSalesCount={props.pendingSalesCount} waitingCount={props.waitingCount} stayCount={props.stayCount} onNavigate={props.onNavigate} />
-      <div className="mt-auto">
-        <div className="flex items-center gap-3 rounded-[22px] border border-edge bg-white/55 p-2.5 pl-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-[13px] font-semibold text-brand-800" aria-hidden>
-            {initials(props.userName)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold leading-tight">{props.userName}</p>
-            <p className="truncate text-xs text-ink-3">{props.roleLabel}</p>
-          </div>
-          <form action={props.logoutAction}>
-            <button
-              type="submit"
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-              className="pill-white grid size-9 place-items-center rounded-full text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-white hover:text-ink active:scale-95"
-            >
-              <LogOut className="size-4" strokeWidth={1.75} aria-hidden />
-            </button>
-          </form>
-        </div>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink-3">
-          <HuellaMark className="size-4 [&>svg]:size-2.5" /> Hecho con Huella
-        </p>
-      </div>
     </div>
+  );
+}
+
+/** Sesión: ícono de persona arriba a la derecha, con el nombre, el rol y "Cerrar sesión". */
+function UserMenu({ userName, roleLabel, isAdmin, logoutAction }: { userName: string; roleLabel: string; isAdmin: boolean; logoutAction: () => Promise<void> }) {
+  const router = useRouter();
+  const [pending, startTransition] = React.useTransition();
+  const theme = useTheme();
+  return (
+    <DropdownMenu>
+      <DropdownTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Cuenta de ${userName}`}
+          title={userName}
+          className="pill-white grid size-10 shrink-0 place-items-center rounded-full text-ink transition-[background-color,transform] duration-150 hover:bg-white active:scale-95 data-[state=open]:bg-white"
+        >
+          <UserRound className="size-[18px]" strokeWidth={1.75} aria-hidden />
+        </button>
+      </DropdownTrigger>
+      <DropdownContent className="min-w-[240px]">
+        <div className="flex items-center gap-3 px-2.5 py-2">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-[13px] font-semibold text-brand-800" aria-hidden>
+            {initials(userName)}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold leading-tight">{userName}</p>
+            <p className="truncate text-xs text-ink-3">{roleLabel}</p>
+          </div>
+        </div>
+        <DropdownSeparator />
+        {isAdmin && (
+          <DropdownItem onSelect={() => router.push("/panel/configuracion")}>
+            <Settings aria-hidden /> Configuración
+          </DropdownItem>
+        )}
+        {/* El menú queda abierto para ver el cambio */}
+        <DropdownItem onSelect={(e) => { e.preventDefault(); theme.toggle(); }}>
+          {theme.dark ? <Sun aria-hidden /> : <Moon aria-hidden />} {theme.dark ? "Modo claro" : "Modo oscuro"}
+        </DropdownItem>
+        <DropdownSeparator />
+        <DropdownItem disabled={pending} onSelect={() => startTransition(() => logoutAction())}>
+          <LogOut aria-hidden /> Cerrar sesión
+        </DropdownItem>
+      </DropdownContent>
+    </DropdownMenu>
   );
 }
 
@@ -245,7 +271,8 @@ function DateLabel({ label }: { label: string }) {
   );
 }
 
-export function AppShell({ children, dateLabel, ...props }: ShellProps) {
+export function AppShell({ children, dateLabel, userName, roleLabel, logoutAction, ...sidebarProps }: ShellProps) {
+  const props = sidebarProps;
   const router = useRouter();
   const waitingCount = useSalaWatcher(props.waitingCount);
   const [open, setOpen] = React.useState(false);
@@ -282,19 +309,17 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
   }, []);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-pop"
       >
         Saltar al contenido
       </a>
-      {/* Sidebar de vidrio flotante: separada de los bordes, fija mientras se scrollea el contenido. */}
+      {/* Sidebar pegada al borde, de alto completo y fija mientras se scrollea el contenido. Nunca scrollea: los ítems se achican. */}
       <div className="hidden lg:block">
-        <aside className="sticky top-0 h-dvh p-3 pr-0">
-          <div className="glass-strong h-full overflow-y-auto rounded-[28px]">
-            <SidebarContent {...props} waitingCount={waitingCount} />
-          </div>
+        <aside className="sticky top-0 h-dvh overflow-hidden border-r border-white/70 bg-white/45 backdrop-blur-xl">
+          <SidebarContent {...sidebarProps} waitingCount={waitingCount} />
         </aside>
       </div>
 
@@ -349,6 +374,7 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
                 ))}
               </DropdownContent>
             </DropdownMenu>
+            <UserMenu userName={userName} roleLabel={roleLabel} isAdmin={props.isAdmin} logoutAction={logoutAction} />
           </div>
           </div>
         </header>
@@ -357,7 +383,7 @@ export function AppShell({ children, dateLabel, ...props }: ShellProps) {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="Menú" side="left" hideTitle className="w-[284px]">
-          <SidebarContent {...props} waitingCount={waitingCount} onNavigate={() => setOpen(false)} />
+          <SidebarContent {...sidebarProps} waitingCount={waitingCount} onNavigate={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} mode={paletteMode} onModeChange={setPaletteMode} />

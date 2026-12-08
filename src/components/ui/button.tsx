@@ -12,7 +12,7 @@ const variants: Record<Variant, string> = {
   secondary: "pill-white text-ink hover:bg-white",
   soft: "bg-brand-100 text-brand-800 hover:bg-brand-200",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
-  danger: "bg-danger text-white hover:bg-danger-ink",
+  danger: "bg-danger text-snow hover:bg-danger-ink",
 };
 
 const sizes: Record<Size, string> = {

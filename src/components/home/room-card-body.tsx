@@ -54,7 +54,7 @@ export function RoomCardBody({ items, serverNow }: { items: RoomItem[]; serverNo
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold leading-tight">
                   {t.petName}
-                  {t.priority === "URGENT" && <span className="ml-2 rounded-full bg-danger px-2 py-0.5 align-middle text-[12px] font-semibold text-white">Urgente</span>}
+                  {t.priority === "URGENT" && <span className="ml-2 rounded-full bg-danger px-2 py-0.5 align-middle text-[12px] font-semibold text-snow">Urgente</span>}
                 </p>
                 <p className="truncate text-[13px] text-ink-3">{t.serviceName ?? SERVICE_AREA_LABEL[t.area as ServiceArea] ?? t.area}</p>
               </div>

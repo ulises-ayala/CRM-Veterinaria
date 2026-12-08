@@ -46,6 +46,7 @@ import { reminderUrgency } from "@/lib/reminders";
 import { reminderMessage } from "@/lib/messages";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { PortalAccessButton } from "@/components/owners/portal-access-button";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { clinicId } = await requireStaff();
@@ -217,9 +218,10 @@ export default async function PetPage({ params, searchParams }: { params: Promis
           />
           {waGeneral && (
             <a href={waGeneral} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-              <MessageCircle className="size-4 text-[oklch(0.5_0.14_150)]" strokeWidth={1.75} aria-hidden /> Avisar por WhatsApp
+              <MessageCircle className="size-4 text-[var(--wa)]" strokeWidth={1.75} aria-hidden /> Avisar por WhatsApp
             </a>
           )}
+          {primary && <PortalAccessButton ownerId={primary.id} ownerFirstName={primary.firstName} phone={primary.phone} clinicName={clinic.name} />}
           <PetDocumentsMenu petId={pet.id} />
           <PetActionsMenu
             pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, adopted: pet.adopted, adoptedAt: pet.adoptedAt ? toDateInput(pet.adoptedAt) : null, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 import { createTestDb, seedClinic } from "./test-utils";
-import { LOGIN_TOKEN_TTL_MS, MAX_LINKS_PER_HOUR, consumeLoginToken, hashToken, requestLoginToken } from "./portal-tokens";
+import { LOGIN_TOKEN_TTL_MS, MAX_LINKS_PER_HOUR, STAFF_LINK_TTL_MS, consumeLoginToken, hashToken, issueStaffAccessToken, requestLoginToken } from "./portal-tokens";
 
 let db: PrismaClient;
 beforeAll(() => {
@@ -83,5 +83,43 @@ describe("link mágico del portal", () => {
     const { clinic, email } = await withEmail();
     for (let i = 0; i < MAX_LINKS_PER_HOUR; i++) expect(await requestLoginToken(db, clinic.id, email)).not.toBeNull();
     expect(await requestLoginToken(db, clinic.id, email)).toBeNull();
+  });
+});
+
+describe("enlace de acceso generado desde el panel", () => {
+  it("no necesita email y vale 7 días, una sola vez", async () => {
+    const { clinic, owner } = await seedClinic(db);
+    await db.owner.update({ where: { id: owner.id }, data: { email: null } });
+    const t0 = new Date("2026-06-01T12:00:00Z");
+    const issued = await issueStaffAccessToken(db, clinic.id, owner.id, t0);
+    expect(issued).not.toBeNull();
+    expect(issued!.expiresAt.getTime() - t0.getTime()).toBe(STAFF_LINK_TTL_MS);
+    const in6days = new Date(t0.getTime() + 6 * 24 * 60 * 60 * 1000);
+    expect(await consumeLoginToken(db, clinic.id, issued!.token, in6days)).toEqual({ ownerId: owner.id, clinicId: clinic.id });
+    expect(await consumeLoginToken(db, clinic.id, issued!.token, in6days)).toBeNull();
+  });
+
+  it("vence pasados los 7 días", async () => {
+    const { clinic, owner } = await seedClinic(db);
+    const t0 = new Date("2026-06-01T12:00:00Z");
+    const issued = await issueStaffAccessToken(db, clinic.id, owner.id, t0);
+    const late = new Date(t0.getTime() + STAFF_LINK_TTL_MS + 1000);
+    expect(await consumeLoginToken(db, clinic.id, issued!.token, late)).toBeNull();
+  });
+
+  it("generar uno nuevo no anula el que ya se mandó", async () => {
+    const { clinic, owner } = await seedClinic(db);
+    const t0 = new Date("2026-06-01T12:00:00Z");
+    const first = await issueStaffAccessToken(db, clinic.id, owner.id, t0);
+    const second = await issueStaffAccessToken(db, clinic.id, owner.id, new Date(t0.getTime() + 60_000));
+    const later = new Date(t0.getTime() + 120_000);
+    expect(await consumeLoginToken(db, clinic.id, first!.token, later)).not.toBeNull();
+    expect(await consumeLoginToken(db, clinic.id, second!.token, later)).not.toBeNull();
+  });
+
+  it("no genera enlaces para dueños de otra clínica", async () => {
+    const a = await seedClinic(db);
+    const b = await seedClinic(db);
+    expect(await issueStaffAccessToken(db, a.clinic.id, b.owner.id)).toBeNull();
   });
 });

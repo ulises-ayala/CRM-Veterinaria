@@ -33,8 +33,8 @@ export function DeltaChip({
             ? "bg-ok-soft text-ok-ink"
             : "bg-danger-soft text-danger-ink"
           : direction === "up"
-            ? "bg-ok/20 text-[oklch(0.86_0.12_155)]"
-            : "bg-danger/25 text-[oklch(0.86_0.09_27)]";
+            ? "bg-ok/20 text-[light-dark(oklch(0.86_0.12_155),oklch(0.4_0.1_158))]"
+            : "bg-danger/25 text-[light-dark(oklch(0.86_0.09_27),oklch(0.45_0.14_32))]";
   return (
     <span className={cn("tnum inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-semibold leading-5", palette, className)}>
       <Icon className="size-3.5" aria-hidden strokeWidth={2.4} />
