@@ -1,6 +1,6 @@
 // Capturas reales del producto para el landing (panel + portal del dueño), en webp optimizado.
 // Uso: node scripts/product-shots.mjs [nombre …]   (requiere el dev server en :3000 con la base demo cargada)
-// Sin argumentos genera todas; con nombres (ej. `sala caja`) solo esas.
+// Sin argumentos genera todas; con nombres (ej. `panel-sala panel-caja`) solo esas. SKIP_MOBILE=1 saltea las de celular.
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -33,10 +33,11 @@ async function save(page, name, { fullPage = false, scrollY = 0 } = {}) {
   console.log(`✓ ${name}.webp  ${info.width}x${info.height}  ${(info.size / 1024).toFixed(0)} KB`);
 }
 
-const browser = await chromium.launch();
-try {
-  const desktop = await browser.newContext({ ...opts, viewport: DESKTOP });
-  const page = await desktop.newPage();
+// Cada pantalla del panel sale dos veces: escritorio (<name>.webp) y celular (<name>-movil.webp).
+// El landing muestra la de celular debajo de 640px, para que se lea en el teléfono.
+async function panelShots(page, suffix) {
+  const name = (n) => `${n}${suffix}`;
+  const shoot = (n, o) => save(page, name(n), o);
   await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
   await page.fill("#email", "admin@sanroque.vet");
   await page.fill("#password", "demo1234");
@@ -44,26 +45,27 @@ try {
 
   const go = (url) => page.goto(`${BASE}${url}`, { waitUntil: "networkidle", timeout: 90_000 });
 
-  if (want("panel-inicio")) { await go("/panel"); await save(page, "panel-inicio"); }
+  if (want("panel-inicio")) { await go("/panel"); await shoot("panel-inicio"); }
 
   if (want("panel-ficha")) {
-    await go("/panel/mascotas");
-    const href = await page.locator('a[href^="/panel/mascotas/"]').first().getAttribute("href");
+    // Luna: la ficha más completa de la demo (foto, peso, muchos eventos)
+    await go("/panel/mascotas?q=Luna");
+    const href = await page.locator('a[href^="/panel/mascotas/c"]').first().getAttribute("href");
     await go(href);
-    await save(page, "panel-ficha");
+    await shoot("panel-ficha");
   }
 
-  if (want("panel-agenda")) { await go("/panel/agenda"); await save(page, "panel-agenda"); }
-  if (want("panel-recordatorios")) { await go("/panel/recordatorios"); await save(page, "panel-recordatorios"); }
+  if (want("panel-agenda")) { await go("/panel/agenda"); await shoot("panel-agenda"); }
+  if (want("panel-recordatorios")) { await go("/panel/recordatorios"); await shoot("panel-recordatorios"); }
 
-  // --- Módulos nuevos (sección "Todo Huella, por módulo" del landing) ---
-  if (want("panel-sala")) { await go("/panel/sala"); await save(page, "panel-sala"); }
-  if (want("panel-internacion")) { await go("/panel/internacion"); await save(page, "panel-internacion"); }
+  // --- Módulos (sección "Todo Huella, por módulo" del landing) ---
+  if (want("panel-sala")) { await go("/panel/sala"); await shoot("panel-sala"); }
+  if (want("panel-internacion")) { await go("/panel/internacion"); await shoot("panel-internacion"); }
   if (want("panel-internacion-detalle")) {
     await go("/panel/internacion");
     const href = await page.locator('a[href^="/panel/internacion/"]').nth(1).getAttribute("href");
     await go(href);
-    await save(page, "panel-internacion-detalle");
+    await shoot("panel-internacion-detalle");
   }
   if (want("panel-venta")) {
     // Carrito armado en el cliente: no se guarda nada hasta cobrar
@@ -76,15 +78,30 @@ try {
       await page.waitForTimeout(300);
     }
     await page.waitForTimeout(6000); // que se vaya el toast de "agregado"
-    await save(page, "panel-venta");
+    await search.blur();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(800);
+    await shoot("panel-venta");
   }
-  if (want("panel-inventario")) { await go("/panel/inventario"); await save(page, "panel-inventario"); }
-  if (want("panel-caja")) { await go("/panel/caja"); await save(page, "panel-caja"); }
-  if (want("panel-cuentas")) { await go("/panel/caja/cuentas"); await save(page, "panel-cuentas"); }
-  if (want("panel-estadisticas")) { await go("/panel/estadisticas"); await save(page, "panel-estadisticas", { scrollY: 300 }); }
-  if (want("panel-reportes")) { await go("/panel/estadisticas?vista=reportes"); await save(page, "panel-reportes"); }
-  if (want("panel-analisis")) { await go("/panel/estadisticas?vista=analisis"); await save(page, "panel-analisis"); }
+  if (want("panel-inventario")) { await go("/panel/inventario"); await shoot("panel-inventario"); }
+  if (want("panel-caja")) { await go("/panel/caja"); await shoot("panel-caja"); }
+  if (want("panel-cuentas")) { await go("/panel/caja/cuentas"); await shoot("panel-cuentas"); }
+  if (want("panel-estadisticas")) { await go("/panel/estadisticas"); await shoot("panel-estadisticas", { scrollY: suffix ? 0 : 300 }); }
+  if (want("panel-reportes")) { await go("/panel/estadisticas?vista=reportes"); await shoot("panel-reportes"); }
+  if (want("panel-analisis")) { await go("/panel/estadisticas?vista=analisis"); await shoot("panel-analisis"); }
+}
+
+const browser = await chromium.launch();
+try {
+  const desktop = await browser.newContext({ ...opts, viewport: DESKTOP });
+  await panelShots(await desktop.newPage(), "");
   await desktop.close();
+
+  if (!process.env.SKIP_MOBILE) {
+    const phone = await browser.newContext({ ...opts, viewport: MOBILE, isMobile: true, hasTouch: true });
+    await panelShots(await phone.newPage(), "-movil");
+    await phone.close();
+  }
 
   if (want("portal-movil")) {
   const mobile = await browser.newContext({ ...opts, viewport: MOBILE, isMobile: true, hasTouch: true });

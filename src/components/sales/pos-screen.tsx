@@ -256,7 +256,7 @@ export function PosScreen({
       : `Cobrar ${formatARS(total)}`;
 
   return (
-    <div className="grid items-start gap-3 pb-24 lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-0">
+    <div className="grid grid-cols-1 items-start gap-3 pb-24 lg:grid-cols-[minmax(0,1fr)_400px] lg:pb-0">
       {/* Carrito */}
       <section aria-label="Carrito" className="glass min-w-0 rounded-card p-5 sm:p-6">
         {preload && (

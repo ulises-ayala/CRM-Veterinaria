@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { cn } from "@/lib/format";
 import { FadeIn } from "./bits/fade-in";
 
@@ -80,6 +80,49 @@ export function SheetHeader({
   );
 }
 
+/** Las capturas del panel tienen una versión de celular (`-movil.webp`, 780×1688) que se muestra debajo de 640px. */
+const MOBILE_MEDIA = "(max-width: 639px)";
+const hasMobileShot = (src: string) => src.startsWith("/images/product/panel-");
+const mobileShot = (src: string) => src.replace(/\.webp$/, "-movil.webp");
+
+/** Marco de captura: alto de teléfono en el celular, proporción de escritorio desde `sm`. */
+export const SHOT_ASPECT = "aspect-[390/600] sm:aspect-[2720/1700]";
+
+/**
+ * Captura con dirección de arte: en el celular baja solo la versión de teléfono, en pantallas grandes solo la de escritorio.
+ * Llena su contenedor (posicionado) recortando desde arriba.
+ */
+export function ShotPicture({
+  src,
+  alt,
+  sizes,
+  priority,
+  className,
+  "aria-hidden": ariaHidden,
+}: {
+  src: string;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+  "aria-hidden"?: boolean;
+}) {
+  const desktop = getImageProps({ src, alt, width: 2720, height: 1700, sizes, priority }).props;
+  const cls = cn("absolute inset-0 size-full object-cover object-top", className);
+  if (!hasMobileShot(src)) {
+    // eslint-disable-next-line @next/next/no-img-element -- props de getImageProps (ya optimizadas)
+    return <img {...desktop} alt={alt} className={cls} aria-hidden={ariaHidden} />;
+  }
+  const mobile = getImageProps({ src: mobileShot(src), alt, width: 780, height: 1688, sizes: "92vw", priority }).props;
+  return (
+    <picture>
+      <source media={MOBILE_MEDIA} srcSet={mobile.srcSet} sizes="92vw" />
+      <source srcSet={desktop.srcSet} sizes={sizes} />
+      <img {...desktop} alt={alt} className={cls} aria-hidden={ariaHidden} />
+    </picture>
+  );
+}
+
 /**
  * Marco de vidrio para una captura real del panel: canto blanco, barra de navegador clarita y la imagen con su propio radio.
  * `stack` apila varias capturas en el mismo marco y muestra solo `active` (fundido).
@@ -101,24 +144,23 @@ export function ShotFrame({
 }) {
   return (
     <div className={cn("glass rounded-[24px] p-1.5 sm:rounded-[30px] sm:p-2", className)}>
-      <div className="flex items-center gap-1.5 px-3 pb-2 pt-1.5 sm:px-3.5" aria-hidden>
+      <div className="hidden items-center gap-1.5 px-3 pb-2 pt-1.5 sm:flex sm:px-3.5" aria-hidden>
         <span className="size-2.5 rounded-full bg-line-strong" />
         <span className="size-2.5 rounded-full bg-line-strong" />
         <span className="size-2.5 rounded-full bg-line-strong" />
         <span className="ml-2 truncate rounded-full border border-edge bg-field px-3 py-0.5 text-[11.5px] text-ink-2">{path}</span>
       </div>
-      <div className="relative aspect-[2720/1700] overflow-hidden rounded-[18px] bg-surface-solid ring-1 ring-line sm:rounded-[22px]">
+      <div className={cn("relative overflow-hidden rounded-[18px] bg-surface-solid ring-1 ring-line sm:rounded-[22px]", SHOT_ASPECT)}>
         {shots.map((s, i) => (
-          <Image
+          <ShotPicture
             key={s.src}
             src={s.src}
             alt={s.alt}
-            fill
             sizes={sizes}
             priority={priority && i === active}
             aria-hidden={shots.length > 1 && i !== active ? true : undefined}
             className={cn(
-              "object-cover object-top transition-[opacity,transform] duration-500 ease-[var(--ease-out)] motion-reduce:transition-opacity",
+              "transition-[opacity,transform] duration-500 ease-[var(--ease-out)] motion-reduce:transition-opacity",
               i === active ? "scale-100 opacity-100" : "scale-[1.012] opacity-0",
             )}
           />

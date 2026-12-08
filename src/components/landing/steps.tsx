@@ -8,9 +8,9 @@ import { Container, Sheet, SheetHeader } from "./sheet";
 
 function Checklist() {
   const items = [
-    ["Nombre y logo de la clínica", true],
-    ["Color de la marca", true],
+    ["Datos y horarios de la clínica", true],
     ["Plan sanitario con 6 vacunas", true],
+    ["Servicios y precios", true],
     ["Invitar al equipo", false],
   ] as const;
   return (
@@ -59,7 +59,7 @@ function Messages() {
 }
 
 const CARDS = [
-  { n: "1", title: "Cargá tu clínica", text: "Nombre, logo, color y plan sanitario. Lo dejás a tu manera en unos minutos.", card: "glass bg-white/70 text-ink", sub: "text-ink-2", num: "text-ink-3", Mini: Checklist, mini: "bg-sunken" },
+  { n: "1", title: "Cargá tu clínica", text: "Datos, horarios, plan sanitario y precios. Queda lista en unos minutos.", card: "glass bg-white/70 text-ink", sub: "text-ink-2", num: "text-ink-3", Mini: Checklist, mini: "bg-sunken" },
   { n: "2", title: "Sumá a tus pacientes", text: "Dueño, mascota y lo que ya tiene aplicado. Huella calcula las próximas fechas por vos.", card: "glass-accent", sub: "text-ink-2", num: "text-ink-2", Mini: PetRows, mini: "bg-white/35" },
   { n: "3", title: "Avisá con un toque", text: "Cuando se acerca una fecha, el mensaje sale escrito. Vos solo apretás enviar.", card: "night-scope bg-night text-night-fg", sub: "text-night-fg-2", num: "text-night-fg-2", Mini: Messages, mini: "bg-night-2" },
 ];

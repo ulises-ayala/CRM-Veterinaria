@@ -187,6 +187,17 @@ export function HowItWorks() {
     if (playing) setStarted(true);
   }, [playing]);
 
+  // En desktop los cuatro pasos se ven juntos y los que vienen esperan vacíos su turno. En el celular están
+  // apilados: uno vacío parece roto mientras se scrollea, así que los que vienen muestran su estado final.
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   useEffect(() => {
     if (!playing) return;
     const last = index === LAST;
@@ -266,7 +277,7 @@ export function HowItWorks() {
                         !isActive && "opacity-70",
                       )}
                     >
-                      <Chip active={isActive && started} runKey={runKey} pref={pref} upcoming={started && i > index} />
+                      <Chip active={isActive && started} runKey={runKey} pref={pref} upcoming={wide && started && i > index} />
                     </div>
                     <div className="px-3 pb-3 pt-4">
                       <h3 className="text-[20px] font-medium leading-tight tracking-[-0.025em]">

@@ -128,7 +128,7 @@ export function Owners() {
           </FadeIn>
           <div className="order-1 lg:order-2">
             <SheetHeader id="duenos-titulo" eyebrow="Para los dueños" title="Los dueños ven todo" muted="desde el celular.">
-              Es el portal de tu clínica: con tu nombre, tu logo y tu color.
+              Vacunas, turnos y avisos de cada mascota, sin instalar nada ni recordar contraseñas.
             </SheetHeader>
             <ul className="mt-10 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {BENEFITS.map(({ Icon, title, text }, i) => (

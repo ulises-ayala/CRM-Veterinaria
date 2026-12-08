@@ -1,6 +1,5 @@
 import { MotionConfig } from "motion/react";
 import "@/components/landing/landing.css";
-import { BrandSettings } from "@/components/landing/brand-settings";
 import { ClinicStory } from "@/components/landing/clinic-story";
 import { Faq } from "@/components/landing/faq";
 import { FinalCta } from "@/components/landing/final-cta";
@@ -24,7 +23,6 @@ export default function Landing() {
         <HowItWorks />
         <Modules />
         <ClinicStory />
-        <BrandSettings />
         <Owners />
         <Steps />
         <Faq />

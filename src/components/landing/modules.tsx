@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { ArrowRight, BedDouble, ChartColumn, Check, Stethoscope, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/format";
 import { travel, useMotionPreference } from "./bits/motion-preference";
-import { Container, Sheet, SheetHeader } from "./sheet";
+import { Container, SHOT_ASPECT, Sheet, SheetHeader, ShotPicture } from "./sheet";
 
 type Shot = { label: string; src: string; alt: string; path: string };
 type Area = {
@@ -115,13 +114,13 @@ function Frame({ shot }: { shot: Shot }) {
   const pref = useMotionPreference();
   return (
     <div className="glass rounded-[24px] bg-white/60 p-1.5 sm:rounded-[30px] sm:p-2">
-      <div className="flex items-center gap-1.5 px-3 pb-2 pt-1.5 sm:px-3.5" aria-hidden>
+      <div className="hidden items-center gap-1.5 px-3 pb-2 pt-1.5 sm:flex sm:px-3.5" aria-hidden>
         <span className="size-2.5 rounded-full bg-line-strong" />
         <span className="size-2.5 rounded-full bg-line-strong" />
         <span className="size-2.5 rounded-full bg-line-strong" />
         <span className="ml-2 truncate rounded-full border border-edge bg-field px-3 py-0.5 text-[11.5px] text-ink-2">{shot.path}</span>
       </div>
-      <div className="relative aspect-[2720/1700] overflow-hidden rounded-[18px] bg-surface-solid ring-1 ring-line sm:rounded-[22px]">
+      <div className={cn("relative overflow-hidden rounded-[18px] bg-surface-solid ring-1 ring-line sm:rounded-[22px]", SHOT_ASPECT)}>
         <AnimatePresence initial={false}>
           <motion.div
             key={shot.src}
@@ -131,7 +130,7 @@ function Frame({ shot }: { shot: Shot }) {
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
             transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
           >
-            <Image src={shot.src} alt={shot.alt} fill sizes="(min-width:1024px) 720px, 92vw" className="object-cover object-top" />
+            <ShotPicture src={shot.src} alt={shot.alt} sizes="(min-width:1024px) 720px, 92vw" />
           </motion.div>
         </AnimatePresence>
       </div>
@@ -262,7 +261,7 @@ export function Modules() {
         </div>
 
         <p className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-ink-2 sm:mt-16">
-          Y los dueños tienen su propio portal, con la marca de tu clínica.
+          Y los dueños tienen su propio portal, desde el celular.
           <a href="#para-los-duenos" className={buttonClass("secondary", "sm", "h-9 px-4")}>
             Ver el portal <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
           </a>
