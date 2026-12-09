@@ -12,7 +12,7 @@ export function Pricing() {
       <Container>
         <div className="dark">
           <SheetHeader id="planes-titulo" eyebrow="Planes" title="Un precio claro," muted="sin sorpresas." center>
-            Elegí según el tamaño de tu equipo. Todos los planes incluyen actualizaciones, copias de seguridad y soporte.
+            Elegí según el tamaño de tu equipo. Todos los planes incluyen actualizaciones, copias de seguridad, soporte y ayuda para migrar tus datos.
           </SheetHeader>
         </div>
 
