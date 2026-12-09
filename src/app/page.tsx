@@ -1,5 +1,6 @@
 import { MotionConfig } from "motion/react";
 import "@/components/landing/landing.css";
+import { Audiences } from "@/components/landing/audiences";
 import { Faq } from "@/components/landing/faq";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Footer } from "@/components/landing/footer";
@@ -20,6 +21,7 @@ export default function Landing() {
       <main>
         <Hero />
         <Modules />
+        <Audiences />
         <Steps />
         <Pricing />
         <Faq />

@@ -5,10 +5,10 @@ import { contactWhatsAppUrl } from "@/lib/contact";
 import { HeroRotator } from "./hero-rotator";
 import { Container, Eyebrow, ShotFrame } from "./sheet";
 
-const TRUST = ["14 días gratis, sin tarjeta", "Sin instalar nada", "En la compu, la tablet o el celular", "Avisos por WhatsApp y email"];
+const TRUST = ["1 mes gratis, sin tarjeta", "Sin instalar nada", "En la compu, la tablet o el celular", "Avisos por WhatsApp y email"];
 
 export function Hero() {
-  const trial = contactWhatsAppUrl("¡Hola! Quiero probar Huella 14 días gratis en mi veterinaria.");
+  const trial = contactWhatsAppUrl("¡Hola! Quiero probar Huella 1 mes gratis en mi veterinaria.");
   return (
     <section aria-labelledby="hero-title" className="relative pb-14 pt-28 sm:pb-20 sm:pt-40">
       <Container>
@@ -38,7 +38,7 @@ export function Hero() {
               {...(trial ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className={buttonClass("primary", "lg", "h-14 gap-3 pl-7 pr-2 text-[16px]")}
             >
-              <span className="flex-1 text-left">Probá gratis 14 días</span>
+              <span className="flex-1 text-left">Probá gratis 1 mes</span>
               <span className="grid size-10 place-items-center rounded-full bg-night-fg text-night" aria-hidden>
                 <ArrowUpRight className="size-[18px]" strokeWidth={1.75} />
               </span>

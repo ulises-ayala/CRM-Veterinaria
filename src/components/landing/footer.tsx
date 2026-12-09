@@ -7,6 +7,7 @@ import { Container } from "./sheet";
 
 const PRODUCT = [
   ["#producto", "Cómo funciona"],
+  ["#veterinarias", "Para cada veterinaria"],
   ["#empezar", "Para empezar"],
   ["#planes", "Planes"],
   ["#preguntas", "Preguntas frecuentes"],

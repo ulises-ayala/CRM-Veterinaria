@@ -1,8 +1,9 @@
 import { Check } from "lucide-react";
+import { PlanCompare } from "./plan-compare";
 import { PricingPlans } from "./pricing-plans";
 import { Container, Sheet, SheetHeader } from "./sheet";
 
-const NOTES = ["14 días gratis, sin tarjeta", "Sin permanencia: cancelás cuando quieras", "Pagás en pesos"];
+const NOTES = ["1 mes gratis, sin tarjeta", "Sin permanencia: cancelás cuando quieras", "Pagás en pesos"];
 
 export function Pricing() {
   // Sección negra en los dos modos (mismo negro que el footer). Lo que va sobre el negro usa los tokens oscuros
@@ -27,7 +28,8 @@ export function Pricing() {
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-center text-[13px] text-ink-3">
+          <PlanCompare />
+          <p className="mt-6 text-center text-[13px] text-ink-3">
             Precios de referencia en dólares. Se abonan en pesos al tipo de cambio oficial del día de pago. No incluye facturación electrónica.
           </p>
         </div>

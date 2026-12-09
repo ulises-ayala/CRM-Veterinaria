@@ -139,9 +139,9 @@ Mobile-first. Mismo lenguaje (acero + vidrio + tinta) con más foto: **la foto d
 
 Hero sobre el degradé acero con titular enorme y liviano (Urbanist 400–500), CTA de tinta + CTA blanco; capturas del producto en marcos de vidrio; módulos en tiles de vidrio; footer negro a todo el ancho (subárbol `.dark`) con columnas de producto, demo y contacto.
 
-Estructura corta, seis bloques: hero (prueba gratis + demo, beneficios y una captura) → producto (los 4 pasos en una tira + pestañas por área, con el portal de los dueños como un área más) → para empezar (3 tarjetas) → planes (sección negra) → preguntas → prueba final. Cada idea se cuenta una sola vez.
+Estructura en siete bloques: hero (prueba gratis de 1 mes + demo, beneficios y una captura) → producto (los 4 pasos en una tira + pestañas por área, con el portal de los dueños como un área más) → para cada veterinaria (4 tarjetas por tipo de operación con su plan sugerido) → para empezar (3 tarjetas + migración) → planes (sección negra, con la comparación completa por área en un desplegable, `plan-compare.tsx`) → preguntas → prueba final. Cada idea se cuenta una sola vez; el detalle exhaustivo vive en la comparación de planes, no en secciones nuevas.
 
-En el celular se aliviana: sin la captura del hero; los planes son un carrusel con scroll-snap y puntos (`bits/carousel.tsx`, hasta `lg`); las áreas son desplegables de solo texto; las preguntas frecuentes van en un único desplegable con cada respuesta a la vista.
+En el celular se aliviana: sin la captura del hero; los planes y las tarjetas por tipo de veterinaria son carruseles con scroll-snap y puntos (`bits/carousel.tsx`, hasta `lg`); las áreas son desplegables de solo texto; las preguntas frecuentes van en un único desplegable con cada respuesta a la vista.
 
 ## 13. Verificación visual (obligatoria)
 
