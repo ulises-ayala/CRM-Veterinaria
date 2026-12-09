@@ -22,7 +22,7 @@ const PLANS = [
   },
   {
     name: "Clínica",
-    price: 28,
+    price: 25,
     featured: true,
     for: "Para la clínica con mostrador, internación y petshop.",
     features: ["Hasta 6 usuarios", "Todo lo de Consultorio", "Internación y guardería", "Punto de venta, inventario y compras", "Caja y cuentas corrientes", "Estadísticas y reportes"],
