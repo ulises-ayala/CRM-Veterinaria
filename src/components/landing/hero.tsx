@@ -1,15 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { SCENES } from "@/lib/assets";
+import { contactWhatsAppUrl } from "@/lib/contact";
 import { HeroRotator } from "./hero-rotator";
-import { LiveFeed } from "./live-feed";
 import { Container, Eyebrow, ShotFrame } from "./sheet";
 
-const TRUST = ["Sin instalar nada", "Avisos por WhatsApp y email", "Agenda, internación, ventas y caja", "Portal para los dueños"];
+const TRUST = ["14 días gratis, sin tarjeta", "Sin instalar nada", "En la compu, la tablet o el celular", "Avisos por WhatsApp y email"];
 
 export function Hero() {
+  const trial = contactWhatsAppUrl("¡Hola! Quiero probar Huella 14 días gratis en mi veterinaria.");
   return (
     <section aria-labelledby="hero-title" className="relative pb-14 pt-28 sm:pb-20 sm:pt-40">
       <Container>
@@ -34,48 +33,23 @@ export function Hero() {
             <span className="text-ink">Vos atendés; Huella se acuerda.</span>
           </p>
           <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
-            <Link href="/login" className={buttonClass("primary", "lg", "h-14 gap-3 pl-7 pr-2 text-[16px]")}>
-              <span className="flex-1 text-left">Probá la demo</span>
+            <a
+              href={trial ?? "/login"}
+              {...(trial ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className={buttonClass("primary", "lg", "h-14 gap-3 pl-7 pr-2 text-[16px]")}
+            >
+              <span className="flex-1 text-left">Probá gratis 14 días</span>
               <span className="grid size-10 place-items-center rounded-full bg-night-fg text-night" aria-hidden>
                 <ArrowUpRight className="size-[18px]" strokeWidth={1.75} />
               </span>
-            </Link>
-            <a href="#como-funciona" className={buttonClass("secondary", "lg", "h-14 px-7 text-[16px]")}>
-              Ver cómo funciona
             </a>
+            <Link href="/login" className={buttonClass("secondary", "lg", "h-14 px-7 text-[16px]")}>
+              Ver la demo
+            </Link>
           </div>
         </div>
 
-        {/* El producto y un paciente: captura real del panel en un marco de vidrio + foto con la actividad en vivo encima.
-            En el celular no se muestra: apilado era una pared de imágenes que no sumaba. Sin `priority`: las imágenes son lazy,
-            así el celular (donde están ocultas) no las descarga y en desktop, al estar cerca del pliegue, cargan igual enseguida. */}
-        <div className="rise mt-16 hidden grid-cols-1 gap-3 sm:grid lg:grid-cols-12" style={{ "--i": 4 } as React.CSSProperties}>
-          <div className="glass relative order-1 overflow-hidden rounded-[28px] p-1.5 sm:rounded-[32px] sm:p-2 lg:order-2 lg:col-span-4">
-            <div className="relative h-[420px] overflow-hidden rounded-[22px] bg-sunken sm:h-[480px] lg:h-full lg:min-h-[480px] lg:rounded-[24px]">
-              <Image
-                src={SCENES.heroClinica}
-                alt="Un border collie descansando en el piso de una clínica mientras alguien lo acaricia"
-                fill
-                sizes="(min-width:1024px) 400px, 92vw"
-                className="object-cover object-[58%_40%]"
-              />
-              <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-night/45 to-transparent" />
-              {/* Actividad de la clínica en vivo, apoyada sobre la foto */}
-              <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
-                <p className="sr-only">Ejemplos de lo que pasa en la clínica: avisos enviados, turnos, internados, ventas y caja.</p>
-                <LiveFeed />
-              </div>
-            </div>
-          </div>
-          <ShotFrame
-            className="order-2 lg:order-1 lg:col-span-8"
-            shots={[{ src: "/images/screens/panel-inicio.webp", alt: "Pantalla de inicio del panel de Huella: el próximo turno, la agenda de hoy y a quién hay que avisar" }]}
-            path="huella.app/panel"
-            sizes="(min-width:1280px) 780px, (min-width:1024px) 62vw, 92vw"
-          />
-        </div>
-
-        <ul className="mt-6 flex flex-wrap gap-2 sm:mt-8">
+        <ul className="rise mt-8 flex flex-wrap gap-2" style={{ "--i": 3 } as React.CSSProperties}>
           {TRUST.map((t) => (
             <li key={t} className="pill-white inline-flex h-9 items-center gap-2 rounded-full pl-1.5 pr-3.5 text-[13.5px] font-medium text-ink-2">
               <span className="grid size-6 place-items-center rounded-full bg-night text-night-fg" aria-hidden>
@@ -85,6 +59,16 @@ export function Hero() {
             </li>
           ))}
         </ul>
+
+        {/* El producto: captura real del panel en un marco de vidrio. En el celular no se muestra (no se lee en una pantalla chica).
+            Sin `priority`: es lazy, así el celular no la descarga y en desktop, cerca del pliegue, carga igual enseguida. */}
+        <div className="rise mt-16 hidden sm:block" style={{ "--i": 4 } as React.CSSProperties}>
+          <ShotFrame
+            shots={[{ src: "/images/screens/panel-inicio.webp", alt: "Pantalla de inicio del panel de Huella: el próximo turno, la agenda de hoy y a quién hay que avisar" }]}
+            path="huella.app/panel"
+            sizes="(min-width:1280px) 1160px, 92vw"
+          />
+        </div>
       </Container>
     </section>
   );

@@ -9,9 +9,8 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/format";
 
 export const NAV_LINKS = [
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#modulos", label: "Módulos" },
-  { href: "#para-los-duenos", label: "Para los dueños" },
+  { href: "#producto", label: "Cómo funciona" },
+  { href: "#empezar", label: "Para empezar" },
   { href: "#planes", label: "Planes" },
   { href: "#preguntas", label: "Preguntas" },
 ];

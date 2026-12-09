@@ -22,16 +22,6 @@ html:has(.landing) { scroll-behavior: smooth; }
 .faq-item summary { list-style: none; }
 .faq-item summary::-webkit-details-marker { display: none; }
 
-/* Puntos de "escribiendo…" de WhatsApp: pulso de opacidad (+2px), apto también para movimiento reducido */
-@keyframes wa-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
-.wa-dot { animation: wa-dot 1s ease-in-out infinite; }
-.wa-dot:nth-child(2) { animation-delay: 0.15s; }
-.wa-dot:nth-child(3) { animation-delay: 0.3s; }
-
-/* Anillo del "toque" simulado */
-@keyframes tap-ring { 0% { opacity: 0.55; } 100% { opacity: 0; } }
-.tap-ring { animation: tap-ring 700ms ease-out both; }
-
 /* La entrada del hero (.rise) en movimiento reducido: fundido sin desplazamiento, en vez de saltar al final */
 @keyframes rise-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {

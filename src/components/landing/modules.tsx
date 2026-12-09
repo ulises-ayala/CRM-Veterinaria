@@ -2,13 +2,15 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { ArrowRight, BedDouble, ChartColumn, Check, Plus, Stethoscope, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
-import { buttonClass } from "@/components/ui/button";
+import Image from "next/image";
+import { BedDouble, ChartColumn, Check, Plus, Smartphone, Stethoscope, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/format";
+import { FadeIn } from "./bits/fade-in";
 import { travel, useMotionPreference } from "./bits/motion-preference";
 import { Container, SHOT_ASPECT, Sheet, SheetHeader, ShotPicture } from "./sheet";
 
-type Shot = { label: string; src: string; alt: string; path: string };
+/** `phone`: captura de celular (780×1688), se muestra como teléfono centrado dentro del marco. */
+type Shot = { label: string; src: string; alt: string; path: string; phone?: boolean };
 type Area = {
   id: string;
   tab: string;
@@ -107,6 +109,30 @@ const AREAS: Area[] = [
       { label: "Análisis", src: "/images/screens/panel-analisis.webp", alt: "Tabla dinámica de ventas por rubro y mes con mapa de calor", path: "huella.app/panel/estadisticas" },
     ],
   },
+  {
+    id: "portal",
+    tab: "Portal de los dueños",
+    Icon: Smartphone,
+    title: "Los dueños ven todo desde el celular.",
+    lead: "Cada dueño tiene su portal con sus mascotas y lo que les toca. Menos llamadas para preguntar y más turnos pedidos a tiempo.",
+    bullets: [
+      "Cada mascota con su historial y la fecha de la próxima vacuna o desparasitación.",
+      "El aviso le llega por WhatsApp o email unos días antes del vencimiento.",
+      "Un botón para escribirle a la clínica y pedir turno.",
+      "Entra con un enlace que le manda la clínica: sin contraseña y sin instalar nada.",
+    ],
+    shots: [
+      { label: "Portal", src: "/images/screens/portal-movil.webp", alt: "Portal de una dueña en el celular: sus mascotas, si están al día y un botón para escribirle a la clínica", path: "huella.app/c/san-roque/portal", phone: true },
+    ],
+  },
+];
+
+/** Los cuatro pasos que pasan solos (DESIGN.md §12): una tira corta arriba de las áreas. */
+const FLOW = [
+  { title: "Registrás la vacuna", text: "Elegís la vacuna y la fecha en la ficha. Son dos toques." },
+  { title: "Huella agenda la próxima", text: "Según el plan sanitario de tu clínica, la fecha queda calculada." },
+  { title: "Le avisa al dueño", text: "Unos días antes, por WhatsApp o email, con el mensaje ya escrito." },
+  { title: "El dueño pide turno", text: "Lo ve en su portal, con un botón para escribirle a la clínica." },
 ];
 
 /** Marco de vidrio con la captura activa; al cambiar, la nueva se funde sobre la anterior. */
@@ -130,7 +156,20 @@ function Frame({ shot }: { shot: Shot }) {
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
             transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
           >
-            <ShotPicture src={shot.src} alt={shot.alt} sizes="(min-width:1024px) 720px, 92vw" />
+            {shot.phone ? (
+              <div className="absolute inset-0 grid place-items-center bg-brand-100 p-4 sm:p-6">
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={780}
+                  height={1688}
+                  sizes="(min-width:640px) 260px, 70vw"
+                  className="h-full w-auto rounded-[24px] shadow-[0_20px_40px_-20px_rgb(15_23_42/0.45)] ring-1 ring-line sm:rounded-[28px]"
+                />
+              </div>
+            ) : (
+              <ShotPicture src={shot.src} alt={shot.alt} sizes="(min-width:1024px) 720px, 92vw" />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -165,15 +204,36 @@ export function Modules() {
   }
 
   return (
-    <Sheet tone="stage" id="modulos" labelledBy="modulos-titulo">
+    <Sheet tone="stage" id="producto" labelledBy="producto-titulo">
       <Container>
-        <SheetHeader id="modulos-titulo" eyebrow="Todo Huella, por módulo" title="Más que vacunas:" muted="la clínica entera.">
-          Atención, internación, mostrador, caja y números en un solo sistema, con los mismos datos de punta a punta.
-          <span className="hidden sm:inline"> Elegí un área y mirá el panel real, con datos de ejemplo.</span>
+        <SheetHeader id="producto-titulo" eyebrow="Cómo funciona" title="Registrás una vacuna." muted="Huella se acuerda del resto.">
+          Y ordena la clínica entera: atención, internación, mostrador, caja, números y el portal de los dueños, con los mismos datos de punta a punta.
         </SheetHeader>
 
+        <ol className="mt-10 grid grid-cols-1 gap-2 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
+          {FLOW.map((f, i) => (
+            <FadeIn as="li" key={f.title} delay={i * 0.06} className="flex gap-3 rounded-[22px] bg-white/60 p-4 ring-1 ring-edge">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-night font-display text-[14px] font-semibold text-night-fg" aria-hidden>
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-ink">
+                  <span className="sr-only">Paso {i + 1}: </span>
+                  {f.title}
+                </h3>
+                <p className="mt-1 text-[14px] leading-snug text-ink-2">{f.text}</p>
+              </div>
+            </FadeIn>
+          ))}
+        </ol>
+
+        <h3 className="mt-14 text-[22px] font-medium tracking-[-0.03em] text-ink sm:mt-16 sm:text-[26px]">
+          Todo Huella, por área
+          <span className="hidden text-ink-3 sm:inline">: elegí una y mirá el panel real, con datos de ejemplo.</span>
+        </h3>
+
         {/* En el celular: un desplegable por área, solo texto (las capturas del panel no se leen en una pantalla chica) */}
-        <div className="mt-8 space-y-2 sm:hidden">
+        <div className="mt-5 space-y-2 sm:hidden">
           {AREAS.map((a) => (
             <details key={a.id} className="faq-item group glass rounded-[24px] transition-colors duration-300 open:bg-white/85">
               <summary className="flex cursor-pointer items-center gap-3 rounded-[24px] p-3 text-[17px] font-semibold tracking-[-0.01em]">
@@ -207,7 +267,7 @@ export function Modules() {
         <div className="hidden sm:block">
 
           {/* Selector: pista hundida con la opción activa en tinta. En mobile se desliza dentro de su caja, sin ensanchar la página */}
-          <div className="mt-14 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="mt-6 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div
               role="tablist"
               aria-label="Áreas de Huella"
@@ -295,13 +355,6 @@ export function Modules() {
             </div>
           </div>
         </div>
-
-        <p className="mt-12 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-ink-2 sm:mt-16">
-          Y los dueños tienen su propio portal, desde el celular.
-          <a href="#para-los-duenos" className={buttonClass("secondary", "sm", "h-9 px-4")}>
-            Ver el portal <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
-          </a>
-        </p>
       </Container>
     </Sheet>
   );

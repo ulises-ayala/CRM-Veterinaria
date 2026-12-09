@@ -1,14 +1,11 @@
 import { MotionConfig } from "motion/react";
 import "@/components/landing/landing.css";
-import { ClinicStory } from "@/components/landing/clinic-story";
 import { Faq } from "@/components/landing/faq";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Footer } from "@/components/landing/footer";
 import { Hero } from "@/components/landing/hero";
-import { HowItWorks } from "@/components/landing/how-it-works";
 import { Modules } from "@/components/landing/modules";
 import { LandingNav } from "@/components/landing/nav";
-import { Owners } from "@/components/landing/owners";
 import { Pricing } from "@/components/landing/pricing";
 import { WhatsAppFloat } from "@/components/landing/whatsapp-float";
 import { Steps } from "@/components/landing/steps";
@@ -22,10 +19,7 @@ export default function Landing() {
       <LandingNav />
       <main>
         <Hero />
-        <HowItWorks />
         <Modules />
-        <ClinicStory />
-        <Owners />
         <Steps />
         <Pricing />
         <Faq />

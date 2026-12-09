@@ -6,9 +6,8 @@ import { WhatsAppIcon } from "./bits/whatsapp-icon";
 import { Container } from "./sheet";
 
 const PRODUCT = [
-  ["#como-funciona", "Cómo funciona"],
-  ["#modulos", "Módulos"],
-  ["#para-los-duenos", "Para los dueños"],
+  ["#producto", "Cómo funciona"],
+  ["#empezar", "Para empezar"],
   ["#planes", "Planes"],
   ["#preguntas", "Preguntas frecuentes"],
 ] as const;
