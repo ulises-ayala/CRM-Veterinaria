@@ -72,10 +72,30 @@ interface ShellProps {
   children: React.ReactNode;
 }
 
+/**
+ * Contador de un ítem del menú: píldora suave de la paleta (celeste de marca; rojo suave si es algo vencido).
+ * Sobre el ítem activo (tinta) se vuelve translúcida para no competir.
+ */
+function NavCount({ n, label, tone = "brand" }: { n: number; label: string; tone?: "brand" | "danger" }) {
+  if (n <= 0) return null;
+  return (
+    <span
+      className={cn(
+        "tnum grid h-6 min-w-6 place-items-center rounded-full px-2 text-[12px] font-semibold",
+        tone === "danger" ? "bg-danger-soft text-danger-ink" : "bg-brand-100 text-brand-800",
+        "group-aria-[current=page]:bg-white/15 group-aria-[current=page]:text-night-fg",
+      )}
+      aria-label={`${n} ${label}`}
+    >
+      {n}
+    </span>
+  );
+}
+
 function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSalesCount, waitingCount, stayCount, onNavigate }: { isAdmin: boolean; canInventory: boolean; canReports: boolean; overdueCount: number; pendingSalesCount: number; waitingCount: number; stayCount: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Principal" className="flex flex-col gap-0.5">
+    <nav aria-label="Principal" className="flex flex-col gap-1">
       {NAV_ITEMS.filter((i) => (!("adminOnly" in i && i.adminOnly) || isAdmin) && (!("inventoryOnly" in i && i.inventoryOnly) || canInventory) && (!("reportsOnly" in i && i.reportsOnly) || canReports)).map((item) => {
         const Icon = ICONS[item.icon];
         const active = "exact" in item && item.exact ? pathname === item.href : [item.href, ...("also" in item ? item.also : [])].some((h) => pathname.startsWith(h));
@@ -87,45 +107,17 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
             aria-current={active ? "page" : undefined}
             className={cn(
               // Alto fluido: con poco alto de ventana (zoom alto) los ítems se achican en vez de pedir scroll.
-              "group flex h-[clamp(30px,4.3dvh,40px)] shrink-0 items-center gap-3 rounded-full px-3.5 text-[14.5px] font-medium",
+              "group flex h-[clamp(34px,5dvh,46px)] shrink-0 items-center gap-3.5 rounded-full px-4 text-[15.5px] font-medium",
               "transition-[background-color,color,transform] duration-150 ease-snap active:scale-[0.98]",
               active ? "bg-night text-night-fg" : "text-ink-2 hover:bg-white/70 hover:text-ink",
             )}
           >
-            <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
+            <Icon className="size-5" strokeWidth={1.75} aria-hidden />
             <span className="flex-1">{item.label}</span>
-            {item.icon === "cart" && pendingSalesCount > 0 && (
-              <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-fg"
-                aria-label={`${pendingSalesCount} pendientes de cobro`}
-              >
-                {pendingSalesCount}
-              </span>
-            )}
-            {item.icon === "door" && waitingCount > 0 && (
-              <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-fg"
-                aria-label={`${waitingCount} en espera`}
-              >
-                {waitingCount}
-              </span>
-            )}
-            {item.icon === "bed" && stayCount > 0 && (
-              <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-apricot px-1.5 text-[11px] font-semibold text-apricot-fg"
-                aria-label={`${stayCount} internados o en guardería`}
-              >
-                {stayCount}
-              </span>
-            )}
-            {item.icon === "bell" && overdueCount > 0 && (
-              <span
-                className="tnum grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-snow"
-                aria-label={`${overdueCount} vencidos`}
-              >
-                {overdueCount}
-              </span>
-            )}
+            {item.icon === "cart" && <NavCount n={pendingSalesCount} label="pendientes de cobro" />}
+            {item.icon === "door" && <NavCount n={waitingCount} label="en espera" />}
+            {item.icon === "bed" && <NavCount n={stayCount} label="internados o en guardería" />}
+            {item.icon === "bell" && <NavCount n={overdueCount} label="vencidos" tone="danger" />}
           </Link>
         );
       })}
@@ -135,7 +127,7 @@ function NavList({ isAdmin, canInventory, canReports, overdueCount, pendingSales
 
 function SidebarContent(props: Omit<ShellProps, "children" | "dateLabel" | "userName" | "roleLabel" | "logoutAction"> & { onNavigate?: () => void }) {
   return (
-    <div className="flex h-full flex-col px-3 pb-3 pt-[clamp(12px,2dvh,18px)] text-ink">
+    <div className="flex h-full flex-col px-4 pb-4 pt-[clamp(12px,2.4dvh,22px)] text-ink">
       <Link href="/panel" onClick={props.onNavigate} className={cn("mb-[clamp(10px,2.6dvh,24px)] flex shrink-0 items-center gap-3 rounded-full px-1.5 py-1", props.onNavigate && "pr-11")}>
         {props.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -309,7 +301,7 @@ export function AppShell({ children, dateLabel, userName, roleLabel, logoutActio
   }, []);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[288px_1fr]">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-pop"
@@ -382,7 +374,7 @@ export function AppShell({ children, dateLabel, userName, roleLabel, logoutActio
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Menú" side="left" hideTitle className="w-[284px]">
+        <DialogContent title="Menú" side="left" hideTitle className="w-[300px]">
           <SidebarContent {...sidebarProps} waitingCount={waitingCount} onNavigate={() => setOpen(false)} />
         </DialogContent>
       </Dialog>
