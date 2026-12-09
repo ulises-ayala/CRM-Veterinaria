@@ -5,7 +5,7 @@ import { Container, Sheet, SheetHeader } from "./sheet";
 const FAQ = [
   { q: "¿Hay que instalar algo?", a: "No. Huella funciona en el navegador, en la compu del mostrador, en una tablet o en el celular. Entrás, cargás y listo." },
   { q: "¿Los dueños necesitan contraseña?", a: "No. Reciben un enlace mágico por email: dura 30 minutos y se usa una sola vez. Si lo necesitan de nuevo, piden otro." },
-  { q: "¿Puedo pasar mis datos desde Excel u otro sistema?", a: "Sí, te ayudamos con la migración en todos los planes. Nos mandás tus planillas o la exportación de tu sistema anterior y cargamos dueños, mascotas y vacunas con vos, sin que tengas que dejar de atender. En el plan Centro la carga la hacemos nosotros." },
+  { q: "¿Puedo pasar mis datos desde Excel u otro sistema?", a: "Sí, la migración está incluida en todos los planes, sin costo extra. Nos mandás tus planillas o la exportación de tu sistema anterior y cargamos dueños, mascotas y vacunas con vos, sin que tengas que dejar de atender." },
   { q: "¿Funciona en el celular?", a: "Sí. El portal de los dueños está pensado para el celular, y el panel de la clínica se adapta a tablet y teléfono." },
   { q: "¿Los datos de mi clínica están separados de otras?", a: "Sí. Cada clínica ve solamente lo suyo: sus pacientes, sus dueños, su agenda y su plan sanitario." },
   { q: "¿Sirve también para el petshop y las ventas?", a: "Sí. Tiene punto de venta con lector de código de barras, presupuestos y pedidos, comprobantes para imprimir y un inventario con stock, compras a proveedores y alertas de stock mínimo. Los comprobantes son internos de la clínica: no emite facturas electrónicas." },

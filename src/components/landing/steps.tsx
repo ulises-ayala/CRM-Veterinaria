@@ -57,7 +57,7 @@ export function Steps() {
               <span className="text-ink-2"> Te ayudamos a pasar tus datos.</span>
             </h3>
             <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-2">
-              Dueños, mascotas y vacunas aplicadas: no empezás de cero ni perdés el historial. En el plan Centro la carga la hacemos nosotros.
+              Dueños, mascotas y vacunas aplicadas: no empezás de cero ni perdés el historial. Está incluido en todos los planes, sin costo extra.
             </p>
             {migrate && (
               <a

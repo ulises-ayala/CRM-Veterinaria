@@ -22,16 +22,16 @@ const PLANS = [
   },
   {
     name: "Clínica",
-    price: 25,
+    price: 20,
     featured: true,
     for: "Para la clínica con mostrador, internación y petshop.",
     features: ["Hasta 6 usuarios", "Todo lo de Consultorio", "Internación y guardería", "Punto de venta, inventario y compras", "Caja y cuentas corrientes", "Estadísticas y reportes"],
   },
   {
     name: "Centro",
-    price: 40,
+    price: 30,
     for: "Para equipos grandes que quieren arrancar acompañados.",
-    features: ["Usuarios ilimitados", "Todo lo de Clínica", "Cargamos tus datos desde Excel", "Capacitación para tu equipo", "Soporte prioritario por WhatsApp"],
+    features: ["Usuarios ilimitados", "Todo lo de Clínica", "Acompañamiento en la puesta en marcha", "Capacitación para tu equipo", "Soporte prioritario por WhatsApp"],
   },
 ] as const;
 
