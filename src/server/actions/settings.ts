@@ -2,11 +2,11 @@
 
 import { db } from "@/server/db";
 import { requirePermission } from "@/server/auth/staff";
-import { agendaSettingsSchema, clinicSchema, eventTypeSchema, serviceTypeSchema, passwordSchema, roleSchema, staffCreateSchema } from "@/lib/settings-schemas";
+import { agendaSettingsSchema, clinicSchema, eventTypeSchema, serviceTypeSchema, licenseSchema, passwordSchema, roleSchema, staffCreateSchema } from "@/lib/settings-schemas";
 import { updateClinic } from "@/server/services/clinic";
 import { createEventType, deleteEventType, updateAgendaSettings, updateEventType } from "@/server/services/settings";
 import { createServiceType, deleteServiceType, moveServiceType, updateServiceType } from "@/server/services/service-types";
-import { changeStaffRole, createStaff, deleteStaff, resetStaffPassword } from "@/server/services/staff-users";
+import { changeStaffRole, createStaff, deleteStaff, resetStaffPassword, setStaffLicense } from "@/server/services/staff-users";
 import { formObject, run } from "./util";
 
 /** Todas las acciones exigen rol ADMIN (requirePermission("configure")) y usan el clinicId de la sesión. */
@@ -68,6 +68,13 @@ export async function resetStaffPasswordAction(id: string, fd: FormData) {
   return run(async () => {
     const { clinicId } = await requirePermission("configure");
     return resetStaffPassword(db, clinicId, id, passwordSchema.parse(fd.get("password")));
+  });
+}
+
+export async function setStaffLicenseAction(id: string, license: string) {
+  return run(async () => {
+    const { clinicId } = await requirePermission("configure");
+    return setStaffLicense(db, clinicId, id, licenseSchema.parse(license));
   });
 }
 

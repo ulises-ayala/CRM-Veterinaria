@@ -186,8 +186,8 @@ async function main(): Promise<string> {
 
   const passwordHash = bcrypt.hashSync("demo1234", 10);
   const [admin, vet, reception] = await Promise.all([
-    db.staffUser.create({ data: { clinicId, name: "Dra. Mariana Ledesma", email: "admin@sanroque.vet", passwordHash, role: "ADMIN" } }),
-    db.staffUser.create({ data: { clinicId, name: "Dr. Tomás Aguirre", email: "vet@sanroque.vet", passwordHash, role: "VET" } }),
+    db.staffUser.create({ data: { clinicId, name: "Dra. Mariana Ledesma", email: "admin@sanroque.vet", passwordHash, role: "ADMIN", license: "MP 0001 (demo)" } }),
+    db.staffUser.create({ data: { clinicId, name: "Dr. Tomás Aguirre", email: "vet@sanroque.vet", passwordHash, role: "VET", license: "MP 0002 (demo)" } }),
     db.staffUser.create({ data: { clinicId, name: "Rocío Paz", email: "recepcion@sanroque.vet", passwordHash, role: "RECEPTION" } }),
   ]);
   const vets = [admin.id, vet.id];

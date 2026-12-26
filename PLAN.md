@@ -104,7 +104,7 @@ Los recordatorios también se pueden crear **a mano** (ej: "control post-cirugí
 ### 4.4 Multi-tenant y permisos
 - Toda query del panel filtra por `clinicId` de la sesión. Usar helpers en `src/server/` (ej: `requireStaff()` devuelve `{ user, clinicId }`); **nunca** confiar en un `clinicId` que venga del cliente.
 - Portal del dueño: solo puede ver mascotas vinculadas vía `PetOwner` a su `ownerId`. Verificar en cada página/acción.
-- Roles: ADMIN (todo + configuración), VET (todo menos configuración), RECEPTION (todo menos borrar y configuración). Simple, chequeado en el servidor.
+- Roles: ADMIN (todo + configuración), VET (todo menos configuración), RECEPTION (todo menos borrar, recetar y configuración). Simple, chequeado en el servidor.
 
 ### 4.5 Login
 - **Staff**: email + contraseña en `/login`.
@@ -234,5 +234,10 @@ Registro y búsqueda de clientes y pacientes · historia clínica en línea de t
   - sucursales;
   - backups automáticos;
   - cuota de almacenamiento.
+
+- **Hecho fuera de esas fases: recetas y consentimientos** (`PetDocument`)
+  - se emiten desde la ficha y quedan guardados para reimprimir; no se editan, se eliminan y se vuelven a hacer;
+  - copian profesional, matrícula, firmante y peso como estaban al emitirse;
+  - pendiente: firma del dueño desde el portal.
 
 MyVete aclara que sus ventas no emiten ticket fiscal. La factura electrónica AFIP/ARCA queda como mejora posible, no como paridad.

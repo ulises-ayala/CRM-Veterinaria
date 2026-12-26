@@ -10,6 +10,9 @@ import { getPetDetail } from "@/server/services/pets";
 import { Badge } from "@/components/ui/badge";
 import { SearchInput } from "@/components/ui/search-input";
 import { PetDocumentsMenu } from "@/components/pets/pet-documents-menu";
+import { PetDocumentsSection } from "@/components/pets/pet-documents-section";
+import { listPetDocuments } from "@/server/services/pet-documents";
+import type { PetDocumentKind } from "@/lib/pet-documents";
 import { eventMatches } from "@/lib/history-search";
 import { listPetTransfers } from "@/server/services/transfers";
 import { formatBytes } from "@/lib/file-type";
@@ -65,7 +68,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
   const today = todayDate(clinic.timezone);
   const todayInput = toDateInput(today);
 
-  const [staff, notifications, allTypes, allOwners, payments, transfers, catalog, sales, orders, serviceTypes, stay, reservedStays, kennels, rates] = await Promise.all([
+  const [staff, notifications, allTypes, allOwners, payments, transfers, catalog, sales, orders, serviceTypes, stay, reservedStays, kennels, rates, documents] = await Promise.all([
     db.staffUser.findMany({ where: { clinicId, role: { in: ["ADMIN", "VET"] } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     listPetNotifications(db, clinicId, pet.id),
     db.eventType.findMany({ where: { clinicId, active: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
@@ -80,11 +83,14 @@ export default async function PetPage({ params, searchParams }: { params: Promis
     petReservedStays(db, clinicId, pet.id),
     db.kennel.findMany({ where: { clinicId, active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], include: { stays: { where: { status: "ACTIVE" }, select: { pet: { select: { name: true } } } } } }),
     db.product.findMany({ where: { clinicId, kind: "SERVICE", active: true, priceMode: "FIXED" }, orderBy: { name: "asc" }, select: { id: true, name: true, priceCents: true } }),
+    listPetDocuments(db, clinicId, pet.id),
   ]);
   const orderByEvent = new Map(orders.map((o) => [o.eventId, { saleId: o.id, number: o.number, status: o.status, totalCents: o.totalCents }]));
   const types = allTypes.filter((t) => !t.species || t.species.split(",").includes(pet.species));
   const linked = new Set(pet.owners.map((o) => o.ownerId));
   const candidates = allOwners.filter((o) => !linked.has(o.id)).map((o) => ({ value: o.id, label: fullName(o), hint: o.dni ? `DNI ${o.dni}` : undefined }));
+
+  const documentContext = { petId: pet.id, petName: pet.name, today: todayInput, staff, currentStaffId: user.id, owners: pet.owners.map((o) => ({ id: o.ownerId, name: fullName(o.owner) })) };
 
   const primary = pet.owners[0]?.owner;
   const age = ageLabel(pet.birthDate, today);
@@ -222,7 +228,7 @@ export default async function PetPage({ params, searchParams }: { params: Promis
             </a>
           )}
           {primary && <PortalAccessButton ownerId={primary.id} ownerFirstName={primary.firstName} phone={primary.phone} clinicName={clinic.name} variant="soft" />}
-          <PetDocumentsMenu petId={pet.id} />
+          <PetDocumentsMenu ctx={documentContext} canPrescribe={can(user.role, "prescribe")} />
           <PetActionsMenu
             pet={{ id: pet.id, name: pet.name, species: pet.species, breed: pet.breed, sex: pet.sex, birthDate: pet.birthDate ? toDateInput(pet.birthDate) : null, neutered: pet.neutered, deceased: pet.deceased, adopted: pet.adopted, adoptedAt: pet.adoptedAt ? toDateInput(pet.adoptedAt) : null, color: pet.color, microchip: pet.microchip, notes: pet.notes, photoUrl: pet.photoUrl }}
             canDelete={can(user.role, "delete")}
@@ -319,6 +325,12 @@ export default async function PetPage({ params, searchParams }: { params: Promis
         </div>
 
         <div className="space-y-3 sm:space-y-4">
+          <PetDocumentsSection
+            rows={documents.map((d) => ({ id: d.id, kind: d.kind as PetDocumentKind, title: d.title, dateLabel: formatDate(d.date), staffName: d.staffName }))}
+            ctx={documentContext}
+            canPrescribe={can(user.role, "prescribe")}
+            canDelete={can(user.role, "delete")}
+          />
           <Section className="glass rise rounded-card p-5 sm:p-6" title="Recordatorios" description={reminderSummary || undefined} action={<NewReminderDialog petId={pet.id} petName={pet.name} today={todayInput} />}>
             {rows.length === 0 ? (
               <p className="flex items-center gap-3 rounded-control bg-sunken px-4 py-4 text-sm text-ink-2">

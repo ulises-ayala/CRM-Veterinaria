@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, MoreHorizontal, ShieldCheck, Trash2, UserPlus } from "lucide-react";
+import { BadgeCheck, KeyRound, MoreHorizontal, ShieldCheck, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter } from "@/
 import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { Field, Input, Select } from "@/components/ui/field";
 import { PersonAvatar } from "@/components/ui/avatar";
-import { changeStaffRoleAction, createStaffAction, deleteStaffAction, resetStaffPasswordAction } from "@/server/actions/settings";
+import { changeStaffRoleAction, createStaffAction, deleteStaffAction, resetStaffPasswordAction, setStaffLicenseAction } from "@/server/actions/settings";
 import { ROLES, ROLE_LABEL, type Role } from "@/lib/constants";
 import type { FieldErrors } from "@/lib/schemas";
 
@@ -21,6 +21,7 @@ export interface StaffRow {
   name: string;
   email: string;
   role: string;
+  license: string | null;
 }
 
 const ROLE_HELP: Record<Role, string> = {
@@ -107,10 +108,41 @@ function ResetForm({ user, onDone }: { user: StaffRow; onDone: () => void }) {
   );
 }
 
+function LicenseForm({ user, onDone }: { user: StaffRow; onDone: () => void }) {
+  const router = useRouter();
+  const [pending, startTransition] = React.useTransition();
+  const [error, setError] = React.useState<string | null>(null);
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const license = String(new FormData(e.currentTarget).get("license") ?? "");
+    startTransition(async () => {
+      const res = await setStaffLicenseAction(user.id, license);
+      if (!res.ok) return setError(res.error);
+      toast.success(`Matrícula de ${user.name} guardada`);
+      onDone();
+      router.refresh();
+    });
+  }
+  return (
+    <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+      <DialogBody>
+        <Field label="Matrícula" htmlFor="l-license" error={error ?? undefined} hint="Sale impresa en las recetas y los consentimientos.">
+          <Input id="l-license" name="license" maxLength={40} defaultValue={user.license ?? ""} placeholder="Ej: MP 1234" autoFocus autoComplete="off" aria-invalid={!!error} />
+        </Field>
+      </DialogBody>
+      <DialogFooter>
+        <DialogClose asChild><Button variant="ghost">Cancelar</Button></DialogClose>
+        <Button type="submit" loading={pending}>Guardar matrícula</Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
 export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; currentUserId: string }) {
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
   const [resetting, setResetting] = React.useState<StaffRow | null>(null);
+  const [licensing, setLicensing] = React.useState<StaffRow | null>(null);
   const [removing, setRemoving] = React.useState<StaffRow | null>(null);
   const [pending, startTransition] = React.useTransition();
 
@@ -145,7 +177,7 @@ export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; curr
                   <p className="flex flex-wrap items-center gap-2 font-medium leading-snug">
                     {u.name} {me && <Badge tone="brand">Vos</Badge>}
                   </p>
-                  <p className="truncate text-[13px] text-ink-3">{u.email}</p>
+                  <p className="truncate text-[13px] text-ink-3">{u.email}{u.license && ` · ${u.license}`}</p>
                 </div>
                 <div className="w-44">
                   <label className="sr-only" htmlFor={`role-${u.id}`}>Rol de {u.name}</label>
@@ -158,6 +190,7 @@ export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; curr
                     <Button variant="ghost" size="icon" aria-label={`Acciones para ${u.name}`}><MoreHorizontal className="size-[18px]" strokeWidth={1.75} /></Button>
                   </DropdownTrigger>
                   <DropdownContent>
+                    {u.role !== "RECEPTION" && <DropdownItem onSelect={() => setLicensing(u)}><BadgeCheck strokeWidth={1.75} /> {u.license ? "Cambiar matrícula" : "Cargar matrícula"}</DropdownItem>}
                     <DropdownItem onSelect={() => setResetting(u)}><KeyRound strokeWidth={1.75} /> Cambiar contraseña</DropdownItem>
                     {!me && (
                       <>
@@ -189,6 +222,11 @@ export function StaffManager({ staff, currentUserId }: { staff: StaffRow[]; curr
       <Dialog open={resetting !== null} onOpenChange={(o) => !o && setResetting(null)}>
         <DialogContent title={`Contraseña de ${resetting?.name ?? ""}`}>
           {resetting && <ResetForm user={resetting} onDone={() => setResetting(null)} />}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={licensing !== null} onOpenChange={(o) => !o && setLicensing(null)}>
+        <DialogContent title={`Matrícula de ${licensing?.name ?? ""}`}>
+          {licensing && <LicenseForm user={licensing} onDone={() => setLicensing(null)} />}
         </DialogContent>
       </Dialog>
       <ConfirmDialog

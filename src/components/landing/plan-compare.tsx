@@ -32,6 +32,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
       ["Vacunas y desparasitaciones con la próxima dosis calculada", ...ALL],
       ["Plan sanitario propio de la clínica", ...ALL],
       ["Ficha clínica y certificados de vacunación y desparasitación para imprimir", ...ALL],
+      ["Recetas y consentimientos informados, listos para imprimir y firmar", ...ALL],
       ["Transferir una mascota a otro dueño", ...ALL],
     ],
   },

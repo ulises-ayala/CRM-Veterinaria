@@ -2,7 +2,9 @@
  * sin tocar IDs existentes. Lo usa el seed (base nueva) y sirve para actualizar una base ya sembrada. */
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { CONSENT_TEMPLATES } from "../src/lib/pet-documents";
 import { defaultStorageRoot, mirrorUpload } from "../src/server/file-mirror";
+import { createConsent, createPrescription } from "../src/server/services/pet-documents";
 import path from "node:path";
 import type { PrismaClient } from "@prisma/client";
 import { addDays, todayDate } from "../src/lib/dates";
@@ -100,5 +102,17 @@ export async function applyClinicalDemo(db: PrismaClient, clinicId: string, opts
     await db.eventAttachment.create({
       data: { clinicId, eventId: ev.id, petId: pet.id, kind: "DOCUMENT", fileName: sm.file, mimeType: "application/pdf", sizeBytes: bytes.length, storageKey: key, createdById: opts.staffId ?? null },
     });
+  }
+
+  // 5. Una receta y un consentimiento emitidos
+  const max = await db.pet.findFirst({ where: { clinicId, name: "Max" }, include: { owners: { orderBy: { isPrimary: "desc" }, take: 1 } } });
+  const vet = await db.staffUser.findFirst({ where: { clinicId, role: "VET" } });
+  if (max && vet && !(await db.petDocument.findFirst({ where: { clinicId, petId: max.id } }))) {
+    const consent = CONSENT_TEMPLATES[0];
+    await createPrescription(db, clinicId, {
+      petId: max.id, date: day(-21), staffUserId: vet.id, diagnosis: "Otitis externa", notes: "Volver a control en 10 días.",
+      items: [{ drug: "Gotas óticas (producto de ejemplo)", quantity: "1 frasco", directions: "4 gotas en cada oído cada 12 horas, durante 10 días. Limpiar antes de aplicar." }],
+    });
+    await createConsent(db, clinicId, { petId: max.id, date: day(-60), staffUserId: vet.id, ownerId: max.owners[0]?.ownerId ?? null, title: consent.title, body: consent.body });
   }
 }

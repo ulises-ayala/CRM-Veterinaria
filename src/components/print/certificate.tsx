@@ -7,9 +7,9 @@ import { formatDate } from "@/lib/dates";
 import { fullName } from "@/lib/format";
 import type { CertificateRow } from "@/server/services/documents";
 
-type PetWithOwners = Pet & { owners: Array<{ owner: Owner; isPrimary: boolean }> };
+export type PetWithOwners = Pet & { owners: Array<{ owner: Owner; isPrimary: boolean }> };
 
-export function PatientBlock({ pet, today }: { pet: PetWithOwners; today: Date }) {
+export function PatientBlock({ pet, today, weight }: { pet: PetWithOwners; today: Date; weight?: string | null }) {
   const owner = pet.owners[0]?.owner;
   const age = ageLabel(pet.birthDate, today);
   return (
@@ -23,6 +23,7 @@ export function PatientBlock({ pet, today }: { pet: PetWithOwners; today: Date }
             ["Raza", pet.breed],
             ["Sexo", `${SEX_LABEL[pet.sex as Sex]}${pet.neutered ? (pet.sex === "FEMALE" ? " · castrada" : " · castrado") : ""}`],
             ["Nacimiento", pet.birthDate ? `${formatDate(pet.birthDate)}${age ? ` (${age})` : ""}` : null],
+            ...(weight ? [["Peso", weight] as [string, string]] : []),
             ["Pelaje", pet.color],
             ["Microchip", pet.microchip],
           ]}

@@ -54,6 +54,7 @@ model Clinic {
   kennels       Kennel[]
   stays         Stay[]
   storedFiles   StoredFile[]
+  petDocuments  PetDocument[]
 }
 
 model StaffUser {
@@ -63,6 +64,8 @@ model StaffUser {
   email        String
   passwordHash String
   role         String   @default("RECEPTION") // ADMIN | VET | RECEPTION
+  /// Matrícula profesional, como se imprime en recetas y consentimientos (ej: "MP 1234").
+  license      String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -89,6 +92,7 @@ model StaffUser {
   stayEntries      StayEntry[]
   stayOrders       StayOrder[]
   stayDoses        StayAdministration[]
+  petDocuments     PetDocument[]
 
   @@unique([clinicId, email])
 }
@@ -161,6 +165,7 @@ model Pet {
   transfers    PetTransfer[]
   sales        Sale[]
   stays        Stay[]
+  documents    PetDocument[]
 
   @@index([clinicId, name])
   @@index([clinicId, species])
@@ -451,6 +456,46 @@ model Payment {
   @@index([ownerId])
   @@index([petId])
   @@index([saleId])
+}
+
+/// Receta o consentimiento emitido. No se edita: profesional, firmante y peso quedan copiados como estaban al emitirlo.
+model PetDocument {
+  id           String   @id @default(cuid())
+  clinicId     String
+  petId        String
+  kind         String // PRESCRIPTION | CONSENT
+  title        String // receta: los medicamentos; consentimiento: el procedimiento
+  date         DateTime
+  staffUserId  String?
+  staffName    String
+  staffLicense String?
+  ownerName    String? // consentimiento: quién autoriza (null = se completa a mano)
+  ownerDni     String?
+  weightKg     Float?
+  diagnosis    String?
+  body         String? // receta: observaciones; consentimiento: texto que se firma
+  createdAt    DateTime @default(now())
+
+  clinic    Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  pet       Pet               @relation(fields: [petId], references: [id], onDelete: Cascade)
+  staffUser StaffUser?        @relation(fields: [staffUserId], references: [id], onDelete: SetNull)
+  items     PetDocumentItem[]
+
+  @@index([clinicId, petId, date])
+}
+
+/// Medicamento de una receta.
+model PetDocumentItem {
+  id         String  @id @default(cuid())
+  documentId String
+  drug       String
+  quantity   String?
+  directions String
+  sortOrder  Int     @default(0)
+
+  document PetDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
 }
 
 /// Copia persistente de un archivo subido cuando no hay Vercel Blob (ver src/server/file-mirror.ts).

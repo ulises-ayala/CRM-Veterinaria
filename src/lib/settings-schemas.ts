@@ -60,6 +60,7 @@ export const staffCreateSchema = z.object({
 export type StaffCreateInput = z.infer<typeof staffCreateSchema>;
 
 export const roleSchema = z.enum(ROLES, { message: "Rol inválido" });
+export const licenseSchema = z.string().trim().max(40, "Máximo 40 caracteres").transform((v) => v || null);
 export const passwordSchema = z.string().min(8, "Mínimo 8 caracteres").max(100);
 
 // ───────────────────────── Turnos y sala de espera (Fase 13) ─────────────────────────

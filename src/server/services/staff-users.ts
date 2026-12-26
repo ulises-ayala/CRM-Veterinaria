@@ -7,7 +7,7 @@ export async function listStaff(db: PrismaClient, clinicId: string) {
   return db.staffUser.findMany({
     where: { clinicId },
     orderBy: [{ role: "asc" }, { name: "asc" }],
-    select: { id: true, name: true, email: true, role: true, createdAt: true },
+    select: { id: true, name: true, email: true, role: true, license: true, createdAt: true },
   });
 }
 
@@ -37,6 +37,14 @@ export async function resetStaffPassword(db: PrismaClient, clinicId: string, id:
   const user = await db.staffUser.findFirst({ where: { id, clinicId } });
   if (!user) throw new DomainError("Esa persona no existe.");
   await db.staffUser.update({ where: { id }, data: { passwordHash: await bcrypt.hash(password, 10) } });
+  return { name: user.name };
+}
+
+/** Matrícula profesional; los documentos ya emitidos conservan la que tenían. */
+export async function setStaffLicense(db: PrismaClient, clinicId: string, id: string, license: string | null) {
+  const user = await db.staffUser.findFirst({ where: { id, clinicId } });
+  if (!user) throw new DomainError("Esa persona no existe.");
+  await db.staffUser.update({ where: { id }, data: { license } });
   return { name: user.name };
 }
 
