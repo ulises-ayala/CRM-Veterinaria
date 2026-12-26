@@ -34,16 +34,16 @@ async function rmQuiet(p: string | null) {
   if (p) await rm(p, { force: true });
 }
 
-/** Borra el archivo local y su copia en Blob. */
-async function removeStored(p: string | null) {
+/** Borra el archivo local y su copia persistente. */
+async function removeStored(db: PrismaClient, p: string | null) {
   if (!p) return;
   await rm(p, { force: true });
-  await mirrorDelete(storageRoot(), p);
+  await mirrorDelete(db, storageRoot(), p);
 }
 
-export async function removeAttachmentFiles(clinicId: string, att: { kind: string; storageKey: string }) {
-  await removeStored(resolveAttachmentPath(clinicId, att.storageKey));
-  if (att.kind === "IMAGE") await removeStored(resolveAttachmentPath(clinicId, att.storageKey, true));
+export async function removeAttachmentFiles(db: PrismaClient, clinicId: string, att: { kind: string; storageKey: string }) {
+  await removeStored(db, resolveAttachmentPath(clinicId, att.storageKey));
+  if (att.kind === "IMAGE") await removeStored(db, resolveAttachmentPath(clinicId, att.storageKey, true));
 }
 
 export interface SaveAttachmentArgs {
@@ -131,19 +131,19 @@ export async function saveAttachmentFromStream(db: PrismaClient, args: SaveAttac
         const thumb = await img.clone().resize(480, 480, { fit: "cover", position: sharp.strategy.attention }).webp({ quality: 74 }).toBuffer();
         await writeFile(resolveAttachmentPath(clinicId, storageKey)!, out);
         await writeFile(resolveAttachmentPath(clinicId, storageKey, true)!, thumb);
-        await mirrorUpload(storageRoot(), resolveAttachmentPath(clinicId, storageKey)!, "image/webp");
-        await mirrorUpload(storageRoot(), resolveAttachmentPath(clinicId, storageKey, true)!, "image/webp");
+        await mirrorUpload(db, storageRoot(), resolveAttachmentPath(clinicId, storageKey)!, "image/webp");
+        await mirrorUpload(db, storageRoot(), resolveAttachmentPath(clinicId, storageKey, true)!, "image/webp");
         mimeType = "image/webp";
         sizeBytes = out.length;
       } catch {
-        await removeAttachmentFiles(clinicId, { kind: "IMAGE", storageKey });
+        await removeAttachmentFiles(db, clinicId, { kind: "IMAGE", storageKey });
         throw new DomainError("No pudimos leer la imagen. Probá con otra foto.");
       }
       await rmQuiet(tmp);
     } else {
       storageKey = `${id}.${kind.ext}`;
       await rename(tmp, resolveAttachmentPath(clinicId, storageKey)!);
-      await mirrorUpload(storageRoot(), resolveAttachmentPath(clinicId, storageKey)!, kind.mime);
+      await mirrorUpload(db, storageRoot(), resolveAttachmentPath(clinicId, storageKey)!, kind.mime);
     }
 
     try {
@@ -161,7 +161,7 @@ export async function saveAttachmentFromStream(db: PrismaClient, args: SaveAttac
         },
       });
     } catch (e) {
-      await removeAttachmentFiles(clinicId, { kind: kind.kind, storageKey });
+      await removeAttachmentFiles(db, clinicId, { kind: kind.kind, storageKey });
       throw e;
     }
   } catch (e) {
@@ -202,7 +202,7 @@ export async function deleteAttachment(db: PrismaClient, clinicId: string, id: s
   const att = await db.eventAttachment.findFirst({ where: { id, clinicId } });
   if (!att) throw new DomainError("El adjunto no existe.");
   await db.eventAttachment.delete({ where: { id } });
-  await removeAttachmentFiles(clinicId, att);
+  await removeAttachmentFiles(db, clinicId, att);
   return att;
 }
 

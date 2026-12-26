@@ -53,6 +53,7 @@ model Clinic {
   tickets       WaitingTicket[]
   kennels       Kennel[]
   stays         Stay[]
+  storedFiles   StoredFile[]
 }
 
 model StaffUser {
@@ -450,6 +451,19 @@ model Payment {
   @@index([ownerId])
   @@index([petId])
   @@index([saleId])
+}
+
+/// Copia persistente de un archivo subido cuando no hay Vercel Blob (ver src/server/file-mirror.ts).
+model StoredFile {
+  key         String   @id // pet-photos/<clinicId>/<uuid>.webp · attachments/<clinicId>/<uuid>.<ext>
+  clinicId    String
+  contentType String
+  bytes       Bytes
+  createdAt   DateTime @default(now())
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId])
 }
 
 /// Archivo adjunto a una atención (foto, informe, video, audio). El binario vive en storage/attachments/<clinicId>/<storageKey>.

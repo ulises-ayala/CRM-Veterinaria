@@ -3,6 +3,7 @@ import { DomainError } from "./events";
 import { buildPetWhere, type PetFilters } from "@/lib/pet-search";
 import { todayDate } from "@/lib/dates";
 import { removeAttachmentFiles } from "./attachments";
+import { removePetPhotoFile } from "./pet-photos";
 
 export interface PetInput {
   name: string;
@@ -64,7 +65,8 @@ export async function deletePet(db: PrismaClient, clinicId: string, id: string) 
   const files = await db.eventAttachment.findMany({ where: { clinicId, petId: id }, select: { kind: true, storageKey: true } });
   await db.pet.delete({ where: { id } });
   // Con la ficha ya borrada (los adjuntos cayeron en cascada), limpiamos los archivos del disco.
-  for (const f of files) await removeAttachmentFiles(clinicId, f).catch(() => {});
+  for (const f of files) await removeAttachmentFiles(db, clinicId, f).catch(() => {});
+  await removePetPhotoFile(db, pet.photoUrl).catch(() => {});
 }
 
 export async function addPetOwner(db: PrismaClient, clinicId: string, petId: string, ownerId: string) {

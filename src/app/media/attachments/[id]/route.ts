@@ -28,7 +28,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!file) return notFound();
   let size: number;
   try {
-    if (!(await ensureLocalFile(attachmentStorageRoot(), file))) return notFound();
+    if (!(await ensureLocalFile(db, attachmentStorageRoot(), file))) return notFound();
     size = (await stat(file)).size;
   } catch {
     return notFound();

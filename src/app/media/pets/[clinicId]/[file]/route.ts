@@ -38,7 +38,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ clinicI
   if (!allowed) return notFound();
 
   try {
-    if (!(await ensureLocalFile(petPhotoStorageRoot(), path))) return notFound();
+    if (!(await ensureLocalFile(db, petPhotoStorageRoot(), path))) return notFound();
     const bytes = await readFile(path);
     return new Response(new Uint8Array(bytes), {
       headers: {

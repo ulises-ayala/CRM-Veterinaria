@@ -36,11 +36,12 @@ export function resolvePetPhotoFile(url: string | null | undefined): string | nu
   return resolvePetPhotoPath(clinicId, file);
 }
 
-async function removeFileQuietly(url: string | null | undefined) {
+/** Borra el archivo de una foto subida y su copia (no hace nada con las fotos de la demo). */
+export async function removePetPhotoFile(db: PrismaClient, url: string | null | undefined) {
   const p = resolvePetPhotoFile(url);
   if (!p) return;
   await rm(p, { force: true });
-  await mirrorDelete(storageRoot(), p);
+  await mirrorDelete(db, storageRoot(), p);
 }
 
 export async function savePetPhoto(
@@ -73,17 +74,17 @@ export async function savePetPhoto(
   if (!full) throw new DomainError("No se pudo guardar la foto.");
   await mkdir(path.dirname(full), { recursive: true });
   await writeFile(full, out);
-  await mirrorUpload(storageRoot(), full, "image/webp");
 
   const photoUrl = `${URL_PREFIX}${clinicId}/${name}`;
   try {
+    await mirrorUpload(db, storageRoot(), full, "image/webp");
     await db.pet.update({ where: { id: petId }, data: { photoUrl } });
   } catch (e) {
     await rm(full, { force: true });
-    await mirrorDelete(storageRoot(), full);
+    await mirrorDelete(db, storageRoot(), full);
     throw e;
   }
-  await removeFileQuietly(pet.photoUrl);
+  await removePetPhotoFile(db, pet.photoUrl);
   return { photoUrl };
 }
 
@@ -91,5 +92,5 @@ export async function removePetPhoto(db: PrismaClient, clinicId: string, petId: 
   const pet = await db.pet.findFirst({ where: { id: petId, clinicId } });
   if (!pet) throw new DomainError("La mascota no existe.");
   await db.pet.update({ where: { id: petId }, data: { photoUrl: null } });
-  await removeFileQuietly(pet.photoUrl);
+  await removePetPhotoFile(db, pet.photoUrl);
 }

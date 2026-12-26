@@ -96,7 +96,7 @@ export async function applyClinicalDemo(db: PrismaClient, clinicId: string, opts
     mkdirSync(dir, { recursive: true });
     const bytes = makePdf(sm.lines);
     writeFileSync(path.join(dir, key), bytes);
-    await mirrorUpload(root, path.join(dir, key), "application/pdf");
+    await mirrorUpload(db, root, path.join(dir, key), "application/pdf");
     await db.eventAttachment.create({
       data: { clinicId, eventId: ev.id, petId: pet.id, kind: "DOCUMENT", fileName: sm.file, mimeType: "application/pdf", sizeBytes: bytes.length, storageKey: key, createdById: opts.staffId ?? null },
     });
