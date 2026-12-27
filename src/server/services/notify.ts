@@ -1,5 +1,5 @@
-import type { PrismaClient } from "@prisma/client";
-import type { NotificationChannel } from "@/server/notifications/types";
+import type { Clinic, PrismaClient } from "@prisma/client";
+import type { NotificationChannel, OutgoingMessage } from "@/server/notifications/types";
 import { addDays, diffInDays, formatDayName, formatTime, todayDate, toDateOnly } from "@/lib/dates";
 import { appointmentNoticeMessage, reminderMessage } from "@/lib/messages";
 import { issueAppointmentTokens } from "./appointment-tokens";
@@ -11,6 +11,8 @@ export interface NotifySummary {
   failed: number;
   /** Dueños sin email: quedan PENDING para avisar por WhatsApp desde el panel. */
   skippedNoEmail: number;
+  /** Clínicas salteadas porque el envío de emails no está configurado: no se marca nada como avisado. */
+  clinicsWithoutChannel: number;
 }
 
 /**
@@ -24,16 +26,21 @@ export interface NotifySummary {
  */
 export async function runNotifications(
   db: PrismaClient,
-  channel: NotificationChannel,
+  channelFor: NotificationChannel | ((clinic: Clinic) => NotificationChannel),
   opts: { now?: Date; clinicId?: string; baseUrl?: string } = {},
 ): Promise<NotifySummary> {
   const now = opts.now ?? new Date();
   const baseUrl = (opts.baseUrl ?? process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  const summary: NotifySummary = { clinics: 0, remindersSent: 0, appointmentsSent: 0, failed: 0, skippedNoEmail: 0 };
+  const summary: NotifySummary = { clinics: 0, remindersSent: 0, appointmentsSent: 0, failed: 0, skippedNoEmail: 0, clinicsWithoutChannel: 0 };
   const clinics = await db.clinic.findMany({ where: opts.clinicId ? { id: opts.clinicId } : {} });
 
   for (const clinic of clinics) {
     summary.clinics++;
+    const channel = typeof channelFor === "function" ? channelFor(clinic) : channelFor;
+    if (channel.disabled) {
+      summary.clinicsWithoutChannel++;
+      continue;
+    }
     const today = todayDate(clinic.timezone, now);
     const petInclude = { owners: { include: { owner: true }, orderBy: { isPrimary: "desc" as const } } };
 
@@ -101,7 +108,11 @@ export async function runNotifications(
         confirmUrl: link(tokens.CONFIRM),
         cancelUrl: link(tokens.CANCEL),
       });
-      const res = await safeSend(channel, owner.email, { subject: `Turno de ${a.pet.name} ${dayLabel} a las ${time} hs`, body });
+      const res = await safeSend(channel, owner.email, {
+        subject: `Turno de ${a.pet.name} ${dayLabel} a las ${time} hs`,
+        body,
+        buttons: [{ url: link(tokens.CONFIRM), label: "Confirmar turno" }],
+      });
       await db.notification.create({
         data: { clinicId: clinic.id, ownerId: owner.id, appointmentId: a.id, channel: channel.name, status: res.ok ? "SENT" : "FAILED", body },
       });
@@ -119,7 +130,7 @@ export function appointmentDayLabel(startsAt: Date, today: Date, timeZone: strin
   return n === 0 ? "hoy" : n === 1 ? "mañana" : `el ${formatDayName(day)}`;
 }
 
-async function safeSend(channel: NotificationChannel, to: string, message: { subject?: string; body: string }) {
+async function safeSend(channel: NotificationChannel, to: string, message: OutgoingMessage) {
   try {
     return await channel.send(to, message);
   } catch (e) {

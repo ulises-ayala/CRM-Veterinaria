@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Clinic, PrismaClient } from "@prisma/client";
 import type { NotificationChannel } from "@/server/notifications/types";
 import { stayReportMessage } from "@/lib/messages";
 import { DomainError } from "./events";
@@ -65,7 +65,7 @@ export async function getOwnerStay(db: PrismaClient, clinicId: string, ownerId: 
  * Manda por email el aviso de que el informe está listo, con el link al portal, y deja constancia (Notification).
  * Va al dueño de la estadía si tiene email; si no, al primer dueño de la mascota que tenga.
  */
-export async function sendStayReport(db: PrismaClient, channel: NotificationChannel, input: { clinicId: string; stayId: string; baseUrl?: string }) {
+export async function sendStayReport(db: PrismaClient, channelFor: NotificationChannel | ((clinic: Clinic) => NotificationChannel), input: { clinicId: string; stayId: string; baseUrl?: string }) {
   const baseUrl = (input.baseUrl ?? process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const stay = await db.stay.findFirst({
     where: { id: input.stayId, clinicId: input.clinicId },
@@ -79,9 +79,11 @@ export async function sendStayReport(db: PrismaClient, channel: NotificationChan
   const portalUrl = `${baseUrl}/c/${stay.clinic.slug}/portal/estadias/${stay.id}`;
   const body = stayReportMessage({ ownerFirstName: owner.firstName, clinicName: stay.clinic.name, petName: stay.pet.name, kind: stay.kind as "HOSPITALIZATION" | "BOARDING", portalUrl });
   const subject = stay.kind === "HOSPITALIZATION" ? `Informe de alta de ${stay.pet.name}` : `Estadía de ${stay.pet.name} en la guardería`;
+  const channel = typeof channelFor === "function" ? channelFor(stay.clinic) : channelFor;
+  if (channel.disabled) throw new DomainError("El envío de emails todavía no está activado. Mientras tanto, podés imprimirlo.");
   let ok = false;
   try {
-    ok = (await channel.send(owner.email, { subject, body })).ok;
+    ok = (await channel.send(owner.email, { subject, body, buttons: [{ url: portalUrl, label: "Ver el informe" }] })).ok;
   } catch {
     ok = false;
   }

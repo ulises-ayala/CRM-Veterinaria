@@ -55,6 +55,18 @@ describe("runNotifications", () => {
     expect(await db.notification.count({ where: { clinicId: clinic.id, channel: "EMAIL", status: "SENT" } })).toBe(2);
   });
 
+  it("sin envío de emails configurado no marca nada como avisado", async () => {
+    const { clinic, owner, pet } = await seedClinic(db);
+    await withEmail(clinic.id, owner.id);
+    const reminder = await db.reminder.create({ data: { clinicId: clinic.id, petId: pet.id, title: "Antirrábica", dueDate: todayDate(clinic.timezone) } });
+    const { channel, sent } = fakeChannel();
+    const res = await runNotifications(db, () => ({ ...channel, disabled: true }), { clinicId: clinic.id });
+    expect(res).toMatchObject({ clinicsWithoutChannel: 1, remindersSent: 0, failed: 0 });
+    expect(sent).toHaveLength(0);
+    expect((await db.reminder.findUniqueOrThrow({ where: { id: reminder.id } })).status).toBe("PENDING");
+    expect(await db.notification.count({ where: { clinicId: clinic.id } })).toBe(0);
+  });
+
   it("es idempotente: una segunda corrida no reenvía nada", async () => {
     const { clinic, owner, pet } = await seedClinic(db);
     await withEmail(clinic.id, owner.id);

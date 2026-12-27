@@ -97,7 +97,7 @@ Los recordatorios también se pueden crear **a mano** (ej: "control post-cirugí
 
 ### 4.3 Avisos
 - `src/server/notifications/` define una interfaz `NotificationChannel { send(to, message) }`.
-  - `ConsoleEmailChannel` en demo (loguea y guarda en `Notification`). Dejar el hueco listo para Resend/SMTP.
+  - `getEmailChannel(clinic)`: Resend si hay `RESEND_API_KEY` + `EMAIL_FROM`; simulado (`ConsoleEmailChannel`) en desarrollo y siempre en la clínica demo, salvo `DEMO_EMAIL_ALLOWLIST`; deshabilitado en producción sin configurar. Ver DEPLOY.md, sección 5.
 - **Botón "Avisar por WhatsApp"** en cada recordatorio/turno: abre `https://wa.me/<tel>?text=<mensaje prellenado>` y marca el recordatorio como NOTIFIED + registra `Notification` canal WHATSAPP. Cero costo, funciona hoy, y es lo que más le sirve a una veterinaria argentina.
 - Job diario: `GET /api/cron/notify` protegido con header `Authorization: Bearer ${CRON_SECRET}`. Busca recordatorios PENDING dentro de la ventana de aviso + turnos de mañana, envía por email, marca NOTIFIED. Idempotente.
 

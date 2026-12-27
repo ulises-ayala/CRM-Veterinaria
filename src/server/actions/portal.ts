@@ -1,18 +1,20 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { getClinicBySlug, endOwnerSession, startOwnerSession } from "@/server/auth/owner-session";
 import { consumeLoginToken, requestLoginToken } from "@/server/services/portal-tokens";
 import { getEmailChannel } from "@/server/notifications";
-import { requestOrigin } from "@/server/request-url";
+import { emailOrigin, requestOrigin } from "@/server/request-url";
+import { isDemoClinic } from "@/server/demo";
 
 export interface MagicLinkState {
   status?: "idle" | "sent" | "error";
   message?: string;
   email?: string;
-  /** Solo en DEMO_MODE: el link se muestra en pantalla en vez de depender de un correo real. */
+  /** Solo en la clínica demo: el link se muestra en pantalla en vez de depender de un correo real. */
   demoLink?: string;
 }
 
@@ -25,16 +27,19 @@ export async function requestMagicLinkAction(slug: string, _prev: MagicLinkState
   const raw = String(fd.get("email") ?? "");
   if (!parsed.success) return { status: "error", message: "Revisá el email: parece que le falta algo.", email: raw };
 
-  const demo = process.env.DEMO_MODE === "true";
+  const demo = isDemoClinic(slug);
   // En demo no se limita (la demo se prueba muchas veces seguidas); en producción, tope por hora.
   const issued = await requestLoginToken(db, clinic.id, parsed.data, new Date(), demo ? { maxPerHour: 10_000 } : {});
   let demoLink: string | undefined;
   if (issued) {
-    const link = `${await requestOrigin()}/c/${slug}/portal/acceso?token=${issued.token}`;
-    await getEmailChannel().send(issued.owner.email, {
+    const link = `${await (demo ? requestOrigin() : emailOrigin())}/c/${slug}/portal/acceso?token=${issued.token}`;
+    const { email, firstName } = issued.owner;
+    // Después de responder: si se esperara al proveedor, la demora delataría qué emails están registrados.
+    after(() => getEmailChannel(clinic).send(email, {
       subject: `Tu acceso al portal de ${clinic.name}`,
-      body: `Hola ${issued.owner.firstName}! Entrá a tus mascotas con este enlace (vale 30 minutos y se usa una sola vez): ${link}`,
-    });
+      body: `Hola ${firstName}! Entrá a tus mascotas con este enlace (vale 30 minutos y se usa una sola vez): ${link}`,
+      buttons: [{ url: link, label: "Entrar al portal" }],
+    }));
     if (demo) demoLink = link;
   }
   // Mensaje neutro: sea cual sea el resultado, no revela qué emails están registrados.

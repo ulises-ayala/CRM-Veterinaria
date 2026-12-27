@@ -5,6 +5,7 @@ import { db } from "@/server/db";
 import { ForbiddenError, requireStaff } from "@/server/auth/staff";
 import { maxDiscountPct } from "@/server/auth/permissions";
 import { getEmailChannel } from "@/server/notifications";
+import { emailOrigin } from "@/server/request-url";
 import { localToInstant } from "@/lib/dates";
 import { canStay, type StayAction } from "@/lib/stays";
 import type { StayEntryKind, StayKind } from "@/lib/constants";
@@ -262,7 +263,7 @@ export async function sendStayReportAction(stayId: string) {
   return run(async () => {
     const { clinicId, user } = await requireStaff();
     assertCan(user.role, await stayKind(clinicId, stayId), "discharge");
-    const r = await sendStayReport(db, getEmailChannel(), { clinicId, stayId });
+    const r = await sendStayReport(db, getEmailChannel, { clinicId, stayId, baseUrl: await emailOrigin() });
     return { to: r.to, ownerName: r.ownerName };
   });
 }

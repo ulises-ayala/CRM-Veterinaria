@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
+import { isDemoClinic } from "@/server/demo";
 import { getClinicBySlug, getOwnerContext } from "@/server/auth/owner-session";
 import { listOwnerPets } from "@/server/services/portal";
 import { listOwnerStays } from "@/server/services/stay-report";
@@ -32,7 +33,7 @@ export default async function PortalHome({ params }: { params: Promise<{ slug: s
         <LoginCard
           slug={slug}
           clinicName={clinic.name}
-          demo={process.env.DEMO_MODE === "true"}
+          demo={isDemoClinic(slug)}
           askLinkHref={whatsappLink(clinic.phone, `¡Hola! Quiero mi enlace para entrar al portal de mascotas de ${clinic.name}. Mi nombre es `)}
         />
       </main>

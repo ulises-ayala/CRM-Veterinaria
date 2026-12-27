@@ -29,7 +29,9 @@ En **Settings → Environment Variables**:
 | `SESSION_SECRET` | String aleatorio de 32+ caracteres. En PowerShell: `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)` |
 | `CRON_SECRET` | Otro string aleatorio (protege `/api/cron/*`) |
 | `DEMO_MODE` | `true` para la demo pública. **Sacalo** para una clínica real. |
-| `APP_URL` | Opcional: `https://tu-dominio` para los links de los correos |
+| `APP_URL` | `https://tu-dominio`: base de los links de los correos. Necesaria al usar dominio propio |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Envío real de emails (ver sección 5) |
+| `DEMO_EMAIL_ALLOWLIST` | Opcional: direcciones (separadas por coma) a las que la clínica demo sí manda emails reales |
 
 Después de cargarlas: **Deployments → … → Redeploy**.
 
@@ -47,6 +49,28 @@ curl.exe -H "Authorization: Bearer TU_CRON_SECRET" https://tu-app.vercel.app/api
 Responde `{"ok":true,...}` en unos 20–40 segundos. Desde ahí, el cron la **reinicia cada día a las 06:00 (hora argentina)**: los datos vuelven a estar frescos y relativos a la fecha, y se borra lo que hayan tocado los visitantes (también las fotos subidas). Solo toca la clínica `san-roque` y solo si `DEMO_MODE=true`.
 
 Credenciales: panel `admin@sanroque.vet` / `demo1234` · portal `/c/san-roque/portal` con `dueno@demo.vet` (el link mágico aparece en pantalla).
+
+## 5. Emails reales: Resend
+
+Sin `RESEND_API_KEY` y `EMAIL_FROM` no sale ningún email: en desarrollo se simulan en la consola, y en producción los avisos de una clínica real quedan **pendientes** (no se marcan como avisados). La clínica demo los simula **siempre**, porque su panel es público; solo salen de verdad los que van a `DEMO_EMAIL_ALLOWLIST`.
+
+Los emails salen de `EMAIL_FROM` con el nombre de cada clínica, y las respuestas van al email de la clínica.
+
+**Prueba sin dominio**
+
+1. Creá la cuenta en [resend.com](https://resend.com) y una clave en **API Keys**, con permiso solo de envío.
+2. En Vercel → **Settings → Environment Variables** (solo *Production*): `RESEND_API_KEY` = la clave, `EMAIL_FROM` = `onboarding@resend.dev`, `DEMO_EMAIL_ALLOWLIST` = el email de tu cuenta de Resend. Redeploy.
+3. En el panel de la demo, cargá un dueño con ese email y pedí el enlace en `/c/san-roque/portal`: tiene que llegar. Con `onboarding@resend.dev` Resend solo entrega a tu propio email.
+
+**Con dominio propio**
+
+1. Registrá el dominio en [nic.ar](https://nic.ar) (hace falta CUIT/CUIL y Clave Fiscal nivel 2 o más).
+2. Vercel → proyecto → **Settings → Domains** → agregá el dominio y elegí administrarlo con Vercel DNS.
+3. En NIC Argentina (TAD) → **Delegar** → agregá `ns1.vercel-dns.com` y `ns2.vercel-dns.com` → **Ejecutar Cambios**. Se activa en el transcurso del día.
+4. Resend → **Domains** → agregá el subdominio `avisos.tudominio.com.ar` → **Auto Configure** (carga los registros en Vercel) → **Verify DNS Records**.
+5. En Vercel cambiá `EMAIL_FROM` a `hola@avisos.tudominio.com.ar`, agregá `APP_URL` = `https://tudominio.com.ar`, borrá `DEMO_EMAIL_ALLOWLIST` y hacé Redeploy.
+
+El plan gratis de Resend permite 100 emails por día y 3.000 por mes, sumando todas las clínicas. Al pasarse, los avisos quedan como fallidos y se reintentan en la corrida siguiente.
 
 ## Crons
 

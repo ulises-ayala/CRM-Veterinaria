@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ ok: false, error: "No autorizado" }, { status: 401 });
   try {
-    const summary = await runNotifications(db, getEmailChannel(), { baseUrl: process.env.APP_URL ?? new URL(req.url).origin });
+    const summary = await runNotifications(db, getEmailChannel, { baseUrl: process.env.APP_URL ?? new URL(req.url).origin });
     return NextResponse.json({ ok: true, ...summary });
   } catch (e) {
     console.error("[cron/notify]", e);
