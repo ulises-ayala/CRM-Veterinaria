@@ -1,10 +1,18 @@
 // Capturas reales del producto para el landing (panel + portal del dueño), en webp optimizado.
-// Uso: node scripts/product-shots.mjs [nombre …]   (requiere el dev server en :3000 con la base demo cargada)
+// Uso: node scripts/product-shots.mjs [nombre …]   (requiere el server en :3000, o en BASE_URL, con la base demo cargada)
 // Sin argumentos genera todas; con nombres (ej. `panel-sala panel-caja`) solo esas. SKIP_MOBILE=1 saltea las de celular.
+//
+// Para que salgan bien, los datos tienen que ser del día y de un día hábil a la mañana. Receta (no toca la base de desarrollo):
+//   1. DATABASE_URL y DATABASE_URL_UNPOOLED apuntando a una base aparte (…/huella_shots), con PHOTO_STORAGE_DIR y
+//      ATTACHMENT_STORAGE_DIR en una carpeta temporal y DEMO_MODE=true.
+//   2. CLOCK_SHIFT_MIN = minutos hasta el próximo martes 10:20, y NODE_OPTIONS="--require ./scripts/clock-shift.cjs".
+//   3. prisma migrate deploy · tsx prisma/seed.ts · NEXT_DIST_DIR=.next-e2e next start -p 3100 (compilado antes, sin NODE_OPTIONS).
+//   4. BASE_URL=http://localhost:3100 node scripts/product-shots.mjs (con el mismo CLOCK_SHIFT_MIN).
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import clock from "./clock-shift.cjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = path.resolve("public/images/screens");
@@ -24,7 +32,8 @@ async function save(page, name, { fullPage = false, scrollY = 0 } = {}) {
   if (scrollY) {
     // Scroll en pasos para que los gráficos (que se dibujan al entrar en pantalla) terminen de animar
     await page.evaluate(async (y) => {
-      for (let i = 1; i <= 6; i++) { window.scrollTo(0, (y * i) / 6); await new Promise((r) => setTimeout(r, 120)); }
+      for (let i = 1; i <= 6; i++) { window.scrollTo(0, ((y + 120) * i) / 6); await new Promise((r) => setTimeout(r, 120)); }
+      window.scrollTo(0, y); // pasó de largo para que también se dibuje lo que queda justo en el borde de abajo
     }, scrollY);
     await page.waitForTimeout(1500);
   }
@@ -86,25 +95,31 @@ async function panelShots(page, suffix) {
   if (want("panel-inventario")) { await go("/panel/inventario"); await shoot("panel-inventario"); }
   if (want("panel-caja")) { await go("/panel/caja"); await shoot("panel-caja"); }
   if (want("panel-cuentas")) { await go("/panel/caja/cuentas"); await shoot("panel-cuentas"); }
-  if (want("panel-estadisticas")) { await go("/panel/estadisticas"); await shoot("panel-estadisticas", { scrollY: suffix ? 0 : 300 }); }
+  if (want("panel-estadisticas")) { await go("/panel/estadisticas"); await shoot("panel-estadisticas", { scrollY: suffix ? 0 : 293 }); }
   if (want("panel-reportes")) { await go("/panel/estadisticas?vista=reportes"); await shoot("panel-reportes"); }
   if (want("panel-analisis")) { await go("/panel/estadisticas?vista=analisis"); await shoot("panel-analisis"); }
 }
 
-const browser = await chromium.launch();
+// --lang: los selectores de fecha nativos salen dd/mm/aaaa (`locale` del contexto no los cambia)
+const browser = await chromium.launch({ args: ["--lang=es-AR"] });
+const newContext = async (options) => {
+  const context = await browser.newContext({ ...opts, ...options });
+  await context.addInitScript(`(${clock.shiftClock})(${clock.shiftMs})`);
+  return context;
+};
 try {
-  const desktop = await browser.newContext({ ...opts, viewport: DESKTOP });
+  const desktop = await newContext({ viewport: DESKTOP });
   await panelShots(await desktop.newPage(), "");
   await desktop.close();
 
   if (!process.env.SKIP_MOBILE) {
-    const phone = await browser.newContext({ ...opts, viewport: MOBILE, isMobile: true, hasTouch: true });
+    const phone = await newContext({ viewport: MOBILE, isMobile: true, hasTouch: true });
     await panelShots(await phone.newPage(), "-movil");
     await phone.close();
   }
 
   if (want("portal-movil")) {
-  const mobile = await browser.newContext({ ...opts, viewport: MOBILE, isMobile: true, hasTouch: true });
+  const mobile = await newContext({ viewport: MOBILE, isMobile: true, hasTouch: true });
   const m = await mobile.newPage();
   await m.goto(`${BASE}/c/san-roque/portal`, { waitUntil: "networkidle" });
   await m.fill("#owner-email", "dueno@demo.vet");

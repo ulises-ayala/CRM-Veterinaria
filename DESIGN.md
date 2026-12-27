@@ -91,7 +91,7 @@ Reglas:
 - `public/images/pets/` — fotos de los pacientes demo (Unsplash, licencia libre), recortadas cuadradas, webp ~600px. `Pet.photoUrl` apunta acá.
 - `public/images/scenes/` — fotos de ambiente (consultorio, dueño con mascota) para landing, login y portal.
 - `public/images/illustrations/` — ilustraciones de un solo estilo para estados vacíos, onboarding y éxito.
-- `public/images/product/` — capturas del panel para el landing (se regeneran con `scripts/product-shots.mjs`).
+- `public/images/screens/` — capturas del panel para el landing (se regeneran con `scripts/product-shots.mjs`; la receta está al principio del script).
 - `public/images/CREDITS.md` — fuente y licencia de cada asset.
 - `PetPhoto`: foto con `object-cover`, fondo de tono de especie mientras carga, `alt` = nombre, `next/image`. Radio del sistema; en vidrio, con canto blanco.
 
