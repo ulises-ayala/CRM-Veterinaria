@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { MotionConfig } from "motion/react";
 import "@/components/landing/landing.css";
 import { Audiences } from "@/components/landing/audiences";
@@ -10,6 +11,9 @@ import { LandingNav } from "@/components/landing/nav";
 import { Pricing } from "@/components/landing/pricing";
 import { WhatsAppFloat } from "@/components/landing/whatsapp-float";
 import { Steps } from "@/components/landing/steps";
+import { linkPreview } from "@/lib/link-preview";
+
+export const metadata: Metadata = linkPreview;
 
 export default function Landing() {
   const demo = process.env.DEMO_MODE === "true";

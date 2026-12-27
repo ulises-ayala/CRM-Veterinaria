@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkPreview } from "@/lib/link-preview";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Image from "next/image";
@@ -11,7 +12,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PetPhoto } from "@/components/ui/pet-photo";
 import { SCENES, petPhotoPath } from "@/lib/assets";
 
-export const metadata: Metadata = { title: "Ingresar" };
+export const metadata: Metadata = { title: "Ingresar", ...linkPreview };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const session = await readSession(STAFF_COOKIE);

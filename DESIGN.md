@@ -143,6 +143,8 @@ Estructura en siete bloques: hero (prueba gratis de 1 mes + demo, beneficios y u
 
 En el celular se aliviana: sin la captura del hero; los planes y las tarjetas por tipo de veterinaria son carruseles con scroll-snap y puntos (`bits/carousel.tsx`, hasta `lg`); las áreas son desplegables de solo texto; las preguntas frecuentes van en un único desplegable con cada respuesta a la vista.
 
+**Vista previa del link e ícono:** la imagen que muestran WhatsApp y las redes (`public/images/brand/vista-previa.jpg`) y los íconos de pestaña se generan con `node scripts/brand-images.mjs`. La vista previa va solo en la landing y el login (`src/lib/link-preview.ts`), nunca en el portal de los dueños, que lleva la marca de la clínica.
+
 ## 13. Verificación visual (obligatoria)
 
 - `npm run shots -- <ruta> [<ruta>…]` (desktop 1440 + mobile 375; `--first-pet`, `--owner`, `--no-login`). Requiere el dev server en :3000.

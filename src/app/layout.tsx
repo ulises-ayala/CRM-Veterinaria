@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { themeScript } from "@/components/theme/theme-script";
 
 export const metadata: Metadata = {
+  // Base de las URLs absolutas (imagen de vista previa). Sin APP_URL, en Vercel Next usa el dominio de producción.
+  metadataBase: process.env.APP_URL ? new URL(process.env.APP_URL) : undefined,
   title: { default: "Huella — gestión para veterinarias", template: "%s · Huella" },
   description: "Historia clínica, agenda, sala de espera, internación, ventas, caja y estadísticas en un solo sistema. Con recordatorios de vacunas y portal para los dueños. Hecho para veterinarias.",
 };
